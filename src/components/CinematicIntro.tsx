@@ -443,12 +443,12 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
         </div>
 
         <div className="cine-gate-center">
-          <div className="cine-gate-kicker">&gt; URDU 1935 × CITRON • SYUJET</div>
+          <div className="cine-gate-kicker">&gt; URDU 1935 · SUN’IY INTELLEKT LAB</div>
           <div className="cine-gate-pct">99,9 %</div>
           <p className="cine-gate-desc">
             {t(
-              'UrDU × CITRON 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — 35 soniya, yaxshisi ovoz bilan.',
-              'Сборка УрГУ × CITRON 3.0 почти готова. Почти. Посмотри, что случилось этой ночью в университете — 35 секунд, лучше со звуком.'
+              'UrDU · Sun’iy Intellekt Lab 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — 43 soniya, yaxshisi ovoz bilan.',
+              'Сборка УрГУ · Лаборатория ИИ 3.0 почти готова. Почти. Посмотри, что случилось этой ночью в университете — 50 секунд, лучше со звуком.'
             )}
           </p>
 
