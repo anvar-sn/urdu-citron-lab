@@ -34,8 +34,8 @@ const SCENES: IntroSceneSpec[] = [
     },
     outTone: 'mint',
     subtitle: {
-      UZ: 'Urganch Davlat Universiteti. Tungi kampus. Sun’iy Intellekt Lab relizi — 99,9 %.',
-      RU: 'Ургенчский Государственный Университет. Ночной кампус. Сборка Лаборатории ИИ — 99,9 %.',
+      UZ: 'Urganch Davlat Universiteti. Tungi kampus. Sun’iy Intellekt Laboratoriyasi relizi — 99,9 %.',
+      RU: 'Ургенчский Государственный Университет. Ночной кампус. Лаборатория искусственного интеллекта — 99,9 %.',
     },
   },
   {
@@ -59,13 +59,13 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-floors.jpg',
     cmd: '$ find bits --campus',
     outLines: {
-      UZ: ['bits lost: floors 1 ... 6', 'labs: drone • sapper • cyber-dog • IoT'],
-      RU: ['bits lost: floors 1 ... 6', 'labs: дроны • сапёр • робот-пёс • IoT'],
+      UZ: ['bits lost: floors 1 ... 6', 'zones: Unitree Go2 • AI Dron • Gumanoid • Sapyor'],
+      RU: ['bits lost: floors 1 ... 6', 'zones: Unitree Go2 • AI-Дроны • Гуманоид • Сапёр'],
     },
     outTone: 'cyan',
     subtitle: {
-      UZ: 'Ular relizning so‘nggi bitlarini dron poligoni, sapyor, robot kuchuk va IoT laboratoriyalari bo‘ylab sochib yubordi.',
-      RU: 'Они разнесли последние биты релиза по полигону дронов, залу Робота-Пса, Сапёра и лабораториям IoT.',
+      UZ: 'Ular oxirgi bitlarni Avtonom Dronlar, Unitree Go2, Gumanoid va Sapyor-Robot zallariga sochib yubordi.',
+      RU: 'Они разбросали биты по залам AI-Дронов, Unitree Go2, Гуманоида и Робота-Сапёра.',
     },
   },
   {
@@ -104,13 +104,13 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-celebration.jpg',
     cmd: '$ git push urdu-release-3.0',
     outLines: {
-      UZ: ['build: 100,0 % ✓', '> deploy: UrDU · Sun’iy Intellekt Lab'],
-      RU: ['build: 100,0 % ✓', '> deploy: УрГУ · Лаборатория ИИ'],
+      UZ: ['build: 100,0 % ✓', '> UrDU · Sun’iy Intellekt Laboratoriyasi'],
+      RU: ['build: 100,0 % ✓', '> УрГУ · Лаборатория искусственного интеллекта'],
     },
     outTone: 'mint',
     subtitle: {
       UZ: 'Bugun barcha talabalar birgalikda 100% relizni ishga tushiramiz. Qani, boshladik!',
-      RU: 'Сегодня мы вместе запустим релиз на 100%. УрГУ · Лаборатория ИИ — погнали!',
+      RU: 'Сегодня мы вместе запустим релиз на 100%. УрГУ · Лаборатория искусственного интеллекта — погнали!',
     },
   },
 ];
@@ -443,12 +443,12 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
         </div>
 
         <div className="cine-gate-center">
-          <div className="cine-gate-kicker">&gt; URDU 1935 · SUN’IY INTELLEKT LAB</div>
+          <div className="cine-gate-kicker">&gt; URDU 1935 · SUN’IY INTELLEKT LABORATORIYASI</div>
           <div className="cine-gate-pct">99,9 %</div>
           <p className="cine-gate-desc">
             {t(
-              'UrDU · Sun’iy Intellekt Lab 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — 43 soniya, yaxshisi ovoz bilan.',
-              'Сборка УрГУ · Лаборатория ИИ 3.0 почти готова. Почти. Посмотри, что случилось этой ночью в университете — 50 секунд, лучше со звуком.'
+              'UrDU · Sun’iy Intellekt Laboratoriyasi 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — ovoz bilan.',
+              'Сборка УрГУ · Лаборатория искусственного интеллекта 3.0 почти готова. Почти. Посмотри, что случилось этой ночью в университете — со звуком.'
             )}
           </p>
 
@@ -533,10 +533,10 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
                 />
               ))}
               <div className="cine-lab-pills">
-                <span>🚁 {t('Dron', 'Дрон')}</span>
-                <span>🚜 {t('Sapyor', 'Сапёр')}</span>
-                <span>🐕 {t('Robot Kuchuk', 'Робот-Пёс')}</span>
-                <span>🔌 ESP32 IoT</span>
+                <span>🤖 Unitree Go2</span>
+                <span>🚁 {t('Avtonom Dronlar', 'AI-Дроны')}</span>
+                <span>🦾 {t('Gumanoid Robot', 'Гуманоид')}</span>
+                <span>🚜 {t('Sapyor-Robot', 'Робот-Сапёр')}</span>
               </div>
             </div>
           )}

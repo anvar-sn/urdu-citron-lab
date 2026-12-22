@@ -56,7 +56,7 @@ async function tgCall(token: string, method: string, body: Record<string, unknow
 export async function configureBotMenu(token: string, webappUrl: string) {
   await tgCall(token, 'setMyCommands', {
     commands: [
-      { command: 'start', description: '🚀 Sun’iy Intellekt Lab — O‘yinni boshlash / Старт' },
+      { command: 'start', description: '🚀 Sun’iy Intellekt Laboratoriyasi — Boshlash' },
       { command: 'top', description: '🏆 UrDU TOP-20 Reyting / Рейтинг' },
       { command: 'stats', description: '📊 Mening natijalarim / Моя статистика' },
       { command: 'help', description: '📘 3D Lab & 1v1 Duel qo‘llanmasi / Помощь' },
@@ -66,12 +66,12 @@ export async function configureBotMenu(token: string, webappUrl: string) {
   });
   await tgCall(token, 'setMyDescription', {
     description:
-      '🏛 Urganch Davlat Universiteti (1935) · Sun’iy Intellekt Lab — Release 3.0\n\n' +
-      'Talaba dasturchi pasportingiz, 3D Robot Laboratoriyasi (Dron, Sapyor, Robot Kuchuk, ESP32), 1v1 Kod Dueli va UrDU Do‘koni!\n\n' +
+      '🏛 Urganch Davlat Universiteti (1935) · Sun’iy Intellekt Laboratoriyasi — Release 3.0\n\n' +
+      'Talaba dasturchi pasportingiz, 3D Laboratoriya (Unitree Go2, Avtonom Dronlar, Gumanoid va Sapyor-Robot), 1v1 Kod Dueli va UrDU Do‘koni!\n\n' +
       '«Start» tugmasini bosing — tilni tanlang va ilovani oching.',
   });
   await tgCall(token, 'setMyShortDescription', {
-    short_description: 'UrDU 1935 · Sun’iy Intellekt Lab — Release 3.0',
+    short_description: 'UrDU 1935 · Sun’iy Intellekt Laboratoriyasi — Release 3.0',
   });
   if (webappUrl.startsWith('https://')) {
     await tgCall(token, 'setChatMenuButton', {
@@ -87,14 +87,14 @@ export async function configureBotMenu(token: string, webappUrl: string) {
 function buildWelcomeText(_firstName: string, lang: BotLang, _webappUrl: string, refBy?: string): string {
   if (lang === 'RU') {
     return (
-      `<b>Release 3.0</b> — УрГУ · Лаборатория ИИ.\n\n` +
+      `<b>Release 3.0</b> — УрГУ · Лаборатория искусственного интеллекта.\n\n` +
       `Сборка застряла на 99,9 %: ночью в кампус прорвались баги. Выполняй задания на зонах кампуса, собирай биты, прокачай героя до уровня 3.0 — и выкатим релиз вместе. Биты меняй на призы в лавке УрГУ.\n` +
       (refBy ? `\n🤝 Приглашение от <b>${refBy}</b>: +5 Бит при входе.\n` : '') +
       `\nНажми кнопку ниже. Приложение само покажет, с чего начать.`
     );
   }
   return (
-    `<b>Release 3.0</b> — UrDU · Sun’iy Intellekt Lab.\n\n` +
+    `<b>Release 3.0</b> — UrDU · Sun’iy Intellekt Laboratoriyasi.\n\n` +
     `Yig‘ilish 99,9 % da to‘xtab qoldi: tunda kampusga baglar bostirib kirdi. Zonalarda topshiriqlarni bajar, bitlar yig‘, qahramoningni 3.0 darajaga ko‘tar — va relizni birga ishga tushiramiz. Bitlarni UrDU do‘konida sovg‘alarga almashtir.\n` +
     (refBy ? `\n🤝 <b>${refBy}</b> taklifi: kirishda +5 Bit bonus.\n` : '') +
     `\nPastdagi tugmani bos. Ilova qayerdan boshlashni o‘zi ko‘rsatadi.`
@@ -137,14 +137,14 @@ async function sendStartIntroVideoCard(
   const markup = buildMainKeyboard(lang, webappUrl, refCode);
 
   if (webappUrl.startsWith('https://')) {
-    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd2`;
+    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd3`;
     try {
       const vidRes = (await tgCall(token, 'sendVideo', {
         chat_id: chatId,
         video: videoUrl,
         width: 720,
         height: 1280,
-        duration: lang === 'RU' ? 50 : 43,
+        duration: lang === 'RU' ? 52 : 48,
         supports_streaming: true,
         caption,
         parse_mode: 'HTML',
@@ -167,7 +167,7 @@ async function sendStartIntroVideoCard(
 function buildHelpText(lang: BotLang): string {
   if (lang === 'RU') {
     return (
-      `📘 <b>Руководство Лаборатории ИИ 3D & IT Fighters</b>\n\n` +
+      `📘 <b>Руководство Лаборатории искусственного интеллекта</b>\n\n` +
       `<b>3D Робот-лаборатория (Task 1–10 + ∞):</b>\n` +
       `• <code>move_forward();</code> — шаг вперёд\n` +
       `• <code>turn_left();</code> / <code>turn_right();</code> — поворот на 90°\n` +
@@ -182,7 +182,7 @@ function buildHelpText(lang: BotLang): string {
     );
   }
   return (
-    `📘 <b>Sun’iy Intellekt Lab 3D & IT Fighters Qo‘llanmasi</b>\n\n` +
+    `📘 <b>Sun’iy Intellekt Laboratoriyasi Qo‘llanmasi</b>\n\n` +
     `<b>3D Robot Laboratoriya (Task 1–10 + ∞ cheksiz):</b>\n` +
     `• <code>move_forward();</code> — 1 katak oldinga\n` +
     `• <code>turn_left();</code> / <code>turn_right();</code> — 90° burilish\n` +
@@ -210,8 +210,8 @@ async function sendTopBoard(token: string, chatId: number, lang: BotLang, _pool?
       chat_id: chatId,
       text:
         (lang === 'RU'
-          ? `🏆 <b>УрГУ · Лаборатория ИИ — Реальный ТОП-${realData.leaderboard.length}</b>\n\n`
-          : `🏆 <b>UrDU · Sun’iy Intellekt Lab — Real TOP-${realData.leaderboard.length} Reyting</b>\n\n`) +
+          ? `🏆 <b>УрГУ · Лаборатория искусственного интеллекта — Реальный ТОП-${realData.leaderboard.length}</b>\n\n`
+          : `🏆 <b>UrDU · Sun’iy Intellekt Laboratoriyasi — Real TOP-${realData.leaderboard.length} Reyting</b>\n\n`) +
         board,
       parse_mode: 'HTML',
     });
@@ -221,8 +221,8 @@ async function sendTopBoard(token: string, chatId: number, lang: BotLang, _pool?
     chat_id: chatId,
     text:
       lang === 'RU'
-        ? `🏆 <b>УрГУ · Лаборатория ИИ — Реальный Рейтинг</b>\n\nПока никто не завершил первое задание. Откройте игру через /start и станьте #1!`
-        : `🏆 <b>UrDU · Sun’iy Intellekt Lab — Real Reyting</b>\n\nHozircha hali hech kim ro‘yxatdan o‘tib o‘yin boshlamagan. /start orqali kirib birinchi #1 o‘rinni egallang!`,
+        ? `🏆 <b>УрГУ · Лаборатория искусственного интеллекта — Реальный Рейтинг</b>\n\nПока никто не завершил первое задание. Откройте игру через /start и станьте #1!`
+        : `🏆 <b>UrDU · Sun’iy Intellekt Laboratoriyasi — Real Reyting</b>\n\nHozircha hali hech kim ro‘yxatdan o‘tib o‘yin boshlamagan. /start orqali kirib birinchi #1 o‘rinni egallang!`,
     parse_mode: 'HTML',
   });
 }
@@ -375,7 +375,7 @@ export async function handleTelegramUpdate(
       .join('\n');
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
-      text: (lang === 'RU' ? `👥 <b>Список админов Лаборатории ИИ:</b>\n\n` : `👥 <b>Sun’iy Intellekt Lab Adminlar ro‘yxati:</b>\n\n`) + list,
+      text: (lang === 'RU' ? `👥 <b>Список админов Лаборатории искусственного интеллекта:</b>\n\n` : `👥 <b>Sun’iy Intellekt Laboratoriyasi Adminlar ro‘yxati:</b>\n\n`) + list,
       parse_mode: 'HTML',
     });
     return;
@@ -473,8 +473,8 @@ export async function handleTelegramUpdate(
           chat_id: chatId,
           text:
             lang === 'RU'
-              ? `📊 <b>${st.displayName} — Прогресс УрГУ · Лаборатория ИИ</b>\n\n⚡ Всего XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Баланс: <b>${senderIsAdmin ? '∞ Бит (Админ)' : `${st.bits} Бит`}</b>\n🤖 3D-комнат: <b>${st.completedRooms}</b> • ⚔️ Боссы: <b>${st.defeatedBosses}/5</b>`
-              : `📊 <b>${st.displayName} — UrDU · Sun’iy Intellekt Lab Natijasi</b>\n\n⚡ Jami XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Balans: <b>${senderIsAdmin ? '∞ Bit (Admin)' : `${st.bits} Bit`}</b>\n🤖 3D xonalar: <b>${st.completedRooms} ta</b> • ⚔️ Bosslar: <b>${st.defeatedBosses}/5</b>`,
+              ? `📊 <b>${st.displayName} — Прогресс УрГУ · Лаборатория искусственного интеллекта</b>\n\n⚡ Всего XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Баланс: <b>${senderIsAdmin ? '∞ Бит (Админ)' : `${st.bits} Бит`}</b>\n🤖 3D-комнат: <b>${st.completedRooms}</b> • ⚔️ Боссы: <b>${st.defeatedBosses}/5</b>`
+              : `📊 <b>${st.displayName} — UrDU · Sun’iy Intellekt Laboratoriyasi</b>\n\n⚡ Jami XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Balans: <b>${senderIsAdmin ? '∞ Bit (Admin)' : `${st.bits} Bit`}</b>\n🤖 3D xonalar: <b>${st.completedRooms} ta</b> • ⚔️ Bosslar: <b>${st.defeatedBosses}/5</b>`,
           parse_mode: 'HTML',
         });
         return;
