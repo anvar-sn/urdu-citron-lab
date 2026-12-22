@@ -1,15 +1,75 @@
 export type Direction = 0 | 1 | 2 | 3; // 0: North (-y), 1: East (+x), 2: South (+y), 3: West (-x)
-export type CommandName = 'move_forward' | 'turn_left' | 'turn_right' | 'pick_up' | 'insert';
+export type CommandName =
+  | 'move_forward'
+  | 'turn_left'
+  | 'turn_right'
+  | 'pick_up'
+  | 'insert'
+  | 'fly_over'
+  | 'defuse'
+  | 'scan'
+  | 'relay_on';
 export type FeatureName = CommandName | 'repeat' | 'if_cond';
-export type ConditionName = 'front_clear' | 'front_wall' | 'front_acid' | '!at_goal';
+export type ConditionName = 'front_clear' | 'front_wall' | 'front_acid' | 'mine_ahead' | '!at_goal';
 export type ObstacleKind = 'crate' | 'crate_amber' | 'server' | 'desk';
 export type Language = 'UZ' | 'RU';
+export type RobotModelKind = 'rover' | 'drone' | 'sapper' | 'dog';
+
+export type RobotModelMeta = {
+  id: RobotModelKind;
+  icon: string;
+  code: string;
+  accent: string;
+  specialCmd: CommandName | null;
+  name: { UZ: string; RU: string };
+  ability: { UZ: string; RU: string };
+};
+
+export const ROBOT_MODELS: RobotModelMeta[] = [
+  {
+    id: 'rover',
+    icon: '🤖',
+    code: 'CITRON-MINI',
+    accent: '#38e89e',
+    specialCmd: 'relay_on',
+    name: { UZ: 'Rover Bot', RU: 'Ровер Бот' },
+    ability: { UZ: 'relay_on() — IoT rele va lazerlarni yoqish/o‘chirish', RU: 'relay_on() — управление IoT-реле и лазером' },
+  },
+  {
+    id: 'drone',
+    icon: '🚁',
+    code: 'CITRON-DRONE',
+    accent: '#38bdf8',
+    specialCmd: 'fly_over',
+    name: { UZ: 'Kvadrokopter Dron', RU: 'Квадрокоптер Дрон' },
+    ability: { UZ: 'fly_over() — kislota, mina va quti ustidan uchib o‘tadi!', RU: 'fly_over() — перелетает кислоту, мины и ящики!' },
+  },
+  {
+    id: 'sapper',
+    icon: '🚜',
+    code: 'SAPYOR-X1',
+    accent: '#f59e0b',
+    specialCmd: 'defuse',
+    name: { UZ: 'Robot Sapyor', RU: 'Робот Сапёр' },
+    ability: { UZ: 'defuse() — xavfli mina va qisqa tutashuvni zararsizlantiradi!', RU: 'defuse() — обезвреживает мины и короткие замыкания!' },
+  },
+  {
+    id: 'dog',
+    icon: '🐕',
+    code: 'UrDU-DOG-X',
+    accent: '#60a5fa',
+    specialCmd: 'scan',
+    name: { UZ: 'Robot Kuchuk', RU: 'Робот-Пёс' },
+    ability: { UZ: 'scan() — kiber-radar bilan lazer va xavflarni o‘chiradi!', RU: 'scan() — кибер-радар отключает лазеры и датчики!' },
+  },
+];
+
 export type HallBiome =
-  | 'cyber_lab'
-  | 'server_vault'
-  | 'bio_greenhouse'
-  | 'coffee_hub'
-  | 'quantum_reactor'
+  | 'drone_arena'
+  | 'sapper_zone'
+  | 'humanoid_ai'
+  | 'iot_hardware'
+  | 'server_software'
   | 'urdu_observatory';
 
 export type HallBiomeMeta = {
@@ -19,60 +79,66 @@ export type HallBiomeMeta = {
   prefix: string;
   accentHex: string;
   banner: string;
+  defaultRobot: RobotModelKind;
   name: { UZ: string; RU: string };
   tagline: { UZ: string; RU: string };
 };
 
 export const HALL_BIOME_LIST: HallBiomeMeta[] = [
   {
-    id: 'cyber_lab',
+    id: 'drone_arena',
     floorNum: 1,
-    icon: '🤖',
-    prefix: 'LAB',
-    accentHex: '#38e89e',
-    banner: 'CITRON LAB',
-    name: { UZ: '1-Qavat • Robototexnika Zali', RU: '1 Этаж • Зал Робототехники' },
-    tagline: { UZ: 'Asosiy sinov maydoni va kislota datchiklari', RU: 'Испытательный полигон и сенсоры' },
+    icon: '🚁',
+    prefix: 'DRN',
+    accentHex: '#38bdf8',
+    banner: 'DRONE FLIGHT ZONE',
+    defaultRobot: 'drone',
+    name: { UZ: '1-Qavat • Dron Poligoni', RU: '1 Этаж • Полигон Дронов' },
+    tagline: { UZ: 'Kvadrokopter va fly_over() parvoz sinovlari', RU: 'Квадрокоптер и полёты fly_over()' },
   },
   {
-    id: 'server_vault',
+    id: 'sapper_zone',
     floorNum: 2,
+    icon: '🚜',
+    prefix: 'SAP',
+    accentHex: '#f59e0b',
+    banner: 'EOD SAPPER RANGE',
+    defaultRobot: 'sapper',
+    name: { UZ: '2-Qavat • Robot Sapyor Zali', RU: '2 Этаж • Полигон Сапёра' },
+    tagline: { UZ: 'Xavfli minalar va defuse() zararsizlantirish', RU: 'Опасные мины и обезвреживание defuse()' },
+  },
+  {
+    id: 'humanoid_ai',
+    floorNum: 3,
+    icon: '🐕',
+    prefix: 'DOG',
+    accentHex: '#60a5fa',
+    banner: 'CYBER DOG LAB',
+    defaultRobot: 'dog',
+    name: { UZ: '3-Qavat • Robot Kuchuk Zali', RU: '3 Этаж • Зал Робота-Пса' },
+    tagline: { UZ: 'Kiber kuchuk scan(), radar va Mushukcha zonasi', RU: 'Кибер-пёс scan(), радар и зона Котика' },
+  },
+  {
+    id: 'iot_hardware',
+    floorNum: 4,
+    icon: '🔌',
+    prefix: 'IOT',
+    accentHex: '#fbbf24',
+    banner: 'ESP32 • IoT BENCH',
+    defaultRobot: 'rover',
+    name: { UZ: '4-Qavat • IoT & ESP32 Hardware', RU: '4 Этаж • IoT и ESP32 Стенды' },
+    tagline: { UZ: 'ESP32 plata, rele (relay_on) va sensorlar', RU: 'Платы ESP32, реле (relay_on) и датчики' },
+  },
+  {
+    id: 'server_software',
+    floorNum: 5,
     icon: '💾',
     prefix: 'SRV',
-    accentHex: '#38bdf8',
-    banner: 'SERVER RAID 99.9%',
-    name: { UZ: '2-Qavat • UrDU Server Zali', RU: '2 Этаж • Дата-центр УрГУ' },
-    tagline: { UZ: 'LED server ustunlari va optik tolali pol', RU: 'LED-стойки серверов и оптоволокно' },
-  },
-  {
-    id: 'bio_greenhouse',
-    floorNum: 3,
-    icon: '🌿',
-    prefix: 'BIO',
-    accentHex: '#4ade80',
-    banner: 'BIO-LAB • 24°C',
-    name: { UZ: '3-Qavat • Bio-Botanika & Mushukcha', RU: '3 Этаж • Био-оранжерея и Котик' },
-    tagline: { UZ: 'Yashil terrarium va Mushukcha uyasi', RU: 'Живые растения и зона Котика' },
-  },
-  {
-    id: 'coffee_hub',
-    floorNum: 4,
-    icon: '☕',
-    prefix: 'HUB',
-    accentHex: '#fbbf24',
-    banner: 'COFFEE & CODE',
-    name: { UZ: '4-Qavat • Kofe-Xab & Kovorking', RU: '4 Этаж • Кофе-Хаб и Коворкинг' },
-    tagline: { UZ: 'Issiq espresso va dasturchilar zali', RU: 'Ароматный кофе и рабочие столы' },
-  },
-  {
-    id: 'quantum_reactor',
-    floorNum: 5,
-    icon: '⚡',
-    prefix: 'QNT',
-    accentHex: '#c084fc',
-    banner: 'QUANTUM CORE',
-    name: { UZ: '5-Qavat • Kvant Reaktor & Lazerlar', RU: '5 Этаж • Квантовый Реактор' },
-    tagline: { UZ: 'Yuqori kuchlanishli lazer eshiklar va batareyalar', RU: 'Лазерные шлюзы и квантовые ячейки' },
+    accentHex: '#818cf8',
+    banner: 'SOFTWARE & SERVER',
+    defaultRobot: 'rover',
+    name: { UZ: '5-Qavat • Software & Server Zali', RU: '5 Этаж • Софт и Дата-центр' },
+    tagline: { UZ: 'LED serverlar, optik kabel va RAID tizimi', RU: 'LED-стойки серверов, кабели и RAID' },
   },
   {
     id: 'urdu_observatory',
@@ -81,32 +147,33 @@ export const HALL_BIOME_LIST: HallBiomeMeta[] = [
     prefix: 'OBS',
     accentHex: '#f472b6',
     banner: 'UrDU 1935 • 3.0',
-    name: { UZ: '6-Qavat • UrDU 1935 Observatoriya', RU: '6 Этаж • Обсерватория УрГУ 1935' },
-    tagline: { UZ: 'Yulduzli osmon gumbazi va Reliz 3.0 yadrosi', RU: 'Звёздный купол и Ядро Релиза 3.0' },
+    defaultRobot: 'dog',
+    name: { UZ: '6-Qavat • UrDU 1935 Observatoriya', RU: '6 Этаж • Обсерватория УрГУ' },
+    tagline: { UZ: 'Barcha robotlar va yakuniy Reliz 3.0 yadrosi', RU: 'Все роботы и финальное Ядро Релиза 3.0' },
   },
 ];
 
 export const HALL_BIOMES: Record<HallBiome, HallBiomeMeta> = {
-  cyber_lab: HALL_BIOME_LIST[0],
-  server_vault: HALL_BIOME_LIST[1],
-  bio_greenhouse: HALL_BIOME_LIST[2],
-  coffee_hub: HALL_BIOME_LIST[3],
-  quantum_reactor: HALL_BIOME_LIST[4],
+  drone_arena: HALL_BIOME_LIST[0],
+  sapper_zone: HALL_BIOME_LIST[1],
+  humanoid_ai: HALL_BIOME_LIST[2],
+  iot_hardware: HALL_BIOME_LIST[3],
+  server_software: HALL_BIOME_LIST[4],
   urdu_observatory: HALL_BIOME_LIST[5],
 };
 
 export function getLevelBiome(level: Level): HallBiome {
   if (level.biome) return level.biome;
   const fixedMap: Record<number, HallBiome> = {
-    1: 'cyber_lab',
-    2: 'coffee_hub',
-    3: 'bio_greenhouse',
-    4: 'server_vault',
-    5: 'bio_greenhouse',
-    6: 'quantum_reactor',
-    7: 'quantum_reactor',
-    8: 'coffee_hub',
-    9: 'server_vault',
+    1: 'drone_arena',
+    2: 'iot_hardware',
+    3: 'humanoid_ai',
+    4: 'server_software',
+    5: 'humanoid_ai',
+    6: 'sapper_zone',
+    7: 'sapper_zone',
+    8: 'iot_hardware',
+    9: 'server_software',
     10: 'urdu_observatory',
   };
   return fixedMap[level.id] || HALL_BIOME_LIST[(level.id - 1) % HALL_BIOME_LIST.length].id;
@@ -123,7 +190,7 @@ export type Obstacle = {
   kind: ObstacleKind;
 };
 
-export type ItemKind = 'cartridge' | 'cat' | 'battery' | 'coffee' | 'cable';
+export type ItemKind = 'cartridge' | 'cat' | 'battery' | 'coffee' | 'cable' | 'esp32';
 
 export type LevelItem = {
   x: number;
@@ -151,6 +218,7 @@ export type Level = {
   robot: { x: number; y: number; direction: Direction };
   obstacles: Obstacle[];
   acids: Array<[number, number]>;
+  mines?: Array<[number, number]>;
   switches?: Array<[number, number]>;
   lasers?: Array<[number, number]>;
   items: LevelItem[];
@@ -162,6 +230,8 @@ export type Level = {
   };
   /** 2-stage chain mission: after insert(), robot must also return to its starting home dock! */
   returnHome?: boolean;
+  recommendedRobot?: RobotModelKind;
+  emergencySec?: number;
   allowed: FeatureName[];
   /** Base completion XP (7) + efficiency bonus (3/2/1) = 10 XP max */
   baseXp: number;
@@ -181,8 +251,12 @@ export type GameState = {
   carried: ItemKind | null;
   delivered: boolean;
   lasersDisabled: boolean;
+  disarmedMines: string[];
+  relayActive: boolean;
+  scannedPulse: number;
+  lastFlying: boolean;
   completed: boolean;
-  failedReason: 'wall' | 'bounds' | 'acid' | 'laser' | 'action' | null;
+  failedReason: 'wall' | 'bounds' | 'acid' | 'laser' | 'mine' | 'action' | null;
 };
 
 export type ProgramStmt =
@@ -214,6 +288,10 @@ export const commandNames: CommandName[] = [
   'turn_right',
   'pick_up',
   'insert',
+  'fly_over',
+  'defuse',
+  'scan',
+  'relay_on',
 ];
 
 export const DIR_DX: Record<Direction, number> = { 0: 0, 1: 1, 2: 0, 3: -1 };
@@ -854,6 +932,10 @@ export function initialState(level: Level): GameState {
     carried: null,
     delivered: false,
     lasersDisabled: startOnSwitch,
+    disarmedMines: [],
+    relayActive: false,
+    scannedPulse: 0,
+    lastFlying: false,
     completed: false,
     failedReason: null,
   };
@@ -916,11 +998,12 @@ function parseCondition(raw: string, line: number, lang: Language): ConditionNam
   if (c === 'front_clear' || c === 'is_clear') return 'front_clear';
   if (c === 'front_wall' || c === 'is_wall' || c === 'front_blocked' || c === 'is_blocked') return 'front_wall';
   if (c === 'front_acid' || c === 'is_acid') return 'front_acid';
+  if (c === 'mine_ahead' || c === 'front_mine' || c === 'is_mine') return 'mine_ahead';
   if (c === '!at_goal' || c === 'not_at_goal') return '!at_goal';
   throw new Error(
     lang === 'UZ'
-      ? `${line}-satr: noma’lum shart “${raw}”. Masalan: front_clear(), front_wall(), front_acid(), !at_goal()`
-      : `Строка ${line}: неизвестное условие «${raw}». Доступно: front_clear(), front_wall(), front_acid(), !at_goal()`
+      ? `${line}-satr: noma’lum shart “${raw}”. Masalan: front_clear(), front_wall(), front_acid(), mine_ahead(), !at_goal()`
+      : `Строка ${line}: неизвестное условие «${raw}». Доступно: front_clear(), front_wall(), front_acid(), mine_ahead(), !at_goal()`
   );
 }
 
@@ -1087,10 +1170,14 @@ function evalCondition(cond: ConditionName, state: GameState, level: Level): boo
     level.terminal.y === ny;
   const hitLaser = !state.lasersDisabled && Boolean(level.lasers?.some(([lx, ly]) => lx === nx && ly === ny));
   const hitAcid = level.acids.some(([ax, ay]) => ax === nx && ay === ny);
+  const hitMine = Boolean(
+    level.mines?.some(([mx, my]) => mx === nx && my === ny && !state.disarmedMines.includes(`${mx},${my}`))
+  );
 
+  if (cond === 'mine_ahead') return hitMine;
   if (cond === 'front_acid') return hitAcid;
   if (cond === 'front_wall') return outOfBounds || hitObs || hitKiosk || hitLaser;
-  return !outOfBounds && !hitObs && !hitKiosk && !hitLaser && !hitAcid;
+  return !outOfBounds && !hitObs && !hitKiosk && !hitLaser && !hitAcid && !hitMine;
 }
 
 export function executeCommand(
@@ -1102,8 +1189,13 @@ export function executeCommand(
   const next: GameState = {
     ...state,
     items: state.items.map(item => ({ ...item })),
+    disarmedMines: [...state.disarmedMines],
+    lastFlying: false,
     failedReason: null,
   };
+
+  const hasArmedMine = (mx: number, my: number) =>
+    Boolean(level.mines?.some(([x, y]) => x === mx && y === my && !next.disarmedMines.includes(`${x},${y}`)));
 
   if (command.name === 'turn_left') {
     next.direction = ((next.direction + 3) % 4) as Direction;
@@ -1129,8 +1221,8 @@ export function executeCommand(
     if (!next.lasersDisabled && level.lasers?.some(([lx, ly]) => lx === x && ly === y)) {
       throw new Error(
         lang === 'UZ'
-          ? `${command.line}-satr: LAZER TO‘SIG‘I! Avval binafsha pol tugmasini bosib lazerni o‘chiring!`
-          : `Строка ${command.line}: ЛАЗЕР! Сначала нажмите фиолетовую кнопку на полу!`
+          ? `${command.line}-satr: LAZER TO‘SIG‘I! Pol tugmasini bosing, scan() yoki relay_on() bering!`
+          : `Строка ${command.line}: ЛАЗЕР! Нажмите кнопку, вызовите scan() или relay_on()!`
       );
     }
     if ((level.terminal.type === 'kiosk' || level.terminal.type === 'cat_bed') && level.terminal.x === x && level.terminal.y === y) {
@@ -1145,6 +1237,14 @@ export function executeCommand(
     if (level.switches?.some(([sx, sy]) => sx === x && sy === y)) {
       next.lasersDisabled = true;
     }
+    if (hasArmedMine(x, y)) {
+      next.failedReason = 'mine';
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: MINA / QISQA TUTASHUV! Sapyor bilan defuse() qiling yoki Dron bilan fly_over() bering!`
+          : `Строка ${command.line}: МИНА! Обезвредьте командой defuse() или перелетите через fly_over()!`
+      );
+    }
     if (level.acids.some(([ax, ay]) => ax === x && ay === y)) {
       next.failedReason = 'acid';
       throw new Error(
@@ -1153,6 +1253,86 @@ export function executeCommand(
           : `Строка ${command.line}: КИСЛОТА! Робот наступил на кислотную плитку!`
       );
     }
+  } else if (command.name === 'fly_over') {
+    // Quadcopter Drone aerial leap: flies 2 tiles forward RIGHT OVER acid, mines, crates or lasers!
+    const lx = next.x + DIR_DX[next.direction] * 2;
+    const ly = next.y + DIR_DY[next.direction] * 2;
+    if (lx < 0 || lx >= level.width || ly < 0 || ly >= level.height) {
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: fly_over() qo‘nish joyi xonadan tashqarida!`
+          : `Строка ${command.line}: точка посадки fly_over() за пределами комнаты!`
+      );
+    }
+    if (
+      level.obstacles.some(obs => obs.x === lx && obs.y === ly) ||
+      ((level.terminal.type === 'kiosk' || level.terminal.type === 'cat_bed') && level.terminal.x === lx && level.terminal.y === ly)
+    ) {
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: fly_over() qo‘nish katagida to‘siq bor!`
+          : `Строка ${command.line}: на клетке посадки fly_over() препятствие!`
+      );
+    }
+    if (!next.lasersDisabled && level.lasers?.some(([x, y]) => x === lx && y === ly)) {
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: fly_over() qo‘nish nuqtasida lazer bor!`
+          : `Строка ${command.line}: на клетке посадки лазер!`
+      );
+    }
+    next.x = lx;
+    next.y = ly;
+    next.lastFlying = true;
+    if (level.switches?.some(([sx, sy]) => sx === lx && sy === ly)) {
+      next.lasersDisabled = true;
+    }
+    if (hasArmedMine(lx, ly)) {
+      next.failedReason = 'mine';
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: MINA! Qo‘nish nuqtasida mina bor!`
+          : `Строка ${command.line}: МИНА на клетке посадки!`
+      );
+    }
+    if (level.acids.some(([ax, ay]) => ax === lx && ay === ly)) {
+      next.failedReason = 'acid';
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: KISLOTA! Dron kislota ustiga qo‘ndi!`
+          : `Строка ${command.line}: КИСЛОТА! Дрон приземлился в кислоту!`
+      );
+    }
+  } else if (command.name === 'defuse') {
+    // Sapper EOD Robot: disarms a mine or cuts a laser right in front!
+    const tx = next.x + DIR_DX[next.direction];
+    const ty = next.y + DIR_DY[next.direction];
+    const mineKey = `${tx},${ty}`;
+    if (hasArmedMine(tx, ty)) {
+      next.disarmedMines.push(mineKey);
+    } else if (!next.lasersDisabled && level.lasers?.some(([x, y]) => x === tx && y === ty)) {
+      next.lasersDisabled = true;
+    } else {
+      throw new Error(
+        lang === 'UZ'
+          ? `${command.line}-satr: oldinda zararsizlantiriladigan mina yoki lazer yo‘q.`
+          : `Строка ${command.line}: впереди нет мины или лазера для обезвреживания.`
+      );
+    }
+  } else if (command.name === 'scan') {
+    // Humanoid LiDAR Scan: disables laser security grid & disarms any adjacent mine!
+    next.scannedPulse += 1;
+    next.lasersDisabled = true;
+    for (const [mx, my] of level.mines || []) {
+      if (Math.abs(mx - next.x) + Math.abs(my - next.y) <= 1) {
+        const k = `${mx},${my}`;
+        if (!next.disarmedMines.includes(k)) next.disarmedMines.push(k);
+      }
+    }
+  } else if (command.name === 'relay_on') {
+    // IoT Hardware Relay command: toggles campus relay -> disables laser gates remotely!
+    next.relayActive = true;
+    next.lasersDisabled = true;
   } else if (command.name === 'pick_up') {
     if (next.carried) {
       throw new Error(
@@ -1306,18 +1486,39 @@ function mulberry32(seed: number) {
   };
 }
 
-function quickBfsSteps(level: Level): number | null {
+function quickBfsSteps(level: Level, allowFly = true): number | null {
   const start = initialState(level);
   const key = (s: GameState) =>
-    `${s.x},${s.y},${s.direction},${s.carried ?? ''},${s.items.length},${s.lasersDisabled ? 1 : 0},${s.delivered ? 1 : 0}`;
+    `${s.x},${s.y},${s.direction},${s.carried ?? ''},${s.items.length},${s.lasersDisabled ? 1 : 0},${s.delivered ? 1 : 0},${s.disarmedMines.join('|')}`;
   const visited = new Set<string>([key(start)]);
   const q: Array<{ s: GameState; d: number }> = [{ s: start, d: 0 }];
-  const cmds: CommandName[] = ['move_forward', 'turn_left', 'turn_right', 'pick_up', 'insert'];
+  const cmds: CommandName[] = allowFly
+    ? [
+        'move_forward',
+        'turn_left',
+        'turn_right',
+        'pick_up',
+        'insert',
+        'fly_over',
+        'defuse',
+        'scan',
+        'relay_on',
+      ]
+    : [
+        'move_forward',
+        'turn_left',
+        'turn_right',
+        'pick_up',
+        'insert',
+        'defuse',
+        'scan',
+        'relay_on',
+      ];
 
   while (q.length > 0) {
     const cur = q.shift()!;
     if (cur.s.completed) return cur.d;
-    if (cur.d >= 36) continue;
+    if (cur.d >= 40) continue;
     for (const name of cmds) {
       if (!level.allowed.includes(name)) continue;
       try {
@@ -1345,18 +1546,27 @@ export function getLevelById(id: number): Level {
   const cached = infiniteLevelCache.get(safeId);
   if (cached) return cached;
 
-  const archetype = safeId % 6; // 1: Cat+Return, 2: Battery, 3: Coffee+Return, 4: Cable, 5: Server Disk+Return, 0: Acid Maze
+  // 6 Real Hardware/Robotics Digital Twin Mission Archetypes!
+  // 0: Drone Flight Acid Maze (drone_arena)
+  // 1: Cyber Dog Cat Rescue + Return (humanoid_ai)
+  // 2: Sapper Minefield + Battery (sapper_zone)
+  // 3: IoT ESP32 Board + Relay + Return (iot_hardware)
+  // 4: Server Cable + Software Vault (server_software)
+  // 5: Observatory Core + Return (urdu_observatory)
+  const archetype = safeId % 6;
   const returnHome = archetype === 1 || archetype === 3 || archetype === 5;
-  const biomeByArchetype: HallBiome[] = [
+  const biomeOrder: HallBiome[] = [
+    'drone_arena',
+    'humanoid_ai',
+    'sapper_zone',
+    'iot_hardware',
+    'server_software',
     'urdu_observatory',
-    'bio_greenhouse',
-    'quantum_reactor',
-    'coffee_hub',
-    'server_vault',
-    'cyber_lab',
   ];
-  const biome: HallBiome = biomeByArchetype[(safeId + Math.floor((safeId - 11) / 6)) % biomeByArchetype.length];
+  const biome: HallBiome = biomeOrder[archetype];
   const biomeMeta = HALL_BIOMES[biome];
+  const recommendedRobot: RobotModelKind = biomeMeta.defaultRobot;
+  const isEmergency = safeId % 3 === 0;
   const width = 6 + (safeId % 2);
   const height = 5 + ((safeId + 1) % 2);
   const roomCode = `${biomeMeta.prefix}-${String(20 + safeId).padStart(3, '0')}`;
@@ -1370,67 +1580,113 @@ export function getLevelById(id: number): Level {
   ];
   const [[startX, startY, startDir], [termX, termY]] = cornerPairs[safeId % cornerPairs.length];
 
-  for (let salt = 0; salt < 30; salt++) {
+  const inBounds = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height;
+  const orthoNeighbors = (x: number, y: number): Array<[number, number]> =>
+    (
+      [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ] as Array<[number, number]>
+    ).filter(([nx, ny]) => inBounds(nx, ny));
+
+  for (let salt = 0; salt < 80; salt++) {
     const rand = mulberry32(safeId * 9973 + salt * 7919);
     const rInt = (max: number) => Math.floor(rand() * max);
 
     const occupied = new Set<string>();
+    const protectedWalkable = new Set<string>();
     const mark = (x: number, y: number) => occupied.add(`${x},${y}`);
-    const isFree = (x: number, y: number) => !occupied.has(`${x},${y}`);
+    const isFree = (x: number, y: number) => !occupied.has(`${x},${y}`) && !protectedWalkable.has(`${x},${y}`);
 
     mark(startX, startY);
     mark(termX, termY);
 
+    // ALWAYS keep the immediate forward tile in front of spawn AND one side exit completely open!
+    // Prevents any robot/drone from ever spawning trapped/squeezed in a corner!
+    const fwdX = startX + DIR_DX[startDir];
+    const fwdY = startY + DIR_DY[startDir];
+    if (inBounds(fwdX, fwdY)) protectedWalkable.add(`${fwdX},${fwdY}`);
+    for (const [nx, ny] of orthoNeighbors(startX, startY)) {
+      protectedWalkable.add(`${nx},${ny}`);
+    }
+    // Keep at least one immediate approach tile beside the terminal clear of permanent walls/acids!
+    const termAdj = orthoNeighbors(termX, termY);
+    if (termAdj.length > 0) {
+      protectedWalkable.add(`${termAdj[0][0]},${termAdj[0][1]}`);
+    }
+
     const obstacles: Obstacle[] = [];
     const acids: Array<[number, number]> = [];
+    const mines: Array<[number, number]> = [];
     const switches: Array<[number, number]> = [];
     const lasers: Array<[number, number]> = [];
     const items: LevelItem[] = [];
 
-    // Item + desk for archetypes 1..5
+    // Item + desk for archetypes 1..5 (placed strictly in interior so robot can approach cleanly!)
+    let deskCoord: [number, number] | null = null;
     if (archetype !== 0) {
-      const deskX = 1 + rInt(Math.max(1, width - 2));
-      const deskY = 1 + rInt(Math.max(1, height - 2));
-      if (isFree(deskX, deskY)) {
-        mark(deskX, deskY);
-        obstacles.push({ x: deskX, y: deskY, kind: 'desk' });
-        const itemKind: ItemKind =
-          archetype === 1
-            ? 'cat'
-            : archetype === 2
-              ? 'battery'
-              : archetype === 3
-                ? 'coffee'
-                : archetype === 4
-                  ? 'cable'
-                  : 'cartridge';
-        items.push({ x: deskX, y: deskY, kind: itemKind });
+      for (let tries = 0; tries < 16; tries++) {
+        const deskX = 1 + rInt(Math.max(1, width - 2));
+        const deskY = 1 + rInt(Math.max(1, height - 2));
+        if (isFree(deskX, deskY)) {
+          mark(deskX, deskY);
+          deskCoord = [deskX, deskY];
+          obstacles.push({ x: deskX, y: deskY, kind: 'desk' });
+          const itemKind: ItemKind =
+            archetype === 1
+              ? 'cat'
+              : archetype === 2
+                ? 'battery'
+                : archetype === 3
+                  ? 'esp32'
+                  : archetype === 4
+                    ? 'cable'
+                    : 'cartridge';
+          items.push({ x: deskX, y: deskY, kind: itemKind });
+          break;
+        }
       }
+      if (!deskCoord) continue;
     }
 
-    // Add floor switch + red laser barrier
+    // Add floor switch + red laser barrier (never on protected spawn tiles!)
     const swX = 1 + rInt(Math.max(1, width - 2));
     const swY = 1 + rInt(Math.max(1, height - 2));
     if (isFree(swX, swY)) {
       mark(swX, swY);
       switches.push([swX, swY]);
     }
-    const lx = Math.max(0, Math.min(width - 1, termX === 0 ? 1 : width - 2));
-    const ly = Math.max(0, Math.min(height - 1, termY === 0 ? 1 : height - 2));
+    const lx = Math.max(1, Math.min(width - 2, termX === 0 ? 1 : width - 2));
+    const ly = Math.max(1, Math.min(height - 2, termY === 0 ? 1 : height - 2));
     if (isFree(lx, ly)) {
       mark(lx, ly);
       lasers.push([lx, ly]);
     }
 
-    // Place servers & crates
-    const propCount = 3 + (safeId % 4);
+    // Place EOD mines in Sapper Zone & Observatory (only in interior, never trapping spawn!)
+    if (archetype === 2 || archetype === 5) {
+      const mineCount = archetype === 2 ? 2 : 1;
+      for (let i = 0; i < mineCount; i++) {
+        const mx = 1 + rInt(Math.max(1, width - 2));
+        const my = 1 + rInt(Math.max(1, height - 2));
+        if (isFree(mx, my)) {
+          mark(mx, my);
+          mines.push([mx, my]);
+        }
+      }
+    }
+
+    // Place servers & crates (clean balanced count, never crowding spawn or blocking desks)
+    const propCount = 3 + (safeId % 3);
     for (let i = 0; i < propCount; i++) {
       const px = rInt(width);
       const py = rInt(height);
       if (!isFree(px, py)) continue;
       mark(px, py);
       const kind: ObstacleKind =
-        archetype === 5 || archetype === 2 || archetype === 4
+        archetype === 4 || archetype === 5
           ? i % 3 === 0
             ? 'crate_amber'
             : 'server'
@@ -1440,8 +1696,8 @@ export function getLevelById(id: number): Level {
       obstacles.push({ x: px, y: py, kind });
     }
 
-    // Place glowing green acid tiles
-    const acidCount = 2 + (safeId % 3);
+    // Place glowing green acid tiles (never on spawn neighbors!)
+    const acidCount = archetype === 0 ? 4 : 2 + (safeId % 2);
     for (let i = 0; i < acidCount; i++) {
       const ax = rInt(width);
       const ay = rInt(height);
@@ -1450,74 +1706,119 @@ export function getLevelById(id: number): Level {
       acids.push([ax, ay]);
     }
 
+    // Verify desk & terminal each have at least 2 open walkable neighbors (never wedged!)
+    const hazardOrObs = new Set<string>([
+      ...obstacles.map(o => `${o.x},${o.y}`),
+      ...acids.map(([ax, ay]) => `${ax},${ay}`),
+    ]);
+    const countOpenAround = (x: number, y: number) =>
+      orthoNeighbors(x, y).filter(([nx, ny]) => !hazardOrObs.has(`${nx},${ny}`)).length;
+
+    if (countOpenAround(startX, startY) < 2) continue;
+    if (countOpenAround(termX, termY) < 1) continue;
+    if (deskCoord && countOpenAround(deskCoord[0], deskCoord[1]) < 2) continue;
+
     const titleMap =
-      archetype === 1
-        ? { UZ: `Mushukcha + Bazaga qaytish #${safeId} 🐱`, RU: `Котик + Возврат на базу #${safeId} 🐱` }
-        : archetype === 2
-          ? { UZ: `Kvant Batareya #${safeId} ⚡`, RU: `Квантовая батарея #${safeId} ⚡` }
-          : archetype === 3
-            ? { UZ: `Kurator Kofesi + Qaytish #${safeId} ☕`, RU: `Кофе Куратору + Возврат #${safeId} ☕` }
-            : archetype === 4
-              ? { UZ: `Server Kabeli va Rozetka #${safeId} 🔌`, RU: `Кабель и розетка #${safeId} 🔌` }
-              : archetype === 5
-                ? { UZ: `Server Zali + Bazaga qaytish #${safeId} 💾`, RU: `Серверная + Возврат #${safeId} 💾` }
-                : { UZ: `Kislota Labirinti #${safeId} 🧪`, RU: `Кислотный лабиринт #${safeId} 🧪` };
+      archetype === 0
+        ? { UZ: `Dron Parvozi: fly_over() #${safeId} 🚁`, RU: `Полёт Дрона: fly_over() #${safeId} 🚁` }
+        : archetype === 1
+          ? { UZ: `Robot Kuchuk & Mushukcha #${safeId} 🐕`, RU: `Робот-Пёс и Котик #${safeId} 🐕` }
+          : archetype === 2
+            ? { UZ: `Sapyor: Minalar va Batareya #${safeId} 🚜`, RU: `Сапёр: Мины и Батарея #${safeId} 🚜` }
+            : archetype === 3
+              ? { UZ: `ESP32 IoT Plata + Rele #${safeId} 🔌`, RU: `ESP32 IoT Плата + Реле #${safeId} 🔌` }
+              : archetype === 4
+                ? { UZ: `Server Kabeli va RAID #${safeId} 💾`, RU: `Кабель и Сервер RAID #${safeId} 💾` }
+                : { UZ: `UrDU 3.0 Yadro + Bazaga qaytish #${safeId} 🌌`, RU: `Ядро УрГУ 3.0 + Возврат #${safeId} 🌌` };
 
     const objectiveMap =
-      archetype === 1
+      archetype === 0
         ? {
-            UZ: '1) Mushukchani uyasiga insert() qiling. 2) Keyin robotni boshlang‘ich zaryad dokiga qaytaring!',
-            RU: '1) Доставьте Котика в домик (insert). 2) Затем верните робота на стартовую базу!',
+            UZ: 'Dron bilan fly_over() buyrug‘idan foydalanib kislotalar ustidan uchib o‘ting va qo‘nish maydoniga yeting!',
+            RU: 'Используйте команду дрона fly_over(), чтобы перелететь кислоту и сесть на цель!',
           }
-        : archetype === 2
+        : archetype === 1
           ? {
-              UZ: 'Yonib turgan Kvant Batareyani stoldan oling va reaktor terminaliga insert() qilib quvvat bering!',
-              RU: 'Возьмите квантовую батарею со стола и вставьте в терминал реактора командой insert()!',
+              UZ: '1) Robot Kuchuk bilan scan() berib lazerlarni o‘chiring va Mushukchani uyasiga olib boring. 2) Zaryad dokiga qayting!',
+              RU: '1) Отключите лазер через scan() Робота-Пса и отнесите Котика в домик. 2) Вернитесь на базу!',
             }
-          : archetype === 3
+          : archetype === 2
             ? {
-                UZ: '1) Issiq Kofeni Kurator terminaliga olib boring. 2) Keyin robotni boshlang‘ich joyiga qaytaring!',
-                RU: '1) Доставьте горячий Кофе Куратору. 2) Затем верните робота на стартовую клетку!',
+                UZ: 'Sapyor robot bilan yo‘ldagi xavfli minalarni defuse() qiling, batareyani olib reaktorga insert() qiling!',
+                RU: 'Обезвредьте мины командой defuse(), подберите батарею и вставьте в реактор!',
               }
-            : archetype === 4
+            : archetype === 3
               ? {
-                  UZ: 'Server Kabelini pick_up() bilan olib, elektr terminaliga insert() qilib tarmoqni ulang!',
-                  RU: 'Подберите кабель командой pick_up() и подключите к терминалу командой insert()!',
+                  UZ: '1) ESP32 platani pick_up() bilan olib, relay_on() bilan tizimni yoqing va stendga insert() qiling. 2) Bazaga qayting!',
+                  RU: '1) Подберите ESP32, включите реле relay_on() и вставьте в стенд. 2) Вернитесь на базу!',
                 }
-              : archetype === 5
+              : archetype === 4
                 ? {
-                    UZ: '1) Zaxira diskni terminalga joylang. 2) Keyin boshlang‘ich zaryad dokiga qayting!',
-                    RU: '1) Вставьте резервный диск в терминал. 2) Затем вернитесь на стартовую базу!',
+                    UZ: 'Server Kabelini pick_up() bilan olib, relay_on() orqali lazerdan o‘ting va serverga insert() qiling!',
+                    RU: 'Подберите кабель, отключите лазер через relay_on() и подключите к серверу!',
                   }
                 : {
-                    UZ: 'Lazer tugmasini bosing, kislotani aylanib o‘tib havorang nishon katagiga yetib boring!',
-                    RU: 'Нажмите кнопку лазера, обойдите кислоту и дойдите до целевой клетки!',
+                    UZ: '1) Yadro kartridjini olib (mina bo‘lsa defuse()/scan()) terminalga joylang. 2) Boshlang‘ich dokka qayting!',
+                    RU: '1) Доставьте картридж Ядра (обезвредьте мины/лазеры). 2) Вернитесь на стартовую базу!',
                   };
+
+    const allowed: FeatureName[] = [
+      'move_forward',
+      'turn_left',
+      'turn_right',
+      'pick_up',
+      'insert',
+      'repeat',
+      'if_cond',
+      'fly_over',
+      'defuse',
+      'scan',
+      'relay_on',
+    ];
 
     const candidate: Level = {
       id: safeId,
       roomCode,
       biome,
+      recommendedRobot,
+      emergencySec: isEmergency ? 75 : undefined,
       title: titleMap,
       subtitle: {
-        UZ: `${biomeMeta.icon} ${biomeMeta.name.UZ} • ${returnHome ? '2-bosqich ∞' : 'Cheksiz ∞'}`,
-        RU: `${biomeMeta.icon} ${biomeMeta.name.RU} • ${returnHome ? '2 этапа ∞' : 'Бесконечно ∞'}`,
+        UZ: `${biomeMeta.icon} ${biomeMeta.name.UZ}${isEmergency ? ' • 🚨 FAVQULODDA' : ''}`,
+        RU: `${biomeMeta.icon} ${biomeMeta.name.RU}${isEmergency ? ' • 🚨 ТРЕВОГА' : ''}`,
       },
-      difficulty: { UZ: 'Cheksiz ∞', RU: 'Бесконечно ∞' },
+      difficulty: { UZ: isEmergency ? '🚨 Favqulodda' : 'Cheksiz ∞', RU: isEmergency ? '🚨 Срочно' : 'Бесконечно ∞' },
       objective: objectiveMap,
       hint: {
-        UZ: returnHome
-          ? 'Buyumni insert() qilgach, boshlang‘ich katak yashil yonadi — robotni o‘sha joyga qaytarib olib keling!'
-          : 'repeat(N) sikli va if() sensorlari bilan qisqa yeching! Lazer to‘ssa — binafsha tugmani bosing yoki 🔐 Kod-Xak qiling!',
-        RU: returnHome
-          ? 'После insert() стартовая клетка загорится зелёным — верните туда робота!'
-          : 'Используйте repeat(N) и if()! Отключите лазер кнопкой или взломайте его через 🔐 Код-тест!',
+        UZ:
+          archetype === 0
+            ? '🚁 Dron buyrug‘i: fly_over(); — kislota yoki quti ustidan 2 katak oldinga uchib o‘tadi!'
+            : archetype === 2
+              ? '🚜 Sapyor buyrug‘i: mina oldida turib defuse(); bering — mina yashil bo‘lib zararsizlanadi!'
+              : archetype === 1
+                ? '🐕 Robot Kuchuk buyrug‘i: scan(); — xonadagi barcha lazerlarni bir zumda o‘chiradi!'
+                : archetype === 3
+                  ? '🔌 IoT buyrug‘i: relay_on(); — releni yoqib lazer eshikni ochadi, so‘ng ESP32 ni stendga joylang!'
+                  : returnHome
+                    ? 'Buyumni insert() qilgach, boshlang‘ich katak yashil yonadi — robotni o‘sha joyga qaytarib olib keling!'
+                    : 'repeat(N), relay_on(), fly_over() yoki defuse() bilan eng qisqa muhandislik kodini yozing!',
+        RU:
+          archetype === 0
+            ? '🚁 Команда дрона: fly_over(); перелетает кислоту или ящик на 2 клетки вперёд!'
+            : archetype === 2
+              ? '🚜 Команда сапёра: встаньте перед миной и вызовите defuse();!'
+              : archetype === 1
+                ? '🐕 Команда Робота-Пса: scan(); мгновенно отключает лазеры и соседние мины!'
+                : archetype === 3
+                  ? '🔌 Команда IoT: relay_on(); открывает шлюз, затем вставьте плату ESP32!'
+                  : 'Используйте repeat(N) и спецкоманды робота для идеального 10XP решения!',
       },
       width,
       height,
       robot: { x: startX, y: startY, direction: startDir },
       obstacles,
       acids,
+      mines,
       switches,
       lasers,
       items,
@@ -1535,66 +1836,72 @@ export function getLevelById(id: number): Level {
                   archetype === 2
                     ? 'battery'
                     : archetype === 3
-                      ? 'coffee'
+                      ? 'esp32'
                       : archetype === 4
                         ? 'cable'
                         : 'cartridge',
               },
-      allowed: ['move_forward', 'turn_left', 'turn_right', 'pick_up', 'insert', 'repeat', 'if_cond'],
+      allowed,
       baseXp: 7,
-      par3: returnHome ? 18 : 14,
-      par2: returnHome ? 24 : 18,
-      par1: returnHome ? 32 : 24,
+      par3: returnHome ? 16 : 12,
+      par2: returnHome ? 22 : 16,
+      par1: returnHome ? 28 : 22,
       maxAttempts: 20,
       bitReward: returnHome ? 4 : 3,
       messages: [
         {
           id: `inf-${safeId}-k`,
           sender: 'Kurator',
-          text: returnHome
+          text: isEmergency
             ? {
-                UZ: `${biomeMeta.icon} ${biomeMeta.name.UZ} (${roomCode}) — 2-bosqichli zanjir missiya! Buyumni yetkazib, boshlang‘ich zaryad dokiga qayting (+4 Bit)!`,
-                RU: `${biomeMeta.icon} ${biomeMeta.name.RU} (${roomCode}) — 2-этапная миссия! Доставьте предмет и вернитесь на базу (+4 Бит)!`,
+                UZ: `🚨 FAVQULODDA SIGNAL! ${biomeMeta.icon} ${biomeMeta.name.UZ} (${roomCode}) — 75 soniya ichida vazifani bajaring!`,
+                RU: `🚨 ТРЕВОГА! ${biomeMeta.icon} ${biomeMeta.name.RU} (${roomCode}) — выполните задачу за 75 секунд!`,
               }
             : {
-                UZ: `${biomeMeta.icon} ${biomeMeta.name.UZ} (${roomCode}) ochildi! Yangi 3D zalni yechib +3 Bit va XP yig‘ing!`,
-                RU: `Открыт новый зал ${biomeMeta.icon} ${biomeMeta.name.RU} (${roomCode})! Пройдите его за +3 Бит и XP!`,
+                UZ: `${biomeMeta.icon} ${biomeMeta.name.UZ} (${roomCode}) tayyor! Tavsiya etilgan qurilma: ${ROBOT_MODELS.find(r => r.id === recommendedRobot)?.name.UZ}.`,
+                RU: `${biomeMeta.icon} ${biomeMeta.name.RU} (${roomCode}) готов! Рекомендуемый робот: ${ROBOT_MODELS.find(r => r.id === recommendedRobot)?.name.RU}.`,
               },
         },
         {
           id: `inf-${safeId}-c`,
           sender: 'Mushukcha',
           text:
-            archetype === 3
+            archetype === 0
               ? {
-                  UZ: 'Miyov! ☕ Kurator kechasi kod yozib charchadi — issiq kofeni olib bor va joyingga qayt!',
-                  RU: 'Мяу! ☕ Куратор устал писать код — отнеси ему горячий кофе и вернись на базу!',
+                  UZ: '🚁 Kvadrokopter parraklari tayyor! Kislota oldida fly_over(); deb yoz va ustidan uchib o‘t!',
+                  RU: '🚁 Винты дрона готовы! Пиши fly_over(); перед кислотой, чтобы перелететь её!',
                 }
-              : archetype === 4
+              : archetype === 2
                 ? {
-                    UZ: '🔌 Server kabeli uzilib qolibdi! Uni topib terminalga ula — tarmoq tiklanadi!',
-                    RU: '🔌 Сетевой кабель отключён! Подключи его к терминалу, чтобы спасти релиз!',
+                    UZ: '🚜 Diqqat! Poligonda qizil miltillovchi mina bor — Sapyor bilan oldiga borib defuse(); ber!',
+                    RU: '🚜 Внимание! На полигоне мина — подойди Сапёром и вызови defuse();!',
                   }
-                : {
-                    UZ: 'Miyov! 🐱 Har 3 ta YANGI zalni ketma-ket yechsang qo‘shimcha +2 Bit seriya bonusi beriladi!',
-                    RU: 'Мяу! 🐱 Каждые 3 НОВЫХ зала подряд дают бонус +2 Бит!',
-                  },
+                : archetype === 3
+                  ? {
+                      UZ: '🔌 ESP32 mikrokontrollerini stoldan ol va relay_on(); bilan tizimni ishga tushir!',
+                      RU: '🔌 Возьми плату ESP32 со стола и включи стенд командой relay_on();!',
+                    }
+                  : {
+                      UZ: 'Miyov! 🐕 Tepada 4 ta robotdan (Rover / Dron / Sapyor / Kuchuk) xohlaganingni tanlab sinab ko‘r!',
+                      RU: 'Мяу! 🐕 Переключай роботов (Ровер / Дрон / Сапёр / Пёс) прямо в лаборатории!',
+                    },
         },
       ],
     };
 
-    const steps = quickBfsSteps(candidate);
-    if (steps !== null) {
-      candidate.par1 = Math.max(steps, returnHome ? 16 : 12);
-      candidate.par2 = Math.max(10, Math.round(steps * 0.84));
-      candidate.par3 = Math.max(7, Math.round(steps * 0.7));
+    // Strict verification: ground-solvable without flying for non-drone halls (and even drone halls have clean walkable takeoff!)
+    const groundSteps = quickBfsSteps(candidate, archetype === 0);
+    if (groundSteps !== null) {
+      candidate.par1 = Math.max(groundSteps, returnHome ? 15 : 11);
+      candidate.par2 = Math.max(9, Math.round(groundSteps * 0.85));
+      candidate.par3 = Math.max(6, Math.round(groundSteps * 0.72));
       infiniteLevelCache.set(safeId, candidate);
       return candidate;
     }
   }
 
   // Ultra-safe deterministic fallback
-  const fb = { ...levels[5], id: safeId, roomCode };
+  const fb = { ...levels[5], id: safeId, roomCode, biome, recommendedRobot };
   infiniteLevelCache.set(safeId, fb);
   return fb;
 }

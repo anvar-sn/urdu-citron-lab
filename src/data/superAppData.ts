@@ -5,6 +5,7 @@ export type { CodeLang } from './questionEngine';
 
 export type HeroDef = {
   id: string;
+  faction: 'hero' | 'villain';
   name: { UZ: string; RU: string };
   role: { UZ: string; RU: string };
   weaponTag: { UZ: string; RU: string };
@@ -28,6 +29,7 @@ export function getHeroTierImage(hero: HeroDef, tier: 1 | 2 | 3): string {
 export const HEROES: HeroDef[] = [
   {
     id: 'casual',
+    faction: 'hero',
     name: { UZ: 'Vaybkoder', RU: 'Вайбкодер' },
     role: { UZ: 'Boshlang‘ich Frontend', RU: 'Стартовый фронтенд' },
     weaponTag: { UZ: 'KLAVIATURA', RU: 'КЛАВИАТУРА' },
@@ -41,7 +43,23 @@ export const HEROES: HeroDef[] = [
     perk: { UZ: 'Bepul boshlang‘ich qahramon', RU: 'Бесплатный стартовый герой' },
   },
   {
+    id: 'casual_girl',
+    faction: 'hero',
+    name: { UZ: 'Vaybkoder Qiz', RU: 'Вайбкодерша' },
+    role: { UZ: 'Boshlang‘ich UI/UX', RU: 'Стартовый UI/UX' },
+    weaponTag: { UZ: 'DIZAYN & KOD', RU: 'ДИЗАЙН И КОД' },
+    image: '/assets/hero-casual-girl.png',
+    imageLvl2: '/assets/hero-casual-girl-lvl2.png',
+    imageLvl3: '/assets/hero-casual-girl-lvl3.png',
+    accent: '#f472b6',
+    baseAtk: 15,
+    baseMana: 17,
+    priceBits: 0,
+    perk: { UZ: 'Bepul boshlang‘ich qahramon', RU: 'Бесплатный стартовый герой' },
+  },
+  {
     id: 'witch',
+    faction: 'hero',
     name: { UZ: 'Sehrgar Qiz', RU: 'Маг-Алхимик' },
     role: { UZ: 'Boshlang‘ich Data & AI', RU: 'Стартовый Data & AI' },
     weaponTag: { UZ: 'ZUMRAD TAYOQ', RU: 'ИЗУМРУДНЫЙ ПОСОХ' },
@@ -56,6 +74,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'mage',
+    faction: 'hero',
     name: { UZ: 'Kod Sehrgari', RU: 'Маг Кода' },
     role: { UZ: 'Algoritm ustasi', RU: 'Мастер алгоритмов' },
     weaponTag: { UZ: 'SEHRLI TAYOQ', RU: 'МАГИЯ КОДА' },
@@ -70,6 +89,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'samurai',
+    faction: 'hero',
     name: { UZ: 'Samuray', RU: 'Самурай' },
     role: { UZ: 'Aniq sintaksis', RU: 'Точный синтаксис' },
     weaponTag: { UZ: 'KATANA', RU: 'КАТАНА' },
@@ -84,6 +104,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'ninja',
+    faction: 'hero',
     name: { UZ: 'Nindzya', RU: 'Ниндзя' },
     role: { UZ: 'Bag ovchisi', RU: 'Охотник за багами' },
     weaponTag: { UZ: 'QO‘SH XANJAR', RU: 'ПАРНЫЕ КЛИНКИ' },
@@ -98,6 +119,7 @@ export const HEROES: HeroDef[] = [
   },
   {
     id: 'cyber',
+    faction: 'hero',
     name: { UZ: 'Kiberqo‘riqchi', RU: 'Киберстраж' },
     role: { UZ: 'UrDU Elita Me’mori', RU: 'Элитный архитектор УрГУ' },
     weaponTag: { UZ: 'BLASTER', RU: 'БЛАСТЕР' },
@@ -109,6 +131,82 @@ export const HEROES: HeroDef[] = [
     baseMana: 25,
     priceBits: 100,
     perk: { UZ: '+12 ATK / +10 MANA • Elita qahramon', RU: '+12 ATK / +10 MANA • Элитный герой' },
+  },
+  // 😈 DARK ANIME 3D SHADOW VILLAINS (Full-Body Standing Transparent Sprites + LVL 1/2/3!)
+  {
+    id: 'villain_reaper',
+    faction: 'villain',
+    name: { UZ: 'Syntax Reaper', RU: 'Жнец Синтаксиса' },
+    role: { UZ: 'Yovuz Anime Assasin', RU: 'Тёмный Аниме-Ассасин' },
+    weaponTag: { UZ: 'ZUMRAD TIG‘LAR', RU: 'ИЗУМРУДНЫЕ КЛИНКИ' },
+    image: '/assets/villain-syntax-reaper.png',
+    imageLvl2: '/assets/villain-syntax-reaper-lvl2.png',
+    imageLvl3: '/assets/villain-syntax-reaper-lvl3.png',
+    accent: '#38e89e',
+    baseAtk: 25,
+    baseMana: 20,
+    priceBits: 55,
+    perk: { UZ: '😈 +10 ATK • Yashil kiber-xanjar zarbasi', RU: '😈 +10 ATK • Удар изумрудных клинков' },
+  },
+  {
+    id: 'villain_loop',
+    faction: 'villain',
+    name: { UZ: 'Loop Demon', RU: 'Демон Циклов' },
+    role: { UZ: 'Oltin Zanjir Afsungari', RU: 'Повелитель Цепей' },
+    weaponTag: { UZ: 'OLTIN ZANJIR', RU: 'ЗОЛОТЫЕ ЦЕПИ' },
+    image: '/assets/villain-loop-demon.png',
+    imageLvl2: '/assets/villain-loop-demon-lvl2.png',
+    imageLvl3: '/assets/villain-loop-demon-lvl3.png',
+    accent: '#facc15',
+    baseAtk: 26,
+    baseMana: 23,
+    priceBits: 75,
+    perk: { UZ: '😈 +11 ATK / +8 MANA • Cheksiz sikl sehri', RU: '😈 +11 ATK / +8 MANA • Магия вечного цикла' },
+  },
+  {
+    id: 'villain_valkyrie',
+    faction: 'villain',
+    name: { UZ: 'Null Valkyrie', RU: 'Королева Нуля' },
+    role: { UZ: 'Kiber Soya Malikasi', RU: 'Кибер-Императрица' },
+    weaponTag: { UZ: 'QO‘SH PLAZMA', RU: 'ПАРНАЯ ПЛАЗМА' },
+    image: '/assets/villain-null-valkyrie.png',
+    imageLvl2: '/assets/villain-null-valkyrie-lvl2.png',
+    imageLvl3: '/assets/villain-null-valkyrie-lvl3.png',
+    accent: '#c084fc',
+    baseAtk: 28,
+    baseMana: 25,
+    priceBits: 90,
+    perk: { UZ: '😈 +13 ATK / +9 MANA • Qo‘sh plazma kritik', RU: '😈 +13 ATK / +9 MANA • Двойной плазма-крит' },
+  },
+  {
+    id: 'villain_dragon',
+    faction: 'villain',
+    name: { UZ: 'Kernel Dragonlord', RU: 'Дракон Ядра' },
+    role: { UZ: 'Olovli Yadro Sarkardasi', RU: 'Полководец Ядра' },
+    weaponTag: { UZ: 'MAGMA ZIRH', RU: 'МАГМА-БРОНЯ' },
+    image: '/assets/villain-kernel-dragon.png',
+    imageLvl2: '/assets/villain-kernel-dragon-lvl2.png',
+    imageLvl3: '/assets/villain-kernel-dragon-lvl3.png',
+    accent: '#fb923c',
+    baseAtk: 31,
+    baseMana: 24,
+    priceBits: 115,
+    perk: { UZ: '😈 +15 ATK / +10 MANA • Olovli yadro qalqoni', RU: '😈 +15 ATK / +10 MANA • Огненный щит ядра' },
+  },
+  {
+    id: 'villain_monarch',
+    faction: 'villain',
+    name: { UZ: 'Shadow Monarch 99.9%', RU: 'Владыка Теней 99.9%' },
+    role: { UZ: 'Yakuniy Yovuz Anime Hukmdor', RU: 'Верховный Тёмный Монарх' },
+    weaponTag: { UZ: 'SOYA QILICHI', RU: 'КОГТИ ТЕНЕЙ' },
+    image: '/assets/villain-shadow-monarch.png',
+    imageLvl2: '/assets/villain-shadow-monarch-lvl2.png',
+    imageLvl3: '/assets/villain-shadow-monarch-lvl3.png',
+    accent: '#f43f5e',
+    baseAtk: 34,
+    baseMana: 28,
+    priceBits: 145,
+    perk: { UZ: '👑 +18 ATK / +14 MANA • Afsonaviy Yovuz Anime LVL 3!', RU: '👑 +18 ATK / +14 MANA • Легендарный Тёмный LVL 3!' },
   },
 ];
 
@@ -126,7 +224,7 @@ export const ARENA_THEMES: ArenaTheme[] = [
   {
     id: 'crystal_cave',
     name: { UZ: 'Kristall G‘or', RU: 'Кристальная пещера' },
-    bgImage: '/assets/banner-fighters.jpg',
+    bgImage: '/assets/banner-fighters.jpg?v=4',
     gradient: 'radial-gradient(circle at 18% 55%, rgba(56, 232, 158, 0.32), transparent 46%), radial-gradient(circle at 82% 55%, rgba(168, 85, 247, 0.36), transparent 46%), linear-gradient(180deg, #130f26 0%, #1c193b 62%, #0c1724 100%)',
     floorColor: '#38e89e',
     accentLeft: '#38e89e',
@@ -135,7 +233,7 @@ export const ARENA_THEMES: ArenaTheme[] = [
   {
     id: 'cyber_city',
     name: { UZ: 'Neon Kiber Shahar', RU: 'Неоновый Киберград' },
-    bgImage: '/assets/banner-typing.jpg',
+    bgImage: '/assets/banner-typing.jpg?v=4',
     gradient: 'radial-gradient(circle at 22% 40%, rgba(56, 189, 248, 0.28), transparent 45%), radial-gradient(circle at 78% 40%, rgba(244, 63, 94, 0.3), transparent 45%), linear-gradient(180deg, #0b1124 0%, #1f1238 64%, #09131d 100%)',
     floorColor: '#38bdf8',
     accentLeft: '#38bdf8',
@@ -144,7 +242,7 @@ export const ARENA_THEMES: ArenaTheme[] = [
   {
     id: 'space_station',
     name: { UZ: 'Koinot Stansiyasi', RU: 'Космическая станция' },
-    bgImage: '/assets/banner-robot3d.jpg',
+    bgImage: '/assets/banner-robot3d.jpg?v=4',
     gradient: 'radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.35), transparent 55%), radial-gradient(circle at 18% 75%, rgba(45, 212, 191, 0.25), transparent 42%), linear-gradient(180deg, #090b1a 0%, #191338 60%, #0d1626 100%)',
     floorColor: '#c084fc',
     accentLeft: '#a855f7',
@@ -169,68 +267,68 @@ export type BugBoss = {
 export const BUG_BOSSES: BugBoss[] = [
   {
     id: 1,
-    name: 'Syntax Slime',
+    name: 'Syntax Reaper',
     tier: 1,
-    subtitle: { UZ: '1-zal • Boshlang‘ich sintaksis', RU: '1 зал • Базовый синтаксис' },
+    subtitle: { UZ: '1-zal • Imlo Qotili (Sintaksis)', RU: '1 зал • Жнец Синтаксиса' },
     hp: 65,
     dmg: 14,
     bitReward: 4,
     atkBonus: 2,
     color: '#4ade80',
-    icon: '🦠',
-    image: '/assets/boss-slime.png',
+    icon: '⚔️',
+    image: '/assets/villain-syntax-reaper.png',
   },
   {
     id: 2,
-    name: 'Loop Gremlin',
+    name: 'Loop Demon',
     tier: 2,
-    subtitle: { UZ: '2-zal • Sikllar va massivlar', RU: '2 зал • Циклы и массивы' },
+    subtitle: { UZ: '2-zal • Sikl Iblisi (Massivlar)', RU: '2 зал • Демон Циклов' },
     hp: 85,
     dmg: 16,
     bitReward: 5,
     atkBonus: 2,
     color: '#facc15',
-    icon: '👾',
-    image: '/assets/boss-gremlin.png',
+    icon: '⛓️',
+    image: '/assets/villain-loop-demon.png',
   },
   {
     id: 3,
-    name: 'Null Phantom',
+    name: 'Null Valkyrie',
     tier: 3,
-    subtitle: { UZ: '3-zal • Funksiyalar, Pointer & SQL', RU: '3 зал • Функции, указатели и SQL' },
+    subtitle: { UZ: '3-zal • Null Malika (SQL & Pointer)', RU: '3 зал • Королева Нуля' },
     hp: 105,
     dmg: 18,
     bitReward: 6,
     atkBonus: 3,
     color: '#c084fc',
-    icon: '👻',
-    image: '/assets/boss-phantom.png',
+    icon: '🔮',
+    image: '/assets/villain-null-valkyrie.png',
   },
   {
     id: 4,
-    name: 'Memory Dragon',
+    name: 'Kernel Dragonlord',
     tier: 4,
-    subtitle: { UZ: '4-zal • Rekursiya va Edge-case', RU: '4 зал • Рекурсия и тонкости' },
+    subtitle: { UZ: '4-zal • Yadro Ajdahosi (Rekursiya)', RU: '4 зал • Дракон Ядра' },
     hp: 130,
     dmg: 20,
     bitReward: 8,
     atkBonus: 3,
     color: '#fb923c',
-    icon: '🐉',
-    image: '/assets/boss-dragon.png',
+    icon: '🔥',
+    image: '/assets/villain-kernel-dragon.png',
   },
   {
     id: 5,
-    name: 'Release Bug 99.9%',
+    name: 'Deadline Monarch 99.9%',
     tier: 5,
-    subtitle: { UZ: '5-zal • Yakuniy UrDU Pro Boss', RU: '5 зал • Финальный босс УрГУ' },
+    subtitle: { UZ: '5-zal • Soya Hukmdori (UrDU Final)', RU: '5 зал • Владыка Дедлайна 99.9%' },
     hp: 160,
     dmg: 22,
     bitReward: 12,
     atkBonus: 4,
-    color: '#f44e5a',
-    icon: '💀',
-    image: '/assets/boss-core99.png',
+    color: '#f43f5e',
+    icon: '👑',
+    image: '/assets/villain-shadow-monarch.png',
   },
 ];
 
@@ -252,57 +350,57 @@ export const TYPE_FIGHT_BOSSES: TypeBossDef[] = [
     id: 'typo',
     tierBadge: 'EASY',
     tierColor: '#4ade80',
-    name: { UZ: 'Imlo xatosi', RU: 'Опечатка' },
+    name: { UZ: 'Syntax Reaper (Imlo Qotili)', RU: 'Жнец Синтаксиса (Опечатка)' },
     desc: {
-      UZ: 'Mayda, ammo hamma yerda hozir. Har uchinchi so‘zda yashirinib olib, Backspace bosganingda kuladi.',
-      RU: 'Мелкая, но вездесущая. Прячется в каждом третьем слове и смеётся, когда жмёшь Backspace.',
+      UZ: 'Yashil kiber-xanjarli soya assasini. Har bir xato belgini poylab, klaviaturada sekinlashganingda hujum qiladi.',
+      RU: 'Теневой ассасин с изумрудными клинками. Ловит каждую опечатку и бьёт при любой задержке.',
     },
     cpm: 90,
     targetChars: 110,
     bitReward: 3,
-    image: '/assets/boss-slime.png',
+    image: '/assets/villain-syntax-reaper.png',
   },
   {
     id: 'merge',
     tierBadge: 'NORMAL',
-    tierColor: '#38bdf8',
-    name: { UZ: 'Merj-konflikt', RU: 'Мердж-конфликт' },
+    tierColor: '#c084fc',
+    name: { UZ: 'Null Valkyrie (Merj-Konflikt)', RU: 'Королева Нуля (Мердж-конфликт)' },
     desc: {
-      UZ: 'Bitta tanada bitta kodning ikki versiyasi. O‘zi bilan o‘zi bahslashadi, ammo ikki kishining o‘rniga zarba beradi.',
-      RU: 'Две версии одного кода в одном теле. Спорит сам с собой, но бьёт за двоих.',
+      UZ: 'Qo‘sh plazma tig‘li kiber-malika. Bir kodning ikki tarmog‘ini to‘qnashtirib, ikki karra tezlikda zarba beradi.',
+      RU: 'Кибер-императрица с парными плазма-клинками. Сталкивает ветки кода и атакует вдвое быстрее.',
     },
     cpm: 150,
     targetChars: 155,
     bitReward: 5,
-    image: '/assets/boss-gremlin.png',
+    image: '/assets/villain-null-valkyrie.png',
   },
   {
     id: 'deadline',
     tierBadge: 'BOSS',
     tierColor: '#f44e5a',
-    name: { UZ: 'Dedlayn', RU: 'Дедлайн' },
+    name: { UZ: 'Shadow Monarch 99.9% (Dedlayn)', RU: 'Владыка Теней 99.9% (Дедлайн)' },
     desc: {
-      UZ: 'Final boss. Har doim 23:59 da keladi. Uni faqat yuqori tezlik va xatosiz kod bilan yengish mumkin.',
-      RU: 'Финальный босс. Всегда приходит в 23:59. Победить его можно только скоростью и точностью.',
+      UZ: 'Final anime boss. Har doim 23:59 da qorong‘u chaqmoq bilan keladi. Uni faqat benuqson tezlik bilan yengish mumkin!',
+      RU: 'Финальный тёмный монарх. Всегда приходит в 23:59. Победить его можно только идеальной скоростью!',
     },
     cpm: 215,
     targetChars: 200,
     bitReward: 8,
-    image: '/assets/boss-core99.png',
+    image: '/assets/villain-shadow-monarch.png',
   },
   {
     id: 'endless',
     tierBadge: 'CHEKSIZ ∞',
-    tierColor: '#c084fc',
-    name: { UZ: 'Cheksiz To‘lqin', RU: 'Бесконечная волна' },
+    tierColor: '#facc15',
+    name: { UZ: 'Loop Demon (Cheksiz To‘lqin)', RU: 'Демон Циклов (Бесконечная волна)' },
     desc: {
-      UZ: 'Hech qachon tugamaydigan kod poygasi! Har satr +6s, har 4 satr = +2 Bit (kuniga max 8 Bit).',
-      RU: 'Бесконечная гонка кода! Каждая строка +6с, каждые 4 строки = +2 Бит (до 8 Бит/день).',
+      UZ: 'Oltin zanjirli sikl iblisi! Har satr +6s, har 4 satr = +2 Bit (kuniga max 8 Bit).',
+      RU: 'Повелитель вечных циклов! Каждая строка +6с, каждые 4 строки = +2 Бит (до 8 Бит/день).',
     },
     cpm: 135,
     targetChars: 9999,
     bitReward: 2,
-    image: '/assets/boss-phantom.png',
+    image: '/assets/villain-loop-demon.png',
     isEndless: true,
   },
 ];
@@ -569,6 +667,36 @@ export const DAILY_BIT_CAPS = {
   typingEndless: 8,
 } as const;
 
+export const SUPER_ADMIN_TG_ID = 6150570776;
+export const ADMIN_TG_IDS = [SUPER_ADMIN_TG_ID] as const;
+export const ADMIN_TG_USERNAMES = ['anvar_sn'] as const;
+
+export type AdminEntry = {
+  tgId: number;
+  username?: string;
+  label?: string;
+  role: 'super' | 'admin';
+  addedAt: string;
+  addedBy?: string;
+};
+
+export const SHOP_PRESET_IMAGES: Array<{ label: string; url: string }> = [
+  { label: 'Nishon', url: '/assets/shop/shop-badge.jpg?v=4' },
+  { label: 'Pop-soket', url: '/assets/shop/shop-popsocket.jpg?v=4' },
+  { label: 'Stiker', url: '/assets/shop/shop-stickers.jpg?v=4' },
+  { label: 'Brelok', url: '/assets/shop/shop-keychain.jpg?v=4' },
+  { label: 'Gilamcha', url: '/assets/shop/shop-mousepad.jpg?v=4' },
+  { label: 'USB 32GB', url: '/assets/shop/shop-usb.jpg?v=4' },
+  { label: 'Termos', url: '/assets/shop/shop-thermos.jpg?v=4' },
+  { label: '+1 Ball', url: '/assets/shop/shop-lab-bonus.jpg?v=4' },
+  { label: 'ESP32', url: '/assets/shop/shop-esp32.jpg?v=4' },
+  { label: '+24h', url: '/assets/shop/shop-deadline.jpg?v=4' },
+  { label: 'Dron', url: '/assets/shop/shop-drone.jpg?v=4' },
+  { label: 'Kuchuk', url: '/assets/shop/shop-dog.jpg?v=4' },
+  { label: 'Sertifikat', url: '/assets/shop/shop-certificate.jpg?v=4' },
+  { label: 'Aura', url: '/assets/shop/shop-aura.jpg?v=4' },
+];
+
 export type ShopItem = {
   id: string;
   category: 'student_perks' | 'merch' | 'skins';
@@ -577,39 +705,45 @@ export type ShopItem = {
   price: number;
   stock: number;
   icon: string;
+  image?: string;
   tag: { UZ: string; RU: string };
+  hidden?: boolean;
+  isCustom?: boolean;
 };
 
-// Balanced University Student Rewards & Merch (UrDU × CITRON LAB)
+// Balanced University Student Rewards & Merch (UrDU × CITRON LAB) — Real Product Photos!
 export const SHOP_ITEMS: ShopItem[] = [
   {
     id: 'badge-pin',
     category: 'merch',
     name: { UZ: 'UrDU 3.0 Nishon', RU: 'Значок УрГУ 3.0' },
-    desc: { UZ: 'Ryukzak yoki kiyim uchun metall emalli UrDU × CITRON nishoni', RU: 'Металлический значок УрГУ × CITRON' },
+    desc: { UZ: 'Ryukzak yoki kiyim uchun metall emalli UrDU nishoni', RU: 'Металлический значок УрГУ' },
     price: 10,
     stock: 182,
     icon: '🎖',
+    image: '/assets/shop/shop-badge.jpg?v=4',
     tag: { UZ: 'Merch • 1-daraja', RU: 'Мерч • Ур. 1' },
   },
   {
     id: 'popsocket',
     category: 'merch',
-    name: { UZ: 'Pop-soket CITRON', RU: 'Поп-сокет CITRON' },
+    name: { UZ: 'Pop-soket UrDU', RU: 'Поп-сокет УрГУ' },
     desc: { UZ: 'Telefon orqasi uchun neon yashil logotipli qulay tutqich', RU: 'Удобный поп-сокет с неоновым логотипом' },
     price: 12,
     stock: 218,
     icon: '📱',
+    image: '/assets/shop/shop-popsocket.jpg?v=4',
     tag: { UZ: 'Merch • 1-daraja', RU: 'Мерч • Ур. 1' },
   },
   {
     id: 'stickers',
     category: 'merch',
-    name: { UZ: 'UrDU × CITRON Stiker-pak', RU: 'Стикер-пак УрГУ × CITRON' },
+    name: { UZ: 'UrDU Stiker-pak', RU: 'Стикер-пак УрГУ' },
     desc: { UZ: 'Noutbuk uchun 10 ta dasturchi va UrDU vinil stikerlari', RU: '10 виниловых стикеров для ноутбука' },
     price: 15,
     stock: 153,
     icon: '🎨',
+    image: '/assets/shop/shop-stickers.jpg?v=4',
     tag: { UZ: 'Merch • 1-daraja', RU: 'Мерч • Ур. 1' },
   },
   {
@@ -620,6 +754,7 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 18,
     stock: 36,
     icon: '🔑',
+    image: '/assets/shop/shop-keychain.jpg?v=4',
     tag: { UZ: 'Merch • 1-daraja', RU: 'Мерч • Ур. 1' },
   },
   {
@@ -630,26 +765,29 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 35,
     stock: 18,
     icon: '🖱',
+    image: '/assets/shop/shop-mousepad.jpg?v=4',
     tag: { UZ: 'Merch • Pro', RU: 'Мерч • Про' },
   },
   {
     id: 'flashdrive',
     category: 'merch',
-    name: { UZ: 'UrDU CITRON fleshkasi 32GB', RU: 'Флешка УрГУ CITRON 32GB' },
+    name: { UZ: 'UrDU fleshkasi 32GB', RU: 'Флешка УрГУ 32GB' },
     desc: { UZ: 'Loyihalar va laboratoriya ishlari uchun tezkor USB 3.0 fleshka', RU: 'Быстрая USB 3.0 флешка для проектов' },
     price: 45,
     stock: 12,
     icon: '💾',
+    image: '/assets/shop/shop-usb.jpg?v=4',
     tag: { UZ: 'Merch • Pro', RU: 'Мерч • Про' },
   },
   {
     id: 'thermos',
     category: 'merch',
-    name: { UZ: 'UrDU CITRON termosi', RU: 'Термос УрГУ CITRON' },
+    name: { UZ: 'UrDU termosi', RU: 'Термос УрГУ' },
     desc: { UZ: 'Issiq kofe va choyni 12 soat saqlovchi qora termos', RU: 'Чёрный термос, держит тепло 12 часов' },
     price: 55,
     stock: 9,
     icon: '🧋',
+    image: '/assets/shop/shop-thermos.jpg?v=4',
     tag: { UZ: 'Merch • Elita', RU: 'Мерч • Элита' },
   },
   {
@@ -660,7 +798,19 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 40,
     stock: 50,
     icon: '🎟',
+    image: '/assets/shop/shop-lab-bonus.jpg?v=4',
     tag: { UZ: 'Talaba Imtiyozi', RU: 'Бонус студента' },
+  },
+  {
+    id: 'esp32-bench-pass',
+    category: 'student_perks',
+    name: { UZ: 'ESP32 / IoT Stend Amaliyot Ruxsati', RU: 'Доступ к стенду ESP32 / IoT' },
+    desc: { UZ: 'Real laboratoriyada ESP32, sensor va rele to‘plami bilan 1 kunlik amaliyot', RU: '1 день практики на реальном стенде ESP32, датчиков и реле' },
+    price: 45,
+    stock: 25,
+    icon: '🔌',
+    image: '/assets/shop/shop-esp32.jpg?v=4',
+    tag: { UZ: 'Real Lab Ruxsati', RU: 'Доступ в Лаб' },
   },
   {
     id: 'deadline-ext',
@@ -670,16 +820,40 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 55,
     stock: 30,
     icon: '⏰',
+    image: '/assets/shop/shop-deadline.jpg?v=4',
     tag: { UZ: 'Talaba Imtiyozi', RU: 'Бонус студента' },
+  },
+  {
+    id: 'real-drone-flight',
+    category: 'student_perks',
+    name: { UZ: 'Real Dron Uchish Seansi (15 daq)', RU: 'Сеанс полёта на реальном Дроне (15 мин)' },
+    desc: { UZ: 'UrDU poligonida haqiqiy kvadrokopter dronni boshqarish QR ruxsatnomasi', RU: 'QR-пропуск на управление настоящим квадрокоптером в лаборатории УрГУ' },
+    price: 60,
+    stock: 20,
+    icon: '🚁',
+    image: '/assets/shop/shop-drone.jpg?v=4',
+    tag: { UZ: 'Real Lab Ruxsati', RU: 'Доступ в Лаб' },
+  },
+  {
+    id: 'real-humanoid-sapper',
+    category: 'student_perks',
+    name: { UZ: 'Robot Kuchuk / Sapyor Boshqaruvi', RU: 'Управление Роботом-Псом / Сапёром' },
+    desc: { UZ: 'Haqiqiy Kiber Kuchuk yoki Robot Sapyorni sinov maydonida boshqarish kuponi', RU: 'Купон на тест-драйв настоящего Кибер-Пса или Робота Сапёра' },
+    price: 65,
+    stock: 15,
+    icon: '🐕',
+    image: '/assets/shop/shop-dog.jpg?v=4',
+    tag: { UZ: 'Real Lab Ruxsati', RU: 'Доступ в Лаб' },
   },
   {
     id: 'urdu-cert',
     category: 'student_perks',
-    name: { UZ: 'UrDU × CITRON Rasmiy Sertifikat', RU: 'Официальный сертификат УрГУ × CITRON' },
+    name: { UZ: 'UrDU Rasmiy Sertifikat', RU: 'Официальный сертификат УрГУ' },
     desc: { UZ: 'Portfolio va dekanat taqdimoti uchun nomdor raqamli sertifikat', RU: 'Именной цифровой сертификат для портфолио' },
     price: 80,
     stock: 99,
     icon: '📜',
+    image: '/assets/shop/shop-certificate.jpg?v=4',
     tag: { UZ: 'Sertifikat', RU: 'Сертификат' },
   },
   {
@@ -690,6 +864,7 @@ export const SHOP_ITEMS: ShopItem[] = [
     price: 25,
     stock: 99,
     icon: '✨',
+    image: '/assets/shop/shop-aura.jpg?v=4',
     tag: { UZ: 'Skin', RU: 'Скин' },
   },
 ];

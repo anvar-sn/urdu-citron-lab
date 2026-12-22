@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Language } from '../game';
-import { BUG_BOSSES, HEROES } from '../data/superAppData';
 import { playClick, playError, playPickup, playStep, playVictory } from '../sound';
 
 type Props = {
   lang: Language;
   sound: boolean;
+  onSelectLang?: (l: Language) => void;
   onToggleLang: () => void;
   onFinish: () => void;
+  /** When true, skips splash gate and jumps directly to playing scene 0 */
+  autoPlay?: boolean;
 };
 
 type IntroSceneSpec = {
   id: number;
-  durationMs: number;
+  fallbackMs: number;
+  bgImage: string;
   cmd: string;
   outLines: { UZ: string[]; RU: string[] };
   outTone: 'mint' | 'danger' | 'cyan' | 'gold';
@@ -22,7 +25,8 @@ type IntroSceneSpec = {
 const SCENES: IntroSceneSpec[] = [
   {
     id: 0,
-    durationMs: 5200,
+    fallbackMs: 6200,
+    bgImage: '/assets/intro-urdu-night.jpg',
     cmd: '$ build urdu-release-3.0',
     outLines: {
       UZ: ['[######### ] 99,9 %', 'kutilmoqda: oxirgi 0,1 % ...'],
@@ -30,169 +34,389 @@ const SCENES: IntroSceneSpec[] = [
     },
     outTone: 'mint',
     subtitle: {
-      UZ: 'Urganch, UrDU kampusi. CITRON LAB 3.0 yig‘ilishi — 99,9 %.',
-      RU: 'Ургенч, кампус УрГУ. Сборка CITRON LAB 3.0 — 99,9 %.',
+      UZ: 'Urganch Davlat Universiteti. Tungi kampus. CITRON LAB 3.0 yig‘ilishi — 99,9 %.',
+      RU: 'Ургенчский Государственный Университет. Ночной кампус. Сборка CITRON LAB 3.0 — 99,9 %.',
     },
   },
   {
     id: 1,
-    durationMs: 5800,
-    cmd: '$ status --campus',
+    fallbackMs: 5600,
+    bgImage: '/assets/intro-invasion.jpg',
+    cmd: '$ status --urdu',
     outLines: {
-      UZ: ['! ERROR: 5 bugs in UrDU campus', '> Imlo xatosi', '> Merj-konflikt', '> Dedlayn 99.9%'],
-      RU: ['! ERROR: 5 bugs in UrDU campus', '> Опечатка', '> Мердж-конфликт', '> Дедлайн 99.9%'],
+      UZ: ['! ERROR: 5 dark bosses in UrDU', '> Imlo Qotili • Null Malika • Dedlayn'],
+      RU: ['! ERROR: 5 dark bosses in UrDU', '> Жнец • Королева Нуля • Дедлайн'],
     },
     outTone: 'danger',
     subtitle: {
-      UZ: 'Ammo tunda kampus serverlariga baglar bostirib kirdi: Imlo xatosi, Merj-konflikt va Dedlayn!',
-      RU: 'Но ночью в серверы кампуса прорвались баги: Опечатка, Мердж-конфликт и сам Дедлайн!',
+      UZ: 'Ammo tunda universitet serverlariga qorong‘u baglar bostirib kirdi: Imlo Qotili, Null Malika va Dedlayn Hukmdori!',
+      RU: 'Но ночью в серверы университета прорвались тёмные баги: Жнец Синтаксиса, Королева Нуля и сам Владыка Дедлайна!',
     },
   },
   {
     id: 2,
-    durationMs: 5400,
-    cmd: '$ find bits --labs',
+    fallbackMs: 5200,
+    bgImage: '/assets/intro-floors.jpg',
+    cmd: '$ find bits --campus',
     outLines: {
-      UZ: ['bits lost: 3D Lab, Arena, Sprint', '> qavatlar va xonalarga sochilgan'],
-      RU: ['bits lost: 3D Lab, Arena, Sprint', '> разбросаны по этажам и залам'],
+      UZ: ['bits lost: floors 1 ... 6', 'labs: drone • sapper • cyber-dog • IoT'],
+      RU: ['bits lost: floors 1 ... 6', 'labs: дроны • сапёр • робот-пёс • IoT'],
     },
     outTone: 'cyan',
     subtitle: {
-      UZ: 'Ular relizning oxirgi bitlarini 3D laboratoriyalar va qavatlar bo‘ylab yashirib ketishdi.',
-      RU: 'Они разнесли последние биты релиза по 3D-лабораториям и спрятали пасхалки.',
+      UZ: 'Ular relizning so‘nggi bitlarini dron poligoni, sapyor, robot kuchuk va IoT laboratoriyalari bo‘ylab sochib yubordi.',
+      RU: 'Они разнесли последние биты релиза по полигону дронов, залу Робота-Пса, Сапёра и лабораториям IoT.',
     },
   },
   {
     id: 3,
-    durationMs: 6000,
-    cmd: '$ sudo summon --hero',
+    fallbackMs: 5400,
+    bgImage: '/assets/intro-duck-summon.jpg',
+    cmd: '$ sudo ./install hero',
     outLines: {
-      UZ: ['teleport beam: LOCKED ON', '> UrDU dasturchisi yuklanmoqda...'],
-      RU: ['teleport beam: LOCKED ON', '> загрузка героя УрГУ...'],
+      UZ: ['duck: authorized ✓', 'target: UrDU talaba qahramoni'],
+      RU: ['duck: authorized ✓', 'target: студент-герой УрГУ'],
     },
     outTone: 'mint',
     subtitle: {
-      UZ: 'Talabalarsiz relizni yig‘ib bo‘lmaydi. O‘rdakcha yangi qahramonni tizimga yuklamoqda!',
-      RU: 'Без людей релиз не собрать. Утка запускает установку героя в систему!',
+      UZ: 'Talabalarsiz tizimni tiklab bo‘lmaydi! Oltin O‘rdakcha bosh terminaldan yangi qahramonni yuklamoqda.',
+      RU: 'Без студентов систему не спасти! Золотая Утка запускает загрузку нового героя прямо из терминала.',
     },
   },
   {
     id: 4,
-    durationMs: 5800,
+    fallbackMs: 5400,
+    bgImage: '/assets/intro-floors.jpg',
     cmd: 'zones -> bits -> LVL 3.0',
     outLines: {
-      UZ: ['bits: +10 • COMBO x5', '> QIZIL LVL 3 qiyofa ochildi!'],
-      RU: ['bits: +10 • COMBO x5', '> КРАСНЫЙ LVL 3 разблокирован!'],
+      UZ: ['bits: +10 • QIZIL LVL 3.0', '> barcha anime bosslarni mag‘lub et!'],
+      RU: ['bits: +10 • КРАСНЫЙ LVL 3.0', '> победи главных тёмных боссов!'],
     },
     outTone: 'gold',
     subtitle: {
-      UZ: 'Zonalardan o‘t, bit yig‘, Qizil LVL 3 darajagacha kuchay va umumiy yig‘ilishni oldinga sur!',
-      RU: 'Проходи зоны, собирай биты, дорасти до Красного LVL 3 и двигай общую сборку!',
+      UZ: 'Zonalardan o‘t, bit yig‘, 3-darajali qizil elita kuchini uyg‘ot va yovuz anime bosslarni mag‘lub et!',
+      RU: 'Проходи зоны, собирай биты, открой силу третьего красного уровня и победи главных боссов кампуса!',
     },
   },
   {
     id: 5,
-    durationMs: 6200,
+    fallbackMs: 5800,
+    bgImage: '/assets/intro-celebration.jpg',
     cmd: '$ git push urdu-release-3.0',
     outLines: {
-      UZ: ['build: 100.0 % ✓', '> deploy: UrDU × CITRON LAB'],
-      RU: ['build: 100.0 % ✓', '> deploy: УрГУ × CITRON LAB'],
+      UZ: ['build: 100,0 % ✓', '> deploy: UrDU 1935 × CITRON LAB'],
+      RU: ['build: 100,0 % ✓', '> deploy: УрГУ 1935 × CITRON LAB'],
     },
     outTone: 'mint',
     subtitle: {
-      UZ: 'Bugun birgalikda 100% relizni ishga tushiramiz. Qani, boshladik!',
-      RU: 'Сегодня выкатываем релиз на 100% вместе. Погнали!',
+      UZ: 'Bugun barcha talabalar birgalikda 100% relizni ishga tushiramiz. Qani, boshladik!',
+      RU: 'Сегодня мы вместе запустим релиз на 100%. УрГУ × CITRON LAB — погнали!',
     },
   },
 ];
 
-function CrownedDuckSvg() {
-  return (
-    <svg viewBox="0 0 40 40" className="reel-duck-svg" aria-hidden="true">
-      {/* Golden crown with emerald gem */}
-      <rect x="14" y="4" width="12" height="4" fill="#facc15" />
-      <rect x="14" y="2" width="3" height="2" fill="#facc15" />
-      <rect x="19" y="1" width="3" height="3" fill="#facc15" />
-      <rect x="23" y="2" width="3" height="2" fill="#facc15" />
-      <rect x="19" y="5" width="2" height="2" fill="#38e89e" />
-      {/* Duck head & bill */}
-      <rect x="13" y="8" width="13" height="10" rx="2" fill="#facc15" />
-      <rect x="25" y="12" width="7" height="4" rx="1" fill="#f97316" />
-      <rect x="21" y="10" width="2.5" height="3" fill="#0b111c" />
-      <rect x="22" y="10" width="1" height="1" fill="#ffffff" />
-      {/* Duck body, wing & royal necklace */}
-      <rect x="8" y="18" width="20" height="12" rx="3" fill="#eab308" />
-      <rect x="12" y="20" width="10" height="6" rx="1" fill="#fde047" />
-      <rect x="15" y="18" width="8" height="2" fill="#f59e0b" />
-      <rect x="18" y="18" width="2" height="2" fill="#38e89e" />
-      {/* Feet */}
-      <rect x="13" y="30" width="4" height="3" fill="#f97316" />
-      <rect x="21" y="30" width="4" height="3" fill="#f97316" />
-    </svg>
-  );
+/** Subtle Web Audio API ambient cyberpunk synth pad underneath the neural voiceover */
+class IntroAmbientSynth {
+  private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private oscs: OscillatorNode[] = [];
+  private timer: number | null = null;
+
+  start() {
+    if (this.ctx) {
+      this.setVolume(0.055);
+      return;
+    }
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      master.gain.value = 0.055;
+      master.connect(ctx.destination);
+
+      // Deep warm D-minor cinematic drone
+      const freqs = [73.42, 110.0, 146.83]; // D2, A2, D3
+      const oscs: OscillatorNode[] = [];
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.value = f;
+        filter.type = 'lowpass';
+        filter.frequency.value = 380;
+        g.gain.value = i === 0 ? 0.55 : 0.28;
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(master);
+        osc.start();
+        oscs.push(osc);
+      });
+
+      // Gentle retro-cyber pulse shimmer every 420ms
+      const notes = [293.66, 349.23, 440.0, 523.25, 440.0, 349.23];
+      let step = 0;
+      const timer = window.setInterval(() => {
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator();
+        const eg = this.ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(notes[step % notes.length], now);
+        eg.gain.setValueAtTime(0.0001, now);
+        eg.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+        eg.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+        o.connect(eg);
+        eg.connect(master);
+        o.start(now);
+        o.stop(now + 0.38);
+        step++;
+      }, 420);
+
+      this.ctx = ctx;
+      this.masterGain = master;
+      this.oscs = oscs;
+      this.timer = timer;
+    } catch {
+      // ignore if audio blocked
+    }
+  }
+
+  setVolume(val: number) {
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(val, this.ctx.currentTime, 0.08);
+    }
+  }
+
+  stop() {
+    if (this.timer !== null) {
+      window.clearInterval(this.timer);
+      this.timer = null;
+    }
+    this.oscs.forEach(o => {
+      try {
+        o.stop();
+      } catch {
+        // ignore
+      }
+    });
+    this.oscs = [];
+    if (this.ctx) {
+      this.ctx.close().catch(() => {});
+      this.ctx = null;
+      this.masterGain = null;
+    }
+  }
 }
 
-export function CinematicIntro({ lang, sound, onToggleLang, onFinish }: Props) {
-  const t = (uz: string, ru: string) => (lang === 'UZ' ? uz : ru);
-
+export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFinish, autoPlay = false }: Props) {
+  const [mode, setMode] = useState<'gate' | 'playing'>(autoPlay ? 'playing' : 'gate');
+  const [activeLang, setActiveLang] = useState<Language>(lang);
   const [sceneIdx, setSceneIdx] = useState(0);
-  const [sceneProgress, setSceneProgress] = useState(0); // 0..100
+  const [sceneProgress, setSceneProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(!sound);
   const [typedCount, setTypedCount] = useState(0);
+  const [audioDurationMs, setAudioDurationMs] = useState<number | null>(null);
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const synthRef = useRef<IntroAmbientSynth | null>(null);
+  const advanceTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setActiveLang(lang);
+  }, [lang]);
+
+  const t = (uz: string, ru: string) => (activeLang === 'UZ' ? uz : ru);
   const scene = SCENES[sceneIdx];
   const fullTerminalText = useMemo(
-    () => `${scene.cmd}\n${scene.outLines[lang].join('\n')}`,
-    [scene, lang]
+    () => `${scene.cmd}\n${scene.outLines[activeLang].join('\n')}`,
+    [scene, activeLang]
   );
 
-  // Sound cues when entering each scene
-  const prevSceneRef = useRef(-1);
-  useEffect(() => {
-    if (muted || prevSceneRef.current === sceneIdx) return;
-    prevSceneRef.current = sceneIdx;
-    if (sceneIdx === 1) playError(true);
-    else if (sceneIdx === 3 || sceneIdx === 4) playPickup(true);
-    else if (sceneIdx === 5) playVictory(true);
-    else playStep(true);
-  }, [sceneIdx, muted]);
+  const stopAllAudio = useCallback(() => {
+    if (advanceTimeoutRef.current !== null) {
+      window.clearTimeout(advanceTimeoutRef.current);
+      advanceTimeoutRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.onloadedmetadata = null;
+      audioRef.current.pause();
+      audioRef.current.src = '';
+      audioRef.current = null;
+    }
+    if (synthRef.current) {
+      synthRef.current.stop();
+      synthRef.current = null;
+    }
+  }, []);
 
-  // Smooth progress timer & auto-advance across all 6 scenes
   useEffect(() => {
-    if (paused) return;
+    return () => stopAllAudio();
+  }, [stopAllAudio]);
+
+  const handleExit = useCallback(() => {
+    stopAllAudio();
+    onFinish();
+  }, [onFinish, stopAllAudio]);
+
+  const startCinema = (chosenLang: Language) => {
+    setActiveLang(chosenLang);
+    if (onSelectLang) onSelectLang(chosenLang);
+    else if (chosenLang !== lang) onToggleLang();
+
+    setMuted(false);
+    setPaused(false);
+    setSceneIdx(0);
+    setSceneProgress(0);
+    setTypedCount(0);
+    setMode('playing');
+
+    // Start ambient synth right inside the user click gesture (unlocks mobile/Telegram audio!)
+    if (!synthRef.current) synthRef.current = new IntroAmbientSynth();
+    synthRef.current.start();
+    playClick(true);
+  };
+
+  // Play real Uzbek / Russian neural MP3 voiceover whenever scene or language changes in playing mode
+  useEffect(() => {
+    if (mode !== 'playing') return;
+
+    if (advanceTimeoutRef.current !== null) {
+      window.clearTimeout(advanceTimeoutRef.current);
+      advanceTimeoutRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    setAudioDurationMs(null);
+    setSceneProgress(0);
+
+    // Subtle SFX cue per scene
+    if (!muted) {
+      if (sceneIdx === 1) playError(true);
+      else if (sceneIdx === 3 || sceneIdx === 4) playPickup(true);
+      else if (sceneIdx === 5) playVictory(true);
+      else playStep(true);
+    }
+
+    if (muted) {
+      synthRef.current?.setVolume(0);
+      return;
+    }
+
+    if (!synthRef.current) {
+      synthRef.current = new IntroAmbientSynth();
+      synthRef.current.start();
+    } else {
+      synthRef.current.setVolume(paused ? 0 : 0.055);
+    }
+
+    const langKey = activeLang === 'UZ' ? 'uz' : 'ru';
+    const audio = new Audio(`/assets/audio/intro-${langKey}-${sceneIdx}.mp3`);
+    audio.volume = 0.96;
+    audioRef.current = audio;
+
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0.5) {
+        setAudioDurationMs(Math.ceil(audio.duration * 1000) + 650);
+      }
+    };
+
+    audio.onended = () => {
+      if (sceneIdx < SCENES.length - 1) {
+        advanceTimeoutRef.current = window.setTimeout(() => {
+          setSceneIdx(s => Math.min(SCENES.length - 1, s + 1));
+          setSceneProgress(0);
+          setTypedCount(0);
+        }, 550);
+      } else {
+        setSceneProgress(100);
+      }
+    };
+
+    if (!paused) {
+      audio.play().catch(() => {
+        // Fallback silently to timer progression if browser blocks autoplay
+      });
+    }
+
+    return () => {
+      if (advanceTimeoutRef.current !== null) {
+        window.clearTimeout(advanceTimeoutRef.current);
+        advanceTimeoutRef.current = null;
+      }
+      audio.onended = null;
+      audio.onloadedmetadata = null;
+      audio.pause();
+    };
+  }, [mode, sceneIdx, activeLang, muted]);
+
+  // Sync pause/resume with live audio element + synth
+  useEffect(() => {
+    if (mode !== 'playing') return;
+    if (paused) {
+      audioRef.current?.pause();
+      synthRef.current?.setVolume(0);
+    } else if (!muted) {
+      audioRef.current?.play().catch(() => {});
+      synthRef.current?.setVolume(0.055);
+    }
+  }, [paused, muted, mode]);
+
+  // Smooth progress bar timer (synced to real MP3 duration, or fallback duration when muted)
+  useEffect(() => {
+    if (mode !== 'playing' || paused) return;
+    const effectiveMs = audioDurationMs || scene.fallbackMs;
     const tickMs = 50;
-    const stepPct = (tickMs / scene.durationMs) * 100;
+    const stepPct = (tickMs / effectiveMs) * 100;
+
     const id = window.setInterval(() => {
       setSceneProgress(prev => {
+        const audio = audioRef.current;
+        if (!muted && audio && Number.isFinite(audio.duration) && audio.duration > 0.5) {
+          const realPct = Math.min(100, (audio.currentTime / (audio.duration + 0.55)) * 100);
+          if (realPct > prev) return realPct;
+        }
         const next = prev + stepPct;
         if (next >= 100) {
-          if (sceneIdx < SCENES.length - 1) {
-            setSceneIdx(s => s + 1);
-            setTypedCount(0);
-            return 0;
+          // If muted or audio didn't fire onended, advance automatically!
+          if (muted || !audioRef.current || audioRef.current.paused) {
+            if (sceneIdx < SCENES.length - 1) {
+              setSceneIdx(s => s + 1);
+              setTypedCount(0);
+              return 0;
+            }
           }
           return 100;
         }
         return next;
       });
     }, tickMs);
-    return () => window.clearInterval(id);
-  }, [paused, sceneIdx, scene.durationMs]);
 
-  // Live Terminal Typewriter effect inside each scene
+    return () => window.clearInterval(id);
+  }, [mode, paused, muted, sceneIdx, scene.fallbackMs, audioDurationMs]);
+
+  // Terminal typewriter animation
   useEffect(() => {
     setTypedCount(0);
-  }, [sceneIdx, lang]);
+  }, [sceneIdx, activeLang, mode]);
 
   useEffect(() => {
-    if (paused) return;
+    if (mode !== 'playing' || paused) return;
     if (typedCount >= fullTerminalText.length) return;
     const id = window.setTimeout(() => {
       setTypedCount(c => Math.min(fullTerminalText.length, c + 1));
-    }, 34);
+    }, 30);
     return () => window.clearTimeout(id);
-  }, [typedCount, fullTerminalText.length, paused]);
+  }, [typedCount, fullTerminalText.length, paused, mode]);
 
   const jumpToScene = (idx: number) => {
     const clamped = Math.max(0, Math.min(SCENES.length - 1, idx));
@@ -202,236 +426,279 @@ export function CinematicIntro({ lang, sound, onToggleLang, onFinish }: Props) {
     playClick(!muted);
   };
 
+  // ============================================================================
+  // STAGE A: PRE-INTRO SPLASH GATE (Exact Telegram Entry Screen — 99,9 %!)
+  // ============================================================================
+  if (mode === 'gate') {
+    return (
+      <div className="cine-gate-root">
+        <img src="/assets/intro-urdu-night.jpg" alt="UrDU 1935 Campus" className="cine-gate-bg" />
+        <div className="cine-gate-vignette" />
+
+        <div className="cine-gate-top">
+          <img src="/assets/urdu-logo-light.png" alt="UrDU 1935" className="cine-gate-logo" />
+          <button type="button" className="cine-close-circle" onClick={handleExit} aria-label="Close">
+            ×
+          </button>
+        </div>
+
+        <div className="cine-gate-center">
+          <div className="cine-gate-kicker">&gt; URDU 1935 × CITRON • SYUJET</div>
+          <div className="cine-gate-pct">99,9 %</div>
+          <p className="cine-gate-desc">
+            {t(
+              'UrDU × CITRON 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — 35 soniya, yaxshisi ovoz bilan.',
+              'Сборка УрГУ × CITRON 3.0 почти готова. Почти. Посмотри, что случилось этой ночью в университете — 35 секунд, лучше со звуком.'
+            )}
+          </p>
+
+          <div className="cine-gate-btns">
+            <button
+              type="button"
+              className="cine-btn-primary"
+              onClick={() => startCinema('UZ')}
+            >
+              ▶ O‘zbekcha ko‘rish
+            </button>
+            <button
+              type="button"
+              className="cine-btn-secondary"
+              onClick={() => startCinema('RU')}
+            >
+              ▶ Смотреть на русском
+            </button>
+          </div>
+
+          <button type="button" className="cine-gate-skip" onClick={handleExit}>
+            {t('O‘tkazib yuborish', 'Пропустить')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // STAGE B: 9:16 FULL-VIEWPORT CINEMA REEL (Blurred Side Pillars + Live Audio!)
+  // ============================================================================
   const renderedText = fullTerminalText.slice(0, typedCount);
   const splitLines = renderedText.split('\n');
   const cmdLine = splitLines[0] || '';
   const outLinesRendered = splitLines.slice(1);
 
   return (
-    <div className="reel-root">
-      <div className="onb-glow-orb a" />
-      <div className="onb-glow-orb b" />
+    <div className="cine-stage-root">
+      {/* Blurred Ambient Widescreen Mirror Backdrop */}
+      <img src={scene.bgImage} alt="" className="cine-ambient-blur" aria-hidden="true" />
+      <div className="cine-ambient-shade" />
 
-      <div className="reel-frame">
-        {/* 6-SEGMENT STORY PROGRESS BAR AT VERY TOP (Exact intro-ru.mp4 Reel Style!) */}
-        <div className="reel-story-bars">
-          {SCENES.map((s, i) => {
-            const pct = i < sceneIdx ? 100 : i === sceneIdx ? sceneProgress : 0;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                className="reel-bar-track"
-                onClick={() => jumpToScene(i)}
-                aria-label={`Scene ${i + 1}`}
-              >
-                <span className="reel-bar-fill" style={{ width: `${pct}%` }} />
-              </button>
-            );
-          })}
-        </div>
+      {/* Top-Right Close Button on Desktop */}
+      <button type="button" className="cine-close-circle cine-stage-close" onClick={handleExit} aria-label="Close">
+        ×
+      </button>
 
-        {/* TOP HEADER STRIP: UrDU Green Logo + Sound / Pause / Lang / Skip */}
-        <div className="reel-topbar">
-          <img src="/assets/urdu-logo-light.png" alt="UrDU 1935" className="reel-urdu-logo" />
-          <div className="reel-top-actions">
-            <button
-              type="button"
-              className="reel-pill-btn"
-              onClick={() => setMuted(m => !m)}
-              title={muted ? 'Sound ON' : 'Sound OFF'}
-            >
-              {muted ? '🔇' : '🔊'}
-            </button>
-            <button
-              type="button"
-              className="reel-pill-btn"
-              onClick={() => setPaused(p => !p)}
-              title={paused ? 'Play' : 'Pause'}
-            >
-              {paused ? '▶' : '⏸'}
-            </button>
-            <button type="button" className="reel-pill-btn" onClick={onToggleLang}>
-              {lang}
-            </button>
-            <button
-              type="button"
-              className="reel-pill-btn skip"
-              onClick={() => {
-                playClick(!muted);
-                onFinish();
-              }}
-            >
-              {t('O‘tkazib yuborish →', 'Пропустить →')}
-            </button>
-          </div>
-        </div>
+      {/* Crisp Centered 9:16 Vertical Cinema Reel (100% locked inside 100dvh!) */}
+      <div className="cine-reel-column">
+        {/* Background Key Art per Scene */}
+        <div className={`cine-art-layer scene-${sceneIdx}`}>
+          <img
+            key={`${sceneIdx}-${scene.bgImage}`}
+            src={scene.bgImage}
+            alt=""
+            className={`cine-art-img ${sceneIdx === 1 ? 'shake-once' : 'ken-burns'}`}
+          />
 
-        {/* FLOATING TRANSLUCENT macOS TERMINAL OVERLAY (Exact intro-ru.mp4 Signature!) */}
-        <div className="reel-terminal">
-          <div className="reel-term-bar">
-            <div className="mac-dots">
-              <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
-            </div>
-            <span className="reel-term-title">urdu-citron-3.0 — zsh</span>
-          </div>
-          <div className="reel-term-body">
-            <div className="reel-term-cmd">
-              {cmdLine}
-              {outLinesRendered.length === 0 && <span className="reel-cursor" />}
-            </div>
-            {outLinesRendered.map((ln, idx) => (
-              <div key={idx} className={`reel-term-out ${scene.outTone}`}>
-                {ln}
-                {idx === outLinesRendered.length - 1 && <span className="reel-cursor" />}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* MAIN ANIMATED VISUAL VIEWPORT (6 Distinct Cinematic Scenes!) */}
-        <div className={`reel-viewport scene-${sceneIdx}`}>
-          {/* Tap Left / Right Zones to Skip Prev / Next Scene */}
-          <button type="button" className="reel-tap-zone left" aria-label="Previous" onClick={() => jumpToScene(sceneIdx - 1)} />
-          <button type="button" className="reel-tap-zone right" aria-label="Next" onClick={() => (sceneIdx < SCENES.length - 1 ? jumpToScene(sceneIdx + 1) : onFinish())} />
-
-          {/* SCENE 0: NIGHT URGANCH CAMPUS BUILDING AT 99.9% */}
+          {/* Scene-Specific Dynamic Overlays (Dark Anime Bosses / Bits / LVL 3 Evolution!) */}
           {sceneIdx === 0 && (
-            <div className="rv-layer rv-s0">
-              <img src="/assets/banner-typing.jpg" alt="" className="rv-bg zoom-slow" />
-              <div className="rv-night-tint" />
-              <div className="rv-moon" />
-              <div className="rv-campus-grid-glow" />
-              <div className="rv-center-badge">
-                <span className="rv-pct-pill">99,9 %</span>
-                <span className="rv-campus-lbl">URGANCH • UrDU 1935 × CITRON LAB</span>
-              </div>
+            <div className="cine-ov-center">
+              <div className="cine-pct-badge">99,9 %</div>
+              <div className="cine-sub-chip">URGANCH DAVLAT UNIVERSITETI • 1935</div>
             </div>
           )}
 
-          {/* SCENE 1: RED SKY BUG INVASION! */}
           {sceneIdx === 1 && (
-            <div className="rv-layer rv-s1">
-              <img src="/assets/banner-fighters.jpg" alt="" className="rv-bg red-alert" />
-              <div className="rv-red-flash" />
-              <div className="rv-boss-swarm">
-                <img src={BUG_BOSSES[0].image} alt="Slime" className="rv-boss b1" />
-                <img src={BUG_BOSSES[1].image} alt="Gremlin" className="rv-boss b2" />
-                <img src={BUG_BOSSES[4].image} alt="Deadline" className="rv-boss b3" />
-              </div>
+            <div className="cine-ov-bosses">
+              <img src="/assets/villain-syntax-reaper.png" alt="Syntax Reaper" className="cine-boss-sprite left" />
+              <img src="/assets/villain-shadow-monarch.png" alt="Deadline Monarch" className="cine-boss-sprite center" />
+              <img src="/assets/villain-null-valkyrie.png" alt="Null Valkyrie" className="cine-boss-sprite right" />
             </div>
           )}
 
-          {/* SCENE 2: LOST BITS FLOATING ACROSS 3D LAB FLOORS */}
           {sceneIdx === 2 && (
-            <div className="rv-layer rv-s2">
-              <img src="/assets/banner-robot3d.jpg" alt="" className="rv-bg zoom-slow" />
-              <div className="rv-bits-rain">
-                {Array.from({ length: 14 }, (_, i) => (
-                  <span
-                    key={i}
-                    className="rv-bit-cube"
-                    style={{
-                      left: `${8 + (i * 6.5) % 84}%`,
-                      top: `${14 + (i * 19) % 68}%`,
-                      animationDelay: `${(i % 5) * 0.35}s`,
-                    }}
-                  />
-                ))}
-              </div>
-              <div className="rv-floor-tags">
-                <span>1-QAVAT • 3D LAB ∞</span>
-                <span>2-QAVAT • IT FIGHTERS</span>
-                <span>60s TYPE FIGHT</span>
+            <div className="cine-ov-bits">
+              {Array.from({ length: 12 }, (_, i) => (
+                <span
+                  key={i}
+                  className="rv-bit-cube"
+                  style={{
+                    left: `${10 + ((i * 17) % 80)}%`,
+                    top: `${24 + ((i * 19) % 52)}%`,
+                    animationDelay: `${(i % 4) * 0.35}s`,
+                  }}
+                />
+              ))}
+              <div className="cine-lab-pills">
+                <span>🚁 {t('Dron', 'Дрон')}</span>
+                <span>🚜 {t('Sapyor', 'Сапёр')}</span>
+                <span>🐕 {t('Robot Kuchuk', 'Робот-Пёс')}</span>
+                <span>🔌 ESP32 IoT</span>
               </div>
             </div>
           )}
 
-          {/* SCENE 3: CROWNED DUCK LAUNCHES HOLOGRAPHIC HERO TELEPORTATION BEAM! */}
-          {sceneIdx === 3 && (
-            <div className="rv-layer rv-s3">
-              <img src="/assets/banner-robot3d.jpg" alt="" className="rv-bg dim" />
-              <div className="rv-teleport-beam" />
-              <div className="rv-teleport-ring" />
-              <img src="/assets/hero-casual.png" alt="Hero Teleport" className="rv-holo-hero" />
-              <div className="rv-duck-desk">
-                <CrownedDuckSvg />
-              </div>
-            </div>
-          )}
-
-          {/* SCENE 4: HERO DASHES, SMASHES BUG & EVOLVES TO RED LVL 3! */}
           {sceneIdx === 4 && (
-            <div className="rv-layer rv-s4">
-              <img src="/assets/banner-fighters.jpg" alt="" className="rv-bg" />
-              <div className="rv-evo-stage">
-                <div className="rv-evo-step s-a">
-                  <img src="/assets/hero-mage.png" alt="LVL 0" />
-                  <span>LVL 0</span>
+            <div className="cine-ov-evo">
+              <div className="cine-evo-bg-shade" />
+              <div className="cine-levelup-banner">LEVEL UP</div>
+              <div className="cine-evo-row">
+                <div className="cine-evo-item">
+                  <img src="/assets/hero-mage.png" alt="LVL 1" />
+                  <span>LVL 1</span>
                 </div>
-                <span className="rv-evo-arr">⚡</span>
-                <div className="rv-evo-step s-b">
+                <span className="cine-evo-arrow">⚡</span>
+                <div className="cine-evo-item mid">
                   <img src="/assets/hero-mage-lvl2.png" alt="LVL 2" />
                   <span>LVL 2</span>
                 </div>
-                <span className="rv-evo-arr">🔥</span>
-                <div className="rv-evo-step s-c">
+                <span className="cine-evo-arrow">🔥</span>
+                <div className="cine-evo-item max">
                   <img src="/assets/hero-mage-lvl3.png" alt="LVL 3" />
                   <span className="red">LVL 3</span>
                 </div>
               </div>
-              <div className="rv-levelup-watermark">LEVEL UP</div>
-            </div>
-          )}
-
-          {/* SCENE 5: 100% RELEASE FIREWORKS & ALL 6 HEROES CELEBRATE! */}
-          {sceneIdx === 5 && (
-            <div className="rv-layer rv-s5">
-              <img src="/assets/banner-typing.jpg" alt="" className="rv-bg bright" />
-              <div className="rv-sky-pillar" />
-              <div className="rv-firework fw1" />
-              <div className="rv-firework fw2" />
-              <div className="rv-firework fw3" />
-              <div className="rv-duck-roof">
-                <CrownedDuckSvg />
-              </div>
-              <div className="rv-crowd-heroes">
-                {HEROES.map((h, i) => (
-                  <img
-                    key={h.id}
-                    src={i % 2 === 0 ? h.imageLvl3 : h.image}
-                    alt={h.name[lang]}
-                    style={{ animationDelay: `${i * 0.14}s` }}
-                  />
-                ))}
+              <div className="cine-vs-strip">
+                <span>VS</span>
+                <img src="/assets/villain-shadow-monarch.png" alt="Shadow Monarch" />
+                <img src="/assets/villain-kernel-dragon.png" alt="Kernel Dragonlord" />
+                <img src="/assets/villain-loop-demon.png" alt="Loop Demon" />
               </div>
             </div>
           )}
         </div>
 
-        {/* CINEMATIC SUBTITLE PILL AT BOTTOM (Exact intro-ru.mp4 Caption Style!) */}
-        <div className="reel-footer">
-          <div className="reel-subtitle-pill">{scene.subtitle[lang]}</div>
+        {/* Tap Left / Right Zones */}
+        <button
+          type="button"
+          className="cine-tap left"
+          aria-label="Previous"
+          onClick={() => jumpToScene(sceneIdx - 1)}
+        />
+        <button
+          type="button"
+          className="cine-tap right"
+          aria-label="Next"
+          onClick={() => (sceneIdx < SCENES.length - 1 ? jumpToScene(sceneIdx + 1) : handleExit())}
+        />
 
-          <div className="reel-bottom-nav">
-            <span className="reel-step-count">
-              {sceneIdx + 1} / {SCENES.length}
+        {/* Top 6-Segment Story Progress Bar */}
+        <div className="cine-top-hud">
+          <div className="reel-story-bars compact">
+            {SCENES.map((s, i) => {
+              const pct = i < sceneIdx ? 100 : i === sceneIdx ? sceneProgress : 0;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="reel-bar-track"
+                  onClick={() => jumpToScene(i)}
+                  aria-label={`Scene ${i + 1}`}
+                >
+                  <span className="reel-bar-fill" style={{ width: `${pct}%` }} />
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="cine-controls-row">
+            <span className="cine-voice-tag">
+              {muted ? '🔇' : '🎙️'} {activeLang === 'UZ' ? 'UZ Ovoz' : 'RU Голос'} • {sceneIdx + 1}/{SCENES.length}
             </span>
-            <button
-              type="button"
-              className="arcade-cta-big sm"
-              onClick={() => {
-                playVictory(!muted);
-                onFinish();
-              }}
-            >
-              {sceneIdx === SCENES.length - 1
-                ? t('🚀 Qani, boshladik!', '🚀 Погнали!')
-                : t('▶ O‘yinga kirish', '▶ Войти в игру')}
-            </button>
+            <div className="cine-controls-btns">
+              <button
+                type="button"
+                className="reel-pill-btn"
+                onClick={() => setMuted(m => !m)}
+                title={muted ? 'Unmute' : 'Mute'}
+              >
+                {muted ? '🔇' : '🔊'}
+              </button>
+              <button
+                type="button"
+                className="reel-pill-btn"
+                onClick={() => setPaused(p => !p)}
+                title={paused ? 'Play' : 'Pause'}
+              >
+                {paused ? '▶' : '⏸'}
+              </button>
+              <button
+                type="button"
+                className="reel-pill-btn"
+                onClick={() => {
+                  const nextLang: Language = activeLang === 'UZ' ? 'RU' : 'UZ';
+                  setActiveLang(nextLang);
+                  if (onSelectLang) onSelectLang(nextLang);
+                  else onToggleLang();
+                }}
+              >
+                {activeLang}
+              </button>
+            </div>
+          </div>
+
+          {/* Translucent macOS Terminal Window (Exact Screenshot #2-#7 Signature!) */}
+          <div className="cine-terminal">
+            <div className="reel-term-bar">
+              <div className="mac-dots">
+                <span className="dot red" />
+                <span className="dot yellow" />
+                <span className="dot green" />
+              </div>
+              <span className="reel-term-title">urdu-release-3.0 — zsh</span>
+            </div>
+            <div className="cine-term-body">
+              <div className="reel-term-cmd">
+                {cmdLine}
+                {outLinesRendered.length === 0 && <span className="reel-cursor" />}
+              </div>
+              {outLinesRendered.map((ln, idx) => (
+                <div key={idx} className={`reel-term-out ${scene.outTone}`}>
+                  {ln}
+                  {idx === outLinesRendered.length - 1 && <span className="reel-cursor" />}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+
+        {/* Guaranteed-Visible Bottom Subtitle Card (NEVER drops off-screen!) */}
+        <div className="cine-bottom-safe">
+          <div className="cine-subtitle-box">{scene.subtitle[activeLang]}</div>
+
+          {sceneIdx === SCENES.length - 1 && (
+            <button
+              type="button"
+              className="cine-finish-cta"
+              onClick={() => {
+                playVictory(!muted);
+                handleExit();
+              }}
+            >
+              🚀 {t('Ketdik — O‘yinga kirish!', 'Погнали — Войти в игру!')}
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Bottom-Right Skip Pill (Exact Screenshot #2-#7 Position!) */}
+      <button
+        type="button"
+        className="cine-skip-floating"
+        onClick={() => {
+          playClick(!muted);
+          handleExit();
+        }}
+      >
+        {t('O‘tkazib yuborish ›', 'Пропустить ›')}
+      </button>
     </div>
   );
 }

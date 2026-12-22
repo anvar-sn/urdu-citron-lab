@@ -172,7 +172,7 @@ export function ItFightersGame({
   );
 
   const opponentRoster: RosterFighter[] = useMemo(
-    () => [...bossRoster, ...heroRoster],
+    () => [...bossRoster, ...heroRoster.filter(h => !h.id.startsWith('villain_'))],
     [bossRoster, heroRoster]
   );
 

@@ -5,7 +5,10 @@ import { ItFightersGame } from './components/ItFightersGame';
 import { TypingGame } from './components/TypingGame';
 import { QrCodeSvg } from './components/QrCodeSvg';
 import { OnboardingWizard } from './components/OnboardingWizard';
+import { CinematicIntro } from './components/CinematicIntro';
 import {
+  ADMIN_TG_IDS,
+  ADMIN_TG_USERNAMES,
   CAMPUS_QUESTS,
   DAILY_BIT_CAPS,
   getHeroTierImage,
@@ -14,7 +17,11 @@ import {
   INITIAL_LEADERBOARD,
   SECRET_PROMO_CODES,
   SHOP_ITEMS,
+  SHOP_PRESET_IMAGES,
+  SUPER_ADMIN_TG_ID,
+  type AdminEntry,
   type LeaderboardEntry,
+  type ShopItem,
 } from './data/superAppData';
 import { codeLangLabel, type CodeLang } from './data/questionEngine';
 import { playClick, playError, playPickup, playVictory } from './sound';
@@ -88,7 +95,54 @@ type SuperSave = {
 };
 
 const STORAGE_KEY = 'urdu_citron_super_v3';
+const SHOP_CFG_STORAGE_KEY = 'urdu_citron_shop_cfg_v1';
 const SESSION_DURATION_MS = 3 * 60 * 60 * 1000;
+
+type ShopItemOverride = {
+  id: string;
+  category?: ShopItem['category'];
+  name?: { UZ: string; RU: string };
+  desc?: { UZ: string; RU: string };
+  price?: number;
+  stock?: number;
+  icon?: string;
+  image?: string;
+  tag?: { UZ: string; RU: string };
+  hidden?: boolean;
+};
+
+type ShopConfig = {
+  itemOverrides: Record<string, ShopItemOverride>;
+  customItems: ShopItem[];
+  heroPriceOverrides: Record<string, number>;
+  updatedAt?: string;
+  updatedBy?: string;
+};
+
+function emptyShopConfig(): ShopConfig {
+  return {
+    itemOverrides: {},
+    customItems: [],
+    heroPriceOverrides: {},
+  };
+}
+
+function loadCachedShopConfig(): ShopConfig {
+  try {
+    const raw = localStorage.getItem(SHOP_CFG_STORAGE_KEY);
+    if (!raw) return emptyShopConfig();
+    const p = JSON.parse(raw) as Partial<ShopConfig>;
+    return {
+      itemOverrides: p.itemOverrides && typeof p.itemOverrides === 'object' ? p.itemOverrides : {},
+      customItems: Array.isArray(p.customItems) ? p.customItems : [],
+      heroPriceOverrides: p.heroPriceOverrides && typeof p.heroPriceOverrides === 'object' ? p.heroPriceOverrides : {},
+      updatedAt: p.updatedAt,
+      updatedBy: p.updatedBy,
+    };
+  } catch {
+    return emptyShopConfig();
+  }
+}
 
 function todayDateKey(): string {
   const d = new Date();
@@ -133,7 +187,7 @@ function loadSuperSave(): SuperSave {
     settings: { playerName: 'Anvarbek', lang: 'UZ', sound: true, motion: true, quality: 'high' },
     codeLang: 'python',
     heroId: 'casual',
-    ownedHeroes: ['casual', 'witch'],
+    ownedHeroes: ['casual', 'casual_girl', 'witch'],
     bits: 0,
     bonusAtk: 0,
     bonusMana: 0,
@@ -178,7 +232,10 @@ function loadSuperSave(): SuperSave {
       defeatedTypingBosses: Array.isArray(p.defeatedTypingBosses) ? p.defeatedTypingBosses : [],
       dailyBitLog: getFreshDailyLog(p.dailyBitLog),
       bitLedger: Array.isArray(p.bitLedger) ? p.bitLedger.slice(0, 30) : [],
-      ownedHeroes: Array.isArray(p.ownedHeroes) && p.ownedHeroes.length > 0 ? p.ownedHeroes : fallback.ownedHeroes,
+      ownedHeroes:
+        Array.isArray(p.ownedHeroes) && p.ownedHeroes.length > 0
+          ? Array.from(new Set([...p.ownedHeroes, 'casual', 'casual_girl', 'witch']))
+          : fallback.ownedHeroes,
       settings: { ...fallback.settings, ...(p.settings || {}) },
       sessionDeadline: p.sessionDeadline && p.sessionDeadline > Date.now() ? p.sessionDeadline : fallback.sessionDeadline,
       feed:
@@ -225,13 +282,39 @@ export function App() {
       return '';
     }
   });
+  const [initialTab] = useState<HubTab>(() => {
+    try {
+      const tParam = (new URLSearchParams(window.location.search).get('tab') || '').toLowerCase();
+      if (tParam === 'hero' || tParam === 'quests' || tParam === 'qr' || tParam === 'shop') {
+        return tParam;
+      }
+    } catch {
+      // ignore
+    }
+    return 'quests';
+  });
   const [activeApp, setActiveApp] = useState<ActiveApp>(() =>
     initialDuelCode ? 'fighters' : 'hub'
   );
-  const [tab, setTab] = useState<HubTab>('quests');
+  const [tab, setTab] = useState<HubTab>(initialTab);
   const [shopTab, setShopTab] = useState<ShopTab>('perks');
+  const [heroFactionTab, setHeroFactionTab] = useState<'hero' | 'villain'>('hero');
   const [heroModalOpen, setHeroModalOpen] = useState(false);
   const [previewHeroId, setPreviewHeroId] = useState<string>('casual');
+  const [showIntroGate, setShowIntroGate] = useState<boolean>(() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('intro') === '1') return true;
+      if (qs.get('tab') === 'shop') return false;
+      const inTg = Boolean(
+        (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData
+      );
+      if (inTg && !sessionStorage.getItem('citron_intro_seen_session')) return true;
+    } catch {
+      // ignore
+    }
+    return false;
+  });
   const [storyModalOpen, setStoryModalOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [cloudBoard, setCloudBoard] = useState<LeaderboardEntry[]>([]);
@@ -254,9 +337,64 @@ export function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminPin, setAdminPin] = useState('');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [tgUserId, setTgUserId] = useState<number>(() => {
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const qsId = Number((qs.get('adminId') || qs.get('tgId') || '').trim());
+      if (Number.isSafeInteger(qsId) && qsId > 0) return qsId;
+      const tgId = (
+        window as unknown as { Telegram?: { WebApp?: { initDataUnsafe?: { user?: { id?: number } } } } }
+      ).Telegram?.WebApp?.initDataUnsafe?.user?.id;
+      return typeof tgId === 'number' && tgId > 0 ? tgId : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [tgUsername, setTgUsername] = useState<string>(() => {
+    try {
+      const qsAdmin = (new URLSearchParams(window.location.search).get('admin') || '').trim().replace(/^@/, '');
+      if (qsAdmin) return qsAdmin;
+      const tgU = (
+        window as unknown as { Telegram?: { WebApp?: { initDataUnsafe?: { user?: { username?: string } } } } }
+      ).Telegram?.WebApp?.initDataUnsafe?.user?.username;
+      return tgU ? tgU.trim().replace(/^@/, '') : '';
+    } catch {
+      return '';
+    }
+  });
+  const [serverAdmins, setServerAdmins] = useState<string[]>(() => [...ADMIN_TG_USERNAMES]);
+  const [serverAdminIds, setServerAdminIds] = useState<number[]>(() => [...ADMIN_TG_IDS]);
+  const [adminEntries, setAdminEntries] = useState<AdminEntry[]>(() => [
+    {
+      tgId: SUPER_ADMIN_TG_ID,
+      username: 'anvar_sn',
+      label: 'Anvarbek (Bosh Admin)',
+      role: 'super',
+      addedAt: '2026-01-01T00:00:00.000Z',
+    },
+  ]);
+  const [shopConfig, setShopConfig] = useState<ShopConfig>(() => loadCachedShopConfig());
+  const [adminEditMode, setAdminEditMode] = useState(false);
+  const [adminManagerOpen, setAdminManagerOpen] = useState(false);
+  const [newAdminTgId, setNewAdminTgId] = useState('');
+  const [newAdminUsername, setNewAdminUsername] = useState('');
+  const [newAdminLabel, setNewAdminLabel] = useState('');
+  const [adminManagerMsg, setAdminManagerMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [shopSyncStatus, setShopSyncStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [shopEditor, setShopEditor] = useState<{ mode: 'edit' | 'create'; draft: ShopItem } | null>(null);
 
   const [toast, setToast] = useState<string | null>(null);
   const [telegramSynced, setTelegramSynced] = useState(false);
+
+  const cleanTgUser = tgUsername.trim().replace(/^@/, '').toLowerCase();
+  const numericTgId = Number.isSafeInteger(tgUserId) && tgUserId > 0 ? tgUserId : 0;
+  const isSuperAdmin = numericTgId === SUPER_ADMIN_TG_ID || cleanTgUser === 'anvar_sn';
+  const isAdmin = Boolean(
+    adminUnlocked ||
+      (numericTgId > 0 && serverAdminIds.includes(numericTgId)) ||
+      (cleanTgUser && serverAdmins.includes(cleanTgUser))
+  );
+  const effectiveBits = isAdmin ? 999999 : save.bits;
 
   const lang = save.settings.lang;
   const t = (uz: string, ru: string) => (lang === 'UZ' ? uz : ru);
@@ -295,7 +433,7 @@ export function App() {
           setHeaderColor?: (c: string) => void;
           setBackgroundColor?: (c: string) => void;
           initData?: string;
-          initDataUnsafe?: { user?: { first_name?: string; last_name?: string } };
+          initDataUnsafe?: { user?: { id?: number; first_name?: string; last_name?: string; username?: string } };
         };
       };
     }).Telegram?.WebApp;
@@ -307,6 +445,12 @@ export function App() {
     tg.setBackgroundColor?.('#0a0f18');
 
     const u = tg.initDataUnsafe?.user;
+    if (typeof u?.id === 'number' && u.id > 0) {
+      setTgUserId(prev => prev || u.id!);
+    }
+    if (u?.username) {
+      setTgUsername(prev => prev || u.username!.trim().replace(/^@/, ''));
+    }
     if (u?.first_name) {
       const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
       if (fullName) {
@@ -335,11 +479,384 @@ export function App() {
     }
   }, []);
 
+  const applyShopApiPayload = (
+    data: {
+      ok?: boolean;
+      config?: ShopConfig;
+      admins?: string[];
+      adminIds?: number[];
+      adminEntries?: AdminEntry[];
+    } | null
+  ) => {
+    if (!data?.ok) return;
+    if (data.config) {
+      const normalized: ShopConfig = {
+        itemOverrides: data.config.itemOverrides || {},
+        customItems: Array.isArray(data.config.customItems) ? data.config.customItems : [],
+        heroPriceOverrides: data.config.heroPriceOverrides || {},
+        updatedAt: data.config.updatedAt,
+        updatedBy: data.config.updatedBy,
+      };
+      setShopConfig(normalized);
+      try {
+        localStorage.setItem(SHOP_CFG_STORAGE_KEY, JSON.stringify(normalized));
+      } catch {
+        // ignore
+      }
+    }
+    if (Array.isArray(data.admins) && data.admins.length > 0) {
+      setServerAdmins(Array.from(new Set([...ADMIN_TG_USERNAMES, ...data.admins.map(a => a.toLowerCase())])));
+    }
+    if (Array.isArray(data.adminIds) && data.adminIds.length > 0) {
+      setServerAdminIds(Array.from(new Set([...ADMIN_TG_IDS, ...data.adminIds.filter(n => Number.isSafeInteger(n) && n > 0)])));
+    }
+    if (Array.isArray(data.adminEntries) && data.adminEntries.length > 0) {
+      setAdminEntries(data.adminEntries);
+    }
+  };
+
+  // Load live global Shop Config & Admin IDs whitelist from /api/shop
+  useEffect(() => {
+    fetch('/api/shop')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => applyShopApiPayload(data))
+      .catch(() => {});
+  }, []);
+
+  const buildAdminAuthBody = () => {
+    const tgInit =
+      (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData || '';
+    return {
+      initData: tgInit,
+      adminTgId: numericTgId || (adminUnlocked ? SUPER_ADMIN_TG_ID : 0),
+      adminUsername: cleanTgUser || (adminUnlocked ? 'anvar_sn' : ''),
+      adminPass: adminUnlocked ? 'anvar_sn_2026' : '',
+    };
+  };
+
+  const persistShopConfig = async (nextCfg: ShopConfig, action: 'save' | 'reset' = 'save') => {
+    setShopConfig(nextCfg);
+    setShopSyncStatus('saving');
+    try {
+      localStorage.setItem(SHOP_CFG_STORAGE_KEY, JSON.stringify(nextCfg));
+    } catch {
+      // ignore
+    }
+    try {
+      const res = await fetch('/api/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          config: nextCfg,
+          ...buildAdminAuthBody(),
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        config?: ShopConfig;
+        admins?: string[];
+        adminIds?: number[];
+        adminEntries?: AdminEntry[];
+        error?: string;
+      } | null;
+      if (res.ok && data?.ok) {
+        applyShopApiPayload(data);
+        setShopSyncStatus('saved');
+      } else {
+        setShopSyncStatus('error');
+        flashToast(data?.error || t('Serverga saqlashda xatolik', 'Ошибка сохранения на сервере'));
+      }
+    } catch {
+      setShopSyncStatus('error');
+    }
+  };
+
+  const handleAddAdminById = async () => {
+    const cleanId = Number(newAdminTgId.replace(/\D/g, ''));
+    if (!Number.isSafeInteger(cleanId) || cleanId < 10000) {
+      playError(save.settings.sound);
+      setAdminManagerMsg({
+        ok: false,
+        text: t('To‘g‘ri Telegram ID raqamini kiriting (kamida 5 xonali)!', 'Введите корректный Telegram ID (от 5 цифр)!'),
+      });
+      return;
+    }
+    setShopSyncStatus('saving');
+    try {
+      const res = await fetch('/api/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'add_admin',
+          tgId: cleanId,
+          username: newAdminUsername.trim().replace(/^@/, ''),
+          label: newAdminLabel.trim(),
+          ...buildAdminAuthBody(),
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        config?: ShopConfig;
+        admins?: string[];
+        adminIds?: number[];
+        adminEntries?: AdminEntry[];
+        error?: string;
+      } | null;
+      if (res.ok && data?.ok) {
+        applyShopApiPayload(data);
+        setShopSyncStatus('saved');
+        setNewAdminTgId('');
+        setNewAdminUsername('');
+        setNewAdminLabel('');
+        playVictory(save.settings.sound);
+        setAdminManagerMsg({
+          ok: true,
+          text: t(
+            `✅ ID ${cleanId} admin sifatida tayinlandi! Endi unga ∞ Bit va Do‘kon boshqaruvi ochiq.`,
+            `✅ ID ${cleanId} назначен админом! Теперь у него есть ∞ Бит и управление Лавкой.`
+          ),
+        });
+        flashToast(t(`👑 Yangi admin qo‘shildi: ID ${cleanId}`, `👑 Назначен админ: ID ${cleanId}`));
+      } else {
+        setShopSyncStatus('error');
+        playError(save.settings.sound);
+        setAdminManagerMsg({ ok: false, text: data?.error || t('Xatolik yuz berdi', 'Произошла ошибка') });
+      }
+    } catch {
+      setShopSyncStatus('error');
+      setAdminManagerMsg({ ok: false, text: t('Server bilan aloqa uzildi', 'Нет связи с сервером') });
+    }
+  };
+
+  const handleRemoveAdminById = async (targetId: number) => {
+    if (targetId === SUPER_ADMIN_TG_ID) {
+      playError(save.settings.sound);
+      setAdminManagerMsg({
+        ok: false,
+        text: t('Bosh admin (6150570776 • @anvar_sn) ni o‘chirib bo‘lmaydi!', 'Главного админа (6150570776) удалить нельзя!'),
+      });
+      return;
+    }
+    setShopSyncStatus('saving');
+    try {
+      const res = await fetch('/api/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'remove_admin',
+          tgId: targetId,
+          ...buildAdminAuthBody(),
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        config?: ShopConfig;
+        admins?: string[];
+        adminIds?: number[];
+        adminEntries?: AdminEntry[];
+        error?: string;
+      } | null;
+      if (res.ok && data?.ok) {
+        applyShopApiPayload(data);
+        setShopSyncStatus('saved');
+        playClick(save.settings.sound);
+        setAdminManagerMsg({
+          ok: true,
+          text: t(`🗑 ID ${targetId} adminlikdan olib tashlandi.`, `🗑 ID ${targetId} снят с прав админа.`),
+        });
+      } else {
+        setShopSyncStatus('error');
+        setAdminManagerMsg({ ok: false, text: data?.error || t('O‘chirib bo‘lmadi', 'Не удалось удалить') });
+      }
+    } catch {
+      setShopSyncStatus('error');
+    }
+  };
+
+  const effectiveShopItems = useMemo<ShopItem[]>(() => {
+    const base = SHOP_ITEMS.map(item => {
+      const ov = shopConfig.itemOverrides[item.id];
+      if (!ov) return item;
+      return {
+        ...item,
+        ...ov,
+        name: ov.name ? { ...item.name, ...ov.name } : item.name,
+        desc: ov.desc ? { ...item.desc, ...ov.desc } : item.desc,
+        tag: ov.tag ? { ...item.tag, ...ov.tag } : item.tag,
+        price: typeof ov.price === 'number' ? Math.max(0, Math.round(ov.price)) : item.price,
+        stock: typeof ov.stock === 'number' ? Math.max(0, Math.round(ov.stock)) : item.stock,
+      };
+    });
+    const custom = (shopConfig.customItems || []).map(c => ({
+      ...c,
+      isCustom: true,
+      price: Math.max(0, Math.round(Number(c.price) || 0)),
+      stock: Math.max(0, Math.round(Number(c.stock) || 0)),
+    }));
+    return [...base, ...custom];
+  }, [shopConfig]);
+
+  const effectiveHeroes = useMemo(
+    () =>
+      HEROES.map(h => {
+        const overridePrice = shopConfig.heroPriceOverrides[h.id];
+        return typeof overridePrice === 'number' && Number.isFinite(overridePrice)
+          ? { ...h, priceBits: Math.max(0, Math.round(overridePrice)) }
+          : h;
+      }),
+    [shopConfig.heroPriceOverrides]
+  );
+
+  const adminAdjustItemPrice = (item: ShopItem, delta: number) => {
+    const nextPrice = Math.max(0, item.price + delta);
+    playClick(save.settings.sound);
+    if (item.isCustom) {
+      const nextCustom = shopConfig.customItems.map(c => (c.id === item.id ? { ...c, price: nextPrice } : c));
+      void persistShopConfig({ ...shopConfig, customItems: nextCustom });
+    } else {
+      const prevOv = shopConfig.itemOverrides[item.id] || { id: item.id };
+      const nextOv = { ...shopConfig.itemOverrides, [item.id]: { ...prevOv, id: item.id, price: nextPrice } };
+      void persistShopConfig({ ...shopConfig, itemOverrides: nextOv });
+    }
+    flashToast(`💰 ${item.name[lang]}: ${nextPrice} ${t('Bit', 'Бит')}`);
+  };
+
+  const adminToggleHideItem = (item: ShopItem) => {
+    const nextHidden = !item.hidden;
+    playClick(save.settings.sound);
+    if (item.isCustom) {
+      const nextCustom = shopConfig.customItems.map(c => (c.id === item.id ? { ...c, hidden: nextHidden } : c));
+      void persistShopConfig({ ...shopConfig, customItems: nextCustom });
+    } else {
+      const prevOv = shopConfig.itemOverrides[item.id] || { id: item.id };
+      const nextOv = { ...shopConfig.itemOverrides, [item.id]: { ...prevOv, id: item.id, hidden: nextHidden } };
+      void persistShopConfig({ ...shopConfig, itemOverrides: nextOv });
+    }
+    flashToast(
+      nextHidden
+        ? t(`🙈 «${item.name.UZ}» talabalardan yashirildi`, `🙈 «${item.name.RU}» скрыт от студентов`)
+        : t(`👁 «${item.name.UZ}» do‘konda ko‘rsatildi`, `👁 «${item.name.RU}» снова виден в лавке`)
+    );
+  };
+
+  const adminAdjustHeroPrice = (heroId: string, curPrice: number, delta: number) => {
+    const nextPrice = Math.max(0, curPrice + delta);
+    playClick(save.settings.sound);
+    void persistShopConfig({
+      ...shopConfig,
+      heroPriceOverrides: { ...shopConfig.heroPriceOverrides, [heroId]: nextPrice },
+    });
+    flashToast(`⚔️ ${t('Qahramon narxi:', 'Цена героя:')} ${nextPrice} ${t('Bit', 'Бит')}`);
+  };
+
+  const openCreateShopItem = () => {
+    playClick(save.settings.sound);
+    setShopEditor({
+      mode: 'create',
+      draft: {
+        id: `custom-${Date.now().toString(36)}`,
+        category: 'merch',
+        name: { UZ: '', RU: '' },
+        desc: { UZ: '', RU: '' },
+        price: 20,
+        stock: 25,
+        icon: '🎁',
+        image: SHOP_PRESET_IMAGES[0].url,
+        tag: { UZ: 'Yangi • UrDU', RU: 'Новинка • УрГУ' },
+        hidden: false,
+        isCustom: true,
+      },
+    });
+  };
+
+  const saveShopEditorDraft = () => {
+    if (!shopEditor) return;
+    const d = shopEditor.draft;
+    const nameUz = d.name.UZ.trim() || d.name.RU.trim();
+    const nameRu = d.name.RU.trim() || nameUz;
+    if (!nameUz) {
+      playError(save.settings.sound);
+      flashToast(t('Mahsulot nomini kiriting!', 'Введите название товара!'));
+      return;
+    }
+    const cleanItem: ShopItem = {
+      ...d,
+      name: { UZ: nameUz, RU: nameRu },
+      desc: {
+        UZ: d.desc.UZ.trim() || d.desc.RU.trim() || 'UrDU maxsus mahsuloti',
+        RU: d.desc.RU.trim() || d.desc.UZ.trim() || 'Специальный товар УрГУ',
+      },
+      tag: {
+        UZ: d.tag.UZ.trim() || 'UrDU Do‘kon',
+        RU: d.tag.RU.trim() || d.tag.UZ.trim() || 'Лавка УрГУ',
+      },
+      price: Math.max(0, Math.round(Number(d.price) || 0)),
+      stock: Math.max(0, Math.round(Number(d.stock) || 0)),
+      image: d.image?.trim() || undefined,
+    };
+
+    if (shopEditor.mode === 'create') {
+      void persistShopConfig({
+        ...shopConfig,
+        customItems: [...shopConfig.customItems, { ...cleanItem, isCustom: true }],
+      });
+      flashToast(t(`➕ «${cleanItem.name.UZ}» do‘konga qo‘shildi!`, `➕ «${cleanItem.name.RU}» добавлен в лавку!`));
+    } else if (cleanItem.isCustom) {
+      void persistShopConfig({
+        ...shopConfig,
+        customItems: shopConfig.customItems.map(c => (c.id === cleanItem.id ? cleanItem : c)),
+      });
+      flashToast(t(`💾 «${cleanItem.name.UZ}» yangilandi!`, `💾 «${cleanItem.name.RU}» обновлён!`));
+    } else {
+      void persistShopConfig({
+        ...shopConfig,
+        itemOverrides: {
+          ...shopConfig.itemOverrides,
+          [cleanItem.id]: {
+            id: cleanItem.id,
+            category: cleanItem.category,
+            name: cleanItem.name,
+            desc: cleanItem.desc,
+            price: cleanItem.price,
+            stock: cleanItem.stock,
+            icon: cleanItem.icon,
+            image: cleanItem.image,
+            tag: cleanItem.tag,
+            hidden: cleanItem.hidden,
+          },
+        },
+      });
+      flashToast(t(`💾 «${cleanItem.name.UZ}» saqlandi!`, `💾 «${cleanItem.name.RU}» сохранён!`));
+    }
+    playVictory(save.settings.sound);
+    setShopEditor(null);
+  };
+
+  const deleteOrResetEditorItem = () => {
+    if (!shopEditor) return;
+    const d = shopEditor.draft;
+    playClick(save.settings.sound);
+    if (d.isCustom) {
+      void persistShopConfig({
+        ...shopConfig,
+        customItems: shopConfig.customItems.filter(c => c.id !== d.id),
+      });
+      flashToast(t('🗑 Maxsus mahsulot o‘chirildi', '🗑 Товар удалён'));
+    } else {
+      const nextOv = { ...shopConfig.itemOverrides };
+      delete nextOv[d.id];
+      void persistShopConfig({ ...shopConfig, itemOverrides: nextOv });
+      flashToast(t('↺ Standart narx va ma’lumotga qaytarildi', '↺ Восстановлены стандартные данные'));
+    }
+    setShopEditor(null);
+  };
+
   // ============================================================================
   // COMPUTED HERO LEVEL (0.0 -> 3.0) & STATS
   // ============================================================================
 
-  const hero = useMemo(() => HEROES.find(h => h.id === save.heroId) || HEROES[0], [save.heroId]);
+  const hero = useMemo(() => effectiveHeroes.find(h => h.id === save.heroId) || effectiveHeroes[0], [effectiveHeroes, save.heroId]);
   const completed3dCount = useMemo(
     () => Object.values(save.records).filter(r => r?.completed).length,
     [save.records]
@@ -766,7 +1283,7 @@ export function App() {
     const metrics = [
       {
         label: lang === 'UZ' ? 'BALANS' : 'БАЛАНС',
-        val: `${save.bits} BIT`,
+        val: isAdmin ? '∞ BIT' : `${save.bits} BIT`,
         col: '#facc15',
         border: 'rgba(250, 204, 21, 0.35)',
       },
@@ -953,7 +1470,7 @@ export function App() {
   };
 
   const selectOrBuyHero = (targetHeroId: string) => {
-    const target = HEROES.find(h => h.id === targetHeroId);
+    const target = effectiveHeroes.find(h => h.id === targetHeroId);
     if (!target) return;
 
     if (save.ownedHeroes.includes(target.id)) {
@@ -964,7 +1481,7 @@ export function App() {
       return;
     }
 
-    if (save.bits < target.priceBits) {
+    if (!isAdmin && save.bits < target.priceBits) {
       playError(save.settings.sound);
       flashToast(
         t(
@@ -976,16 +1493,20 @@ export function App() {
     }
 
     playVictory(save.settings.sound);
+    const chargedBits = isAdmin ? 0 : target.priceBits;
     setSave(prev => ({
       ...prev,
-      bits: prev.bits - target.priceBits,
+      bits: Math.max(0, prev.bits - chargedBits),
       ownedHeroes: [...prev.ownedHeroes, target.id],
       heroId: target.id,
       bitLedger: [
         {
           time: nowTimeStr(),
-          delta: -target.priceBits,
-          reason: { UZ: `Qahramon xaridi: ${target.name.UZ}`, RU: `Покупка героя: ${target.name.RU}` },
+          delta: -chargedBits,
+          reason: {
+            UZ: isAdmin ? `👑 Admin qahramon: ${target.name.UZ}` : `Qahramon xaridi: ${target.name.UZ}`,
+            RU: isAdmin ? `👑 Админ герой: ${target.name.RU}` : `Покупка героя: ${target.name.RU}`,
+          },
         },
         ...prev.bitLedger,
       ].slice(0, 30),
@@ -994,13 +1515,17 @@ export function App() {
           time: nowTimeStr(),
           user: prev.settings.playerName,
           text: { UZ: `Yangi qahramon — ${target.name.UZ}ni sotib oldi!`, RU: `Купил нового героя — ${target.name.RU}!` },
-          bits: -target.priceBits,
+          bits: -chargedBits,
         },
         ...prev.feed,
       ].slice(0, 12),
     }));
     setHeroModalOpen(false);
-    flashToast(`🎉 ${target.name[lang]} ${t('ochildi va faollashtirildi!', 'разблокирован и выбран!')}`);
+    flashToast(
+      isAdmin
+        ? `👑 ${target.name[lang]} ${t('Admin ∞ balansi bilan ochildi!', 'открыт с ∞ балансом Админа!')}`
+        : `🎉 ${target.name[lang]} ${t('ochildi va faollashtirildi!', 'разблокирован и выбран!')}`
+    );
   };
 
   const claimQuest = (questId: string, bits: number, titleUz: string, titleRu: string) => {
@@ -1083,24 +1608,28 @@ export function App() {
   };
 
   const buyShopItem = (itemId: string) => {
-    const item = SHOP_ITEMS.find(i => i.id === itemId);
+    const item = effectiveShopItems.find(i => i.id === itemId);
     if (!item) return;
-    if (save.bits < item.price) {
+    if (!isAdmin && save.bits < item.price) {
       playError(save.settings.sound);
       flashToast(t(`Yetarli Bit yo‘q (${item.price} Bit kerak)`, `Недостаточно Бит (нужно ${item.price})`));
       return;
     }
     playVictory(save.settings.sound);
-    const receiptCode = `URDU-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const receiptCode = `${isAdmin ? 'ADMIN' : 'URDU'}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const charged = isAdmin ? 0 : item.price;
     setSave(prev => ({
       ...prev,
-      bits: prev.bits - item.price,
+      bits: Math.max(0, prev.bits - charged),
       purchases: [{ id: genUuid(), itemId: item.id, code: receiptCode, at: nowTimeStr() }, ...prev.purchases],
       bitLedger: [
         {
           time: nowTimeStr(),
-          delta: -item.price,
-          reason: { UZ: `Do‘kon: ${item.name.UZ} (${receiptCode})`, RU: `Лавка: ${item.name.RU} (${receiptCode})` },
+          delta: -charged,
+          reason: {
+            UZ: isAdmin ? `👑 Admin test xarid: ${item.name.UZ} (${receiptCode})` : `Do‘kon: ${item.name.UZ} (${receiptCode})`,
+            RU: isAdmin ? `👑 Админ покупка: ${item.name.RU} (${receiptCode})` : `Лавка: ${item.name.RU} (${receiptCode})`,
+          },
         },
         ...prev.bitLedger,
       ].slice(0, 30),
@@ -1109,19 +1638,53 @@ export function App() {
           time: nowTimeStr(),
           user: prev.settings.playerName,
           text: { UZ: `Do‘kondan «${item.name.UZ}» oldi`, RU: `Купил «${item.name.RU}»` },
-          bits: -item.price,
+          bits: -charged,
         },
         ...prev.feed,
       ].slice(0, 12),
     }));
-    flashToast(t(`🛍 Tasdiqlandi! O‘qituvchiga ko‘rsating: ${receiptCode}`, `🛍 Оформлено! Код купона: ${receiptCode}`));
+    flashToast(
+      isAdmin
+        ? t(`👑 Admin cheki yaratildi (∞ Bit): ${receiptCode}`, `👑 Админ купон создан (∞ Бит): ${receiptCode}`)
+        : t(`🛍 Tasdiqlandi! O‘qituvchiga ko‘rsating: ${receiptCode}`, `🛍 Оформлено! Код купона: ${receiptCode}`)
+    );
   };
+
+  // ============================================================================
+  // TELEGRAM / DIRECT CINEMATIC INTRO GATE (99,9 % Splash + Uzbek/Russian Voice!)
+  // ============================================================================
+
+  if (showIntroGate && save.onboarded) {
+    return (
+      <CinematicIntro
+        lang={lang}
+        sound={save.settings.sound}
+        onSelectLang={nextLang =>
+          setSave(prev => ({ ...prev, settings: { ...prev.settings, lang: nextLang } }))
+        }
+        onToggleLang={() =>
+          setSave(prev => ({
+            ...prev,
+            settings: { ...prev.settings, lang: prev.settings.lang === 'UZ' ? 'RU' : 'UZ' },
+          }))
+        }
+        onFinish={() => {
+          try {
+            sessionStorage.setItem('citron_intro_seen_session', '1');
+          } catch {
+            // ignore
+          }
+          setShowIntroGate(false);
+        }}
+      />
+    );
+  }
 
   // ============================================================================
   // FIRST-LAUNCH SCHOOL 21 STYLE ONBOARDING WIZARD
   // ============================================================================
 
-  if (!save.onboarded) {
+  if (!save.onboarded && !(isAdmin && initialTab === 'shop')) {
     return (
       <OnboardingWizard
         lang={lang}
@@ -1176,7 +1739,7 @@ export function App() {
         sessionDeadline={save.sessionDeadline}
         codeLang={save.codeLang}
         heroImage={heroActiveImg}
-        bits={save.bits}
+        bits={effectiveBits}
         settings={save.settings}
         onUpdateSettings={patch => setSave(prev => ({ ...prev, settings: { ...prev.settings, ...patch } }))}
         records={save.records}
@@ -1458,10 +2021,15 @@ export function App() {
             <strong className="lvl-num">{heroLevelNum.toFixed(1)}</strong>
           </button>
 
-          <button type="button" className="hub-bit-pill" onClick={() => setTab('shop')}>
-            <span className="bit-coin">🪙</span>
-            <strong>{save.bits}</strong>
-            <span className="bit-plus">+</span>
+          <button
+            type="button"
+            className={`hub-bit-pill ${isAdmin ? 'admin-bit-pill' : ''}`}
+            onClick={() => setTab('shop')}
+            title={isAdmin ? t('Admin: Cheksiz Bit (∞) va Do‘kon boshqaruvi', 'Админ: Безлимит Бит (∞) и управление лавкой') : undefined}
+          >
+            <span className="bit-coin">{isAdmin ? '👑' : '🪙'}</span>
+            <strong>{isAdmin ? '∞' : save.bits}</strong>
+            <span className="bit-plus">{isAdmin ? '⚙' : '+'}</span>
           </button>
 
           <button
@@ -1530,7 +2098,7 @@ export function App() {
           const lvlSegsFilled = Math.min(10, Math.round((heroLevelPct / 100) * 10));
           const chestDone = Math.min(3, completed3dCount + save.defeatedBosses.length + save.typingTiers);
           const remainingBossRewards = Math.max(0, 5 - save.defeatedBosses.length);
-          const pinnedGoal = save.pinnedGoalItemId ? SHOP_ITEMS.find(i => i.id === save.pinnedGoalItemId) : null;
+          const pinnedGoal = save.pinnedGoalItemId ? effectiveShopItems.find(i => i.id === save.pinnedGoalItemId) : null;
 
           return (
             <div className="hub-container narrow-hub">
@@ -1719,7 +2287,7 @@ export function App() {
                     <div className="term-chest-bar goal-bar" onClick={() => setTab('shop')}>
                       <span>⭐ {t('Maqsad:', 'Цель:')} <strong>{pinnedGoal.name[lang]}</strong></span>
                       <span className="mint-txt">
-                        {save.bits >= pinnedGoal.price
+                        {isAdmin || save.bits >= pinnedGoal.price
                           ? t('Olishga tayyor! →', 'Можно забрать! →')
                           : t(`yana ${pinnedGoal.price - save.bits} bit qoldi`, `осталось ${pinnedGoal.price - save.bits} бит`)}
                       </span>
@@ -2089,7 +2657,7 @@ export function App() {
                   <button type="button" className="map-room" onClick={() => setTab('shop')}>
                     <span className="map-tag">{t('1-QAVAT • URDU DO‘KON', '1 ЭТАЖ • ЛАВКА УРГУ')}</span>
                     <strong>🛍 {t('Qahramonlar & Imtiyozlar', 'Герои и Бонусы')}</strong>
-                    <span>{save.bits} {t('Bit mavjud', 'Бит доступно')}</span>
+                    <span>{isAdmin ? t('∞ Bit (Admin)', '∞ Бит (Админ)') : `${save.bits} ${t('Bit mavjud', 'Бит доступно')}`}</span>
                   </button>
                 </div>
               </div>
@@ -2239,6 +2807,29 @@ export function App() {
                 {t('Ekran yorqinligini oshir — shunda tezroq skanerlanadi.', 'Увеличь яркость экрана — так сканируется быстрее.')}
               </div>
 
+              <div className="tg-id-pill-row">
+                <span>
+                  🆔 Telegram ID:{' '}
+                  <strong>
+                    {numericTgId > 0 ? numericTgId : t('botda /id yozing', 'напишите /id в боте')}
+                  </strong>
+                  {cleanTgUser ? ` • @${cleanTgUser}` : ''}
+                </span>
+                {numericTgId > 0 && (
+                  <button
+                    type="button"
+                    className="aic-btn"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(String(numericTgId)).catch(() => {});
+                      playPickup(save.settings.sound);
+                      flashToast(`📋 Telegram ID nusxalandi: ${numericTgId}`);
+                    }}
+                  >
+                    📋 {t('Nusxalash', 'Копир.')}
+                  </button>
+                )}
+              </div>
+
               {!qrDuckDismissed && (
                 <div className="duck-tip-card" style={{ width: '100%' }}>
                   <DuckPixelSvg />
@@ -2277,10 +2868,12 @@ export function App() {
                           type="button"
                           className="btn-mint"
                           onClick={() => {
-                            if (adminPin.trim().toUpperCase() === 'URDU-STAFF') {
+                            const entered = adminPin.trim().toUpperCase();
+                            if (entered === 'URDU-STAFF' || entered === 'ANVAR_SN_2026') {
                               setAdminUnlocked(true);
                               setAdminPin('');
                               playPickup(save.settings.sound);
+                              flashToast(t('👑 Admin rejimi yoqildi: ∞ Bit va Do‘kon tahriri faol!', '👑 Режим Админа включён: ∞ Бит и редактор лавки!'));
                             } else {
                               playError(save.settings.sound);
                               flashToast(t('Noto‘g‘ri kalit!', 'Неверный ключ!'));
@@ -2305,7 +2898,7 @@ export function App() {
                         {save.purchases.length > 0 ? (
                           <div className="atb-receipts">
                             {save.purchases.slice(0, 5).map(p => {
-                              const it = SHOP_ITEMS.find(s => s.id === p.itemId);
+                              const it = effectiveShopItems.find(s => s.id === p.itemId);
                               return (
                                 <div key={p.id} className="atb-rec-row">
                                   <span>{it?.icon || '🛍'} {it ? it.name[lang] : p.itemId}</span>
@@ -2328,9 +2921,71 @@ export function App() {
           );
         })()}
 
-        {/* TAB 4: DO'KON (EXACT MATCH TO SCREENSHOTS #4 & #5!) */}
+        {/* TAB 4: DO'KON (REAL PRODUCT PHOTOS + @anvar_sn LIVE ADMIN SHOP MANAGER!) */}
         {tab === 'shop' && (
           <div className="hub-container narrow-hub">
+            {isAdmin && (
+              <div className="admin-shop-bar">
+                <div className="admin-shop-bar-top">
+                  <div className="admin-shop-id">
+                    <span className="admin-crown-pill">
+                      👑 {isSuperAdmin ? t('BOSH ADMIN', 'ГЛАВНЫЙ АДМИН') : 'ADMIN'}
+                      {cleanTgUser ? ` @${cleanTgUser}` : ''} • ID: {numericTgId || SUPER_ADMIN_TG_ID}
+                    </span>
+                    <span className="admin-inf-pill">∞ {t('Cheksiz Bit', 'Безлимит Бит')}</span>
+                  </div>
+                  <span className={`admin-sync-tag ${shopSyncStatus}`}>
+                    {shopSyncStatus === 'saving'
+                      ? t('⏳ Saqlanmoqda...', '⏳ Сохранение...')
+                      : shopSyncStatus === 'saved'
+                        ? t('✓ Serverga saqlandi', '✓ Сохранено на сервере')
+                        : shopSyncStatus === 'error'
+                          ? t('⚠ Lokal saqlandi', '⚠ Локально')
+                          : t('⚡ Global boshqaruv', '⚡ Глобальное управление')}
+                  </span>
+                </div>
+                <div className="admin-shop-actions">
+                  <button
+                    type="button"
+                    className={`admin-act-btn ${adminEditMode ? 'active' : ''}`}
+                    onClick={() => {
+                      playClick(save.settings.sound);
+                      setAdminEditMode(v => !v);
+                    }}
+                  >
+                    {adminEditMode
+                      ? t('✅ Tahrirni yopish', '✅ Закрыть редактор')
+                      : t('⚙️ Do‘konni tahrirlash', '⚙️ Редактировать лавку')}
+                  </button>
+                  <button type="button" className="admin-act-btn mint" onClick={openCreateShopItem}>
+                    ➕ {t('Yangi mahsulot', 'Новый товар')}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-act-btn purple"
+                    onClick={() => {
+                      playClick(save.settings.sound);
+                      setAdminManagerMsg(null);
+                      setAdminManagerOpen(true);
+                    }}
+                  >
+                    👥 {t(`Adminlar (${adminEntries.length})`, `Админы (${adminEntries.length})`)}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-act-btn ghost"
+                    onClick={() => {
+                      playClick(save.settings.sound);
+                      void persistShopConfig(emptyShopConfig(), 'reset');
+                      flashToast(t('🔄 Barcha narxlar standart holatga qaytarildi!', '🔄 Все цены сброшены по умолчанию!'));
+                    }}
+                  >
+                    🔄 {t('Standart narxlar', 'Сбросить цены')}
+                  </button>
+                </div>
+              </div>
+            )}
+
             {!save.shopDuckDismissed && (
               <div className="duck-tip-card">
                 <DuckPixelSvg />
@@ -2371,101 +3026,183 @@ export function App() {
                 # {t('Merch & Talaba Imtiyozlari', 'Мерч и Бонусы студента')}
               </button>
               <button type="button" className={`filter-pill ${shopTab === 'heroes' ? 'active' : ''}`} onClick={() => { setShopTab('heroes'); playClick(save.settings.sound); }}>
-                ⚔️ {t(`Qahramonlar (${save.ownedHeroes.length}/${HEROES.length})`, `Герои (${save.ownedHeroes.length}/${HEROES.length})`)}
+                ⚔️ {t(`Qahramonlar (${save.ownedHeroes.length}/${effectiveHeroes.length})`, `Герои (${save.ownedHeroes.length}/${effectiveHeroes.length})`)}
               </button>
             </div>
 
             {shopTab === 'perks' ? (
               <div className="shop-list-rows">
-                {SHOP_ITEMS.map(item => {
-                  const canAfford = save.bits >= item.price;
-                  const pinned = save.pinnedGoalItemId === item.id;
-                  const missing = Math.max(0, item.price - save.bits);
-                  return (
-                    <div
-                      key={item.id}
-                      className={`shop-list-row ${pinned ? 'pinned' : ''}`}
-                      onClick={() => {
-                        playClick(save.settings.sound);
-                        setQrShopItemId(item.id);
-                      }}
-                    >
-                      <button
-                        type="button"
-                        className={`shop-star-btn ${pinned ? 'on' : ''}`}
-                        aria-label="Pin goal"
-                        onClick={e => {
-                          e.stopPropagation();
+                {effectiveShopItems
+                  .filter(item => !item.hidden || (isAdmin && adminEditMode))
+                  .map(item => {
+                    const canAfford = isAdmin || save.bits >= item.price;
+                    const pinned = save.pinnedGoalItemId === item.id;
+                    const missing = Math.max(0, item.price - save.bits);
+                    return (
+                      <div
+                        key={item.id}
+                        className={`shop-list-row ${pinned ? 'pinned' : ''} ${item.hidden ? 'is-hidden-item' : ''}`}
+                        onClick={() => {
                           playClick(save.settings.sound);
-                          setSave(prev => ({
-                            ...prev,
-                            pinnedGoalItemId: prev.pinnedGoalItemId === item.id ? null : item.id,
-                          }));
-                          flashToast(
-                            pinned
-                              ? t('Maqsad olib tashlandi', 'Цель снята')
-                              : t(`⭐ «${item.name.UZ}» maqsad qilib belgilandi!`, `⭐ «${item.name.RU}» выбран целью!`)
-                          );
+                          if (isAdmin && adminEditMode) {
+                            setShopEditor({ mode: 'edit', draft: { ...item, name: { ...item.name }, desc: { ...item.desc }, tag: { ...item.tag } } });
+                          } else {
+                            setQrShopItemId(item.id);
+                          }
                         }}
                       >
-                        {pinned ? '★' : '☆'}
-                      </button>
-
-                      <div className="shop-row-thumb">{item.icon}</div>
-
-                      <div className="shop-row-mid">
-                        <strong>{item.name[lang]}</strong>
-                        <span>
-                          {item.stock <= 10
-                            ? t(`oxirgi ${item.stock} ta`, `осталось ${item.stock} шт`)
-                            : t(`mavjud: ${item.stock}`, `в наличии: ${item.stock}`)}{' '}
-                          · {item.tag[lang]}
-                        </span>
-                      </div>
-
-                      <div className="shop-row-right">
-                        <div className="shop-row-price">🪙 {item.price}</div>
-                        <small className={canAfford ? 'can-buy' : ''}>
-                          {canAfford
-                            ? t('olish mumkin →', 'можно забрать →')
-                            : t(`${missing} bit yetmaydi`, `не хватает ${missing} бит`)}
-                        </small>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="shop-grid">
-                {HEROES.map(h => {
-                  const owned = save.ownedHeroes.includes(h.id);
-                  const equipped = save.heroId === h.id;
-                  const canAfford = save.bits >= h.priceBits;
-                  return (
-                    <div key={h.id} className={`shop-card hero-shop-card ${equipped ? 'equipped' : ''}`}>
-                      <div className="hero-shop-img-wrap">
-                        <img src={getHeroTierImage(h, heroTier)} alt={h.name[lang]} />
-                        <span className="hero-tier-badge">ATK {h.baseAtk} • MANA {h.baseMana}</span>
-                      </div>
-                      <h3>{h.name[lang]}</h3>
-                      <p>{h.perk[lang]}</p>
-                      <div className="shop-card-foot">
-                        <span className="bit-pill-sm">
-                          {owned ? t('Ochilgan ✓', 'Открыт ✓') : `🪙 ${h.priceBits} ${t('Bit', 'Бит')}`}
-                        </span>
                         <button
                           type="button"
-                          className={equipped ? 'btn-ghost' : owned || canAfford ? 'play-mint-btn' : 'btn-ghost'}
-                          disabled={equipped}
-                          onClick={() => selectOrBuyHero(h.id)}
+                          className={`shop-star-btn ${pinned ? 'on' : ''}`}
+                          aria-label="Pin goal"
+                          onClick={e => {
+                            e.stopPropagation();
+                            playClick(save.settings.sound);
+                            setSave(prev => ({
+                              ...prev,
+                              pinnedGoalItemId: prev.pinnedGoalItemId === item.id ? null : item.id,
+                            }));
+                            flashToast(
+                              pinned
+                                ? t('Maqsad olib tashlandi', 'Цель снята')
+                                : t(`⭐ «${item.name.UZ}» maqsad qilib belgilandi!`, `⭐ «${item.name.RU}» выбран целью!`)
+                            );
+                          }}
                         >
-                          {equipped ? t('Faol ✓', 'Активен ✓') : owned ? t('Tanlash', 'Выбрать') : t('Sotib olish', 'Купить')}
+                          {pinned ? '★' : '☆'}
                         </button>
+
+                        <div className="shop-row-thumb has-photo">
+                          {item.image ? (
+                            <img src={item.image} alt={item.name[lang]} className="shop-row-img" loading="lazy" />
+                          ) : (
+                            <span>{item.icon}</span>
+                          )}
+                        </div>
+
+                        <div className="shop-row-mid">
+                          <strong>
+                            {item.name[lang]}
+                            {item.hidden && <em className="hidden-pill">{t('Yashirin', 'Скрыт')}</em>}
+                          </strong>
+                          <span>
+                            {item.stock <= 10
+                              ? t(`oxirgi ${item.stock} ta`, `осталось ${item.stock} шт`)
+                              : t(`mavjud: ${item.stock}`, `в наличии: ${item.stock}`)}{' '}
+                            · {item.tag[lang]}
+                          </span>
+                          {isAdmin && adminEditMode && (
+                            <div className="admin-inline-ctrls" onClick={e => e.stopPropagation()}>
+                              <button type="button" className="aic-btn" onClick={() => adminAdjustItemPrice(item, -5)}>-5</button>
+                              <button type="button" className="aic-btn" onClick={() => adminAdjustItemPrice(item, -1)}>-1</button>
+                              <button type="button" className="aic-btn" onClick={() => adminAdjustItemPrice(item, 1)}>+1</button>
+                              <button type="button" className="aic-btn" onClick={() => adminAdjustItemPrice(item, 5)}>+5</button>
+                              <button
+                                type="button"
+                                className="aic-btn edit"
+                                onClick={() => {
+                                  playClick(save.settings.sound);
+                                  setShopEditor({
+                                    mode: 'edit',
+                                    draft: { ...item, name: { ...item.name }, desc: { ...item.desc }, tag: { ...item.tag } },
+                                  });
+                                }}
+                              >
+                                ✏️ {t('Tahrir', 'Изм.')}
+                              </button>
+                              <button
+                                type="button"
+                                className={`aic-btn ${item.hidden ? 'warn' : ''}`}
+                                onClick={() => adminToggleHideItem(item)}
+                                title={item.hidden ? t('Ko‘rsatish', 'Показать') : t('Yashirish', 'Скрыть')}
+                              >
+                                {item.hidden ? '👁' : '🙈'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="shop-row-right">
+                          <div className="shop-row-price">🪙 {item.price}</div>
+                          <small className={canAfford ? 'can-buy' : ''}>
+                            {isAdmin
+                              ? t('👑 ∞ olish →', '👑 ∞ взять →')
+                              : canAfford
+                                ? t('olish mumkin →', 'можно забрать →')
+                                : t(`${missing} bit yetmaydi`, `не хватает ${missing} бит`)}
+                          </small>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
+            ) : (
+              <>
+                <div className="hero-faction-tabs" style={{ marginBottom: 12 }}>
+                  <button
+                    type="button"
+                    className={heroFactionTab === 'hero' ? 'active' : ''}
+                    onClick={() => {
+                      setHeroFactionTab('hero');
+                      playClick(save.settings.sound);
+                    }}
+                  >
+                    ⚔️ {t('Qahramonlar', 'Герои')} ({effectiveHeroes.filter(x => x.faction === 'hero').length})
+                  </button>
+                  <button
+                    type="button"
+                    className={heroFactionTab === 'villain' ? 'active crimson' : ''}
+                    onClick={() => {
+                      setHeroFactionTab('villain');
+                      playClick(save.settings.sound);
+                    }}
+                  >
+                    😈 {t('Yovuz Anime (3D)', 'Тёмные Аниме')} ({effectiveHeroes.filter(x => x.faction === 'villain').length})
+                  </button>
+                </div>
+
+                <div className="shop-grid">
+                  {effectiveHeroes.filter(h => h.faction === heroFactionTab).map(h => {
+                    const owned = save.ownedHeroes.includes(h.id);
+                    const equipped = save.heroId === h.id;
+                    const canAfford = isAdmin || save.bits >= h.priceBits;
+                    const isVillain = h.faction === 'villain';
+                    return (
+                      <div key={h.id} className={`shop-card hero-shop-card ${equipped ? 'equipped' : ''} ${isVillain ? 'villain-shop-card' : ''}`}>
+                        <div className="hero-shop-img-wrap">
+                          <img
+                            src={getHeroTierImage(h, heroTier)}
+                            alt={h.name[lang]}
+                          />
+                          <span className="hero-tier-badge">ATK {h.baseAtk} • MANA {h.baseMana}</span>
+                        </div>
+                        <h3>{h.name[lang]}</h3>
+                        <p>{h.perk[lang]}</p>
+                        {isAdmin && adminEditMode && (
+                          <div className="admin-hero-price-bar">
+                            <button type="button" className="aic-btn" onClick={() => adminAdjustHeroPrice(h.id, h.priceBits, -5)}>-5</button>
+                            <span>🪙 {h.priceBits}</span>
+                            <button type="button" className="aic-btn" onClick={() => adminAdjustHeroPrice(h.id, h.priceBits, 5)}>+5</button>
+                          </div>
+                        )}
+                        <div className="shop-card-foot">
+                          <span className="bit-pill-sm">
+                            {owned ? t('Ochilgan ✓', 'Открыт ✓') : `🪙 ${h.priceBits} ${t('Bit', 'Бит')}`}
+                          </span>
+                          <button
+                            type="button"
+                            className={equipped ? 'btn-ghost' : owned || canAfford ? 'play-mint-btn' : 'btn-ghost'}
+                            disabled={equipped}
+                            onClick={() => selectOrBuyHero(h.id)}
+                          >
+                            {equipped ? t('Faol ✓', 'Активен ✓') : owned ? t('Tanlash', 'Выбрать') : isAdmin ? t('👑 Ochish', '👑 Открыть') : t('Sotib olish', 'Купить')}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
 
             {save.purchases.length > 0 && (
@@ -2475,11 +3212,16 @@ export function App() {
                 </div>
                 <div className="feed-list">
                   {save.purchases.map(p => {
-                    const it = SHOP_ITEMS.find(s => s.id === p.itemId);
+                    const it = effectiveShopItems.find(s => s.id === p.itemId);
                     return (
                       <div key={p.id} className="feed-row">
                         <span className="feed-time">{p.at}</span>
-                        <strong>{it?.icon} {it?.name[lang]}</strong>
+                        {it?.image ? (
+                          <img src={it.image} alt={it.name[lang]} className="coupon-mini-img" />
+                        ) : (
+                          <span>{it?.icon || '🛍'}</span>
+                        )}
+                        <strong>{it ? it.name[lang] : p.itemId}</strong>
                         <span className="feed-bit-badge" style={{ marginLeft: 'auto', color: '#38e89e' }}>
                           {t('Kupon:', 'Код:')} {p.code}
                         </span>
@@ -2510,7 +3252,7 @@ export function App() {
 
       {/* HERO SELECTOR, BUY & EVOLUTION MODAL (heroes/ — Screenshots #2 & #3!) */}
       {heroModalOpen && (() => {
-        const previewHero = HEROES.find(h => h.id === previewHeroId) || hero;
+        const previewHero = effectiveHeroes.find(h => h.id === previewHeroId) || hero;
         const pOwned = save.ownedHeroes.includes(previewHero.id);
         const pSelected = previewHero.id === save.heroId;
         return (
@@ -2520,7 +3262,7 @@ export function App() {
                 <div className="mac-dots">
                   <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
                 </div>
-                <span className="heroes-path">heroes/ • 🪙 {save.bits} {t('Bit', 'Бит')}</span>
+                <span className="heroes-path">heroes/ • {isAdmin ? '👑 ∞' : `🪙 ${save.bits}`} {t('Bit', 'Бит')}</span>
                 <button type="button" className="heroes-close" onClick={() => setHeroModalOpen(false)}>×</button>
               </div>
               <div className="heroes-modal-body">
@@ -2532,49 +3274,95 @@ export function App() {
                   )}
                 </p>
 
-                <div className="heroes-grid transparent-grid">
-                  {HEROES.map(h => {
+                <div className="hero-faction-tabs">
+                  <button
+                    type="button"
+                    className={heroFactionTab === 'hero' ? 'active' : ''}
+                    onClick={() => {
+                      setHeroFactionTab('hero');
+                      const firstLight = HEROES.find(x => x.faction === 'hero');
+                      if (firstLight) setPreviewHeroId(firstLight.id);
+                      playClick(save.settings.sound);
+                    }}
+                  >
+                    ⚔️ {t('Qahramonlar (LVL 3)', 'Герои (LVL 3)')}
+                  </button>
+                  <button
+                    type="button"
+                    className={heroFactionTab === 'villain' ? 'active crimson' : ''}
+                    onClick={() => {
+                      setHeroFactionTab('villain');
+                      const firstDark = HEROES.find(x => x.faction === 'villain');
+                      if (firstDark) setPreviewHeroId(firstDark.id);
+                      playClick(save.settings.sound);
+                    }}
+                  >
+                    😈 {t('Yovuz Anime Qahramonlar', 'Тёмные Аниме Боссы')}
+                  </button>
+                </div>
+
+                <div className={`heroes-grid transparent-grid ${heroFactionTab === 'villain' ? 'villain-grid' : ''}`}>
+                  {effectiveHeroes.filter(h => h.faction === heroFactionTab).map(h => {
                     const owned = save.ownedHeroes.includes(h.id);
                     const isPreview = h.id === previewHero.id;
+                    const isVillain = h.faction === 'villain';
                     return (
                       <button
                         key={h.id}
                         type="button"
-                        className={`hero-pick-card clean-sprite ${isPreview ? 'selected' : ''} ${!owned ? 'purchasable' : ''}`}
+                        className={`hero-pick-card clean-sprite ${isVillain ? 'anime-villain-tile' : ''} ${isPreview ? 'selected' : ''} ${!owned ? 'purchasable' : ''}`}
                         onClick={() => {
                           setPreviewHeroId(h.id);
                           playClick(save.settings.sound);
                         }}
                       >
                         {!owned && <span className="hero-price-pill">🔒 {h.priceBits}</span>}
-                        <img src={h.image} alt={h.name[lang]} className={`hero-clean-img ${!owned ? 'dim-img' : ''}`} />
+                        <img
+                          src={h.image}
+                          alt={h.name[lang]}
+                          className={`hero-clean-img ${!owned ? 'dim-img' : ''}`}
+                        />
                         <div className="hero-pick-label">{h.name[lang]}</div>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* # U qanday o'sadi — LVL 0 -> LVL 2 -> LVL 3 Evolution Showcase (Screenshot #3!) */}
-                <div className="hero-evo-panel">
+                {/* # U qanday o'sadi — LVL 1 -> LVL 2 -> LVL 3 Evolution Showcase */}
+                <div className={`hero-evo-panel ${previewHero.faction === 'villain' ? 'villain-evo' : ''}`}>
                   <div className="hero-evo-head">
                     <strong>{previewHero.name[lang].toUpperCase()}</strong>
                     <span>--class {previewHero.weaponTag[lang].toLowerCase()}</span>
                   </div>
-                  <div className="hero-evo-kicker"># {t('U qanday o‘sadi', 'Как он растёт')}</div>
+                  <div className="hero-evo-kicker">
+                    # {previewHero.faction === 'villain' ? t('Qorong‘u Anime Evolyutsiya (LVL 1 → LVL 3)', 'Тёмная Аниме Эволюция (LVL 1 → LVL 3)') : t('U qanday o‘sadi (LVL 1 → LVL 3)', 'Как он растёт (LVL 1 → LVL 3)')}
+                  </div>
 
                   <div className="hero-evo-stages">
                     <div className="evo-stage">
-                      <img src={previewHero.image} alt="LVL 0" className="evo-sprite real-lvl0" />
-                      <span>LVL 0</span>
+                      <img
+                        src={previewHero.image}
+                        alt="LVL 1"
+                        className="evo-sprite real-lvl0"
+                      />
+                      <span>LVL 1</span>
                     </div>
                     <span className="evo-arrow">→</span>
                     <div className="evo-stage">
-                      <img src={previewHero.imageLvl2} alt="LVL 2" className="evo-sprite real-lvl2" />
+                      <img
+                        src={previewHero.imageLvl2}
+                        alt="LVL 2"
+                        className="evo-sprite real-lvl2"
+                      />
                       <span>LVL 2</span>
                     </div>
                     <span className="evo-arrow">→</span>
                     <div className="evo-stage">
-                      <img src={previewHero.imageLvl3} alt="LVL 3" className="evo-sprite real-lvl3" />
+                      <img
+                        src={previewHero.imageLvl3}
+                        alt="LVL 3"
+                        className="evo-sprite real-lvl3"
+                      />
                       <span className="lvl3-txt red">LVL 3</span>
                     </div>
                   </div>
@@ -2648,44 +3436,385 @@ export function App() {
         </div>
       )}
 
-      {/* SHOP ITEM QR & PURCHASE MODAL (Screenshot #4 flow!) */}
+      {/* SHOP ITEM QR & PURCHASE MODAL (Real Product Photo + QR + Admin ∞!) */}
       {qrShopItemId && (() => {
-        const it = SHOP_ITEMS.find(s => s.id === qrShopItemId);
+        const it = effectiveShopItems.find(s => s.id === qrShopItemId);
         if (!it) return null;
-        const canAfford = save.bits >= it.price;
+        const canAfford = isAdmin || save.bits >= it.price;
         return (
           <div className="modal-backdrop" onClick={() => setQrShopItemId(null)}>
-            <div className="chat-modal" style={{ maxWidth: 420 }} onClick={e => e.stopPropagation()}>
+            <div className="chat-modal" style={{ maxWidth: 468 }} onClick={e => e.stopPropagation()}>
               <div className="os-window-head">
-                <div className="os-window-title">{it.icon} {it.name[lang]}</div>
+                <div className="os-window-title">{it.name[lang]}</div>
                 <button type="button" className="os-window-close" onClick={() => setQrShopItemId(null)}>×</button>
               </div>
               <div className="chat-body" style={{ alignItems: 'center', textAlign: 'center' }}>
-                <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1' }}>{it.desc[lang]}</p>
-                <div className="qr-frame" style={{ padding: 12 }}>
-                  <QrCodeSvg value={`URDU-SHOP:${it.id}:${save.settings.playerName}:${save.sessionId.slice(0, 8)}`} size={160} />
+                <div className="shop-modal-hero-row">
+                  {it.image ? (
+                    <img src={it.image} alt={it.name[lang]} className="shop-modal-img" />
+                  ) : (
+                    <div className="shop-modal-emoji">{it.icon}</div>
+                  )}
+                  <div className="qr-frame" style={{ padding: 10 }}>
+                    <QrCodeSvg value={`URDU-SHOP:${it.id}:${save.settings.playerName}:${save.sessionId.slice(0, 8)}`} size={136} />
+                  </div>
                 </div>
+                <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', lineHeight: 1.45 }}>{it.desc[lang]}</p>
                 <div style={{ fontSize: 14, fontWeight: 800, color: '#fde047' }}>
-                  🪙 {it.price} {t('Bit', 'Бит')} • {t('Balansingiz:', 'Ваш баланс:')} {save.bits}
+                  🪙 {it.price} {t('Bit', 'Бит')} • {t('Balansingiz:', 'Ваш баланс:')}{' '}
+                  {isAdmin ? t('👑 ∞ (Admin)', '👑 ∞ (Админ)') : save.bits}
                 </div>
               </div>
-              <div className="chat-foot" style={{ gap: 8 }}>
-                <button type="button" className="btn-ghost" onClick={() => setQrShopItemId(null)}>{t('Yopish', 'Закрыть')}</button>
+              <div className="chat-foot" style={{ gap: 8, flexWrap: 'wrap' }}>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ marginRight: 'auto', whiteSpace: 'nowrap', padding: '9px 12px' }}
+                    onClick={() => {
+                      setQrShopItemId(null);
+                      setShopEditor({
+                        mode: 'edit',
+                        draft: { ...it, name: { ...it.name }, desc: { ...it.desc }, tag: { ...it.tag } },
+                      });
+                    }}
+                  >
+                    ✏️ {t('Tahrirlash', 'Изм.')}
+                  </button>
+                )}
+                <button type="button" className="btn-ghost" style={{ whiteSpace: 'nowrap' }} onClick={() => setQrShopItemId(null)}>{t('Yopish', 'Закрыть')}</button>
                 <button
                   type="button"
                   className={canAfford ? 'btn-mint' : 'btn-ghost'}
+                  style={{ whiteSpace: 'nowrap' }}
                   onClick={() => {
                     buyShopItem(it.id);
                     if (canAfford) setQrShopItemId(null);
                   }}
                 >
-                  {canAfford ? t(`Xarid qilish (${it.price} 🪙)`, `Купить (${it.price} 🪙)`) : t(`Yana ${it.price - save.bits} bit kerak`, `Нужно ещё ${it.price - save.bits} бит`)}
+                  {isAdmin
+                    ? t('👑 Test xarid (∞)', '👑 Тест-покупка (∞)')
+                    : canAfford
+                      ? t(`Xarid qilish (${it.price} 🪙)`, `Купить (${it.price} 🪙)`)
+                      : t(`Yana ${it.price - save.bits} bit kerak`, `Нужно ещё ${it.price - save.bits} бит`)}
                 </button>
               </div>
             </div>
           </div>
         );
       })()}
+
+      {/* 👑 ADMIN (@anvar_sn) LIVE SHOP ITEM EDITOR / CREATOR MODAL */}
+      {isAdmin && shopEditor && (
+        <div className="modal-backdrop" onClick={() => setShopEditor(null)}>
+          <div className="heroes-modal admin-edit-modal" onClick={e => e.stopPropagation()}>
+            <div className="heroes-modal-bar">
+              <div className="mac-dots">
+                <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
+              </div>
+              <span className="heroes-path">
+                👑 {shopEditor.mode === 'create' ? t('Yangi mahsulot qo‘shish', 'Новый товар в лавку') : t('Mahsulotni tahrirlash', 'Редактор товара')}
+              </span>
+              <button type="button" className="heroes-close" onClick={() => setShopEditor(null)}>×</button>
+            </div>
+
+            <div className="heroes-modal-body admin-edit-body">
+              <div className="admin-edit-preview-row">
+                <div className="admin-edit-thumb">
+                  {shopEditor.draft.image ? (
+                    <img src={shopEditor.draft.image} alt="preview" />
+                  ) : (
+                    <span>{shopEditor.draft.icon || '🎁'}</span>
+                  )}
+                </div>
+                <div className="admin-edit-url-col">
+                  <label>{t('Mahsulot rasmi (URL yoki pastdan tanlang)', 'Фото товара (URL или выберите ниже)')}</label>
+                  <input
+                    className="onb-input"
+                    value={shopEditor.draft.image || ''}
+                    placeholder="/assets/shop/shop-esp32.jpg yoki https://..."
+                    onChange={e =>
+                      setShopEditor(prev => (prev ? { ...prev, draft: { ...prev.draft, image: e.target.value } } : null))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="preset-img-strip">
+                {SHOP_PRESET_IMAGES.map(preset => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    className={`preset-img-btn ${shopEditor.draft.image === preset.url ? 'active' : ''}`}
+                    onClick={() =>
+                      setShopEditor(prev => (prev ? { ...prev, draft: { ...prev.draft, image: preset.url } } : null))
+                    }
+                    title={preset.label}
+                  >
+                    <img src={preset.url} alt={preset.label} />
+                    <span>{preset.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="admin-edit-grid">
+                <div className="aeg-field">
+                  <label>{t('Nomi (O‘zbekcha)', 'Название (Узб)')}</label>
+                  <input
+                    className="onb-input"
+                    value={shopEditor.draft.name.UZ}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev ? { ...prev, draft: { ...prev.draft, name: { ...prev.draft.name, UZ: e.target.value } } } : null
+                      )
+                    }
+                  />
+                </div>
+                <div className="aeg-field">
+                  <label>{t('Nomi (Ruscha)', 'Название (Рус)')}</label>
+                  <input
+                    className="onb-input"
+                    value={shopEditor.draft.name.RU}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev ? { ...prev, draft: { ...prev.draft, name: { ...prev.draft.name, RU: e.target.value } } } : null
+                      )
+                    }
+                  />
+                </div>
+                <div className="aeg-field">
+                  <label>🪙 {t('Narxi (Bit)', 'Цена (Бит)')}</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={99999}
+                    className="onb-input"
+                    value={shopEditor.draft.price}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev ? { ...prev, draft: { ...prev.draft, price: Math.max(0, Number(e.target.value) || 0) } } : null
+                      )
+                    }
+                  />
+                </div>
+                <div className="aeg-field">
+                  <label>📦 {t('Qoldiq (dona)', 'Остаток (шт)')}</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={9999}
+                    className="onb-input"
+                    value={shopEditor.draft.stock}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev ? { ...prev, draft: { ...prev.draft, stock: Math.max(0, Number(e.target.value) || 0) } } : null
+                      )
+                    }
+                  />
+                </div>
+                <div className="aeg-field">
+                  <label>{t('Kategoriya', 'Категория')}</label>
+                  <select
+                    className="onb-input"
+                    value={shopEditor.draft.category}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev
+                          ? { ...prev, draft: { ...prev.draft, category: e.target.value as ShopItem['category'] } }
+                          : null
+                      )
+                    }
+                  >
+                    <option value="merch">{t('Merch (Buyum)', 'Мерч')}</option>
+                    <option value="student_perks">{t('Talaba Imtiyozi / Lab', 'Бонус студента / Лаб')}</option>
+                    <option value="skins">{t('Skin / Effekt', 'Скин / Эффект')}</option>
+                  </select>
+                </div>
+                <div className="aeg-field">
+                  <label>{t('Teg / Yorliq (UZ)', 'Тег (Узб)')}</label>
+                  <input
+                    className="onb-input"
+                    value={shopEditor.draft.tag.UZ}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev
+                          ? {
+                              ...prev,
+                              draft: {
+                                ...prev.draft,
+                                tag: { UZ: e.target.value, RU: prev.draft.tag.RU || e.target.value },
+                              },
+                            }
+                          : null
+                      )
+                    }
+                  />
+                </div>
+                <div className="aeg-field full">
+                  <label>{t('Tavsif (O‘zbekcha)', 'Описание (Узб)')}</label>
+                  <input
+                    className="onb-input"
+                    value={shopEditor.draft.desc.UZ}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev ? { ...prev, draft: { ...prev.draft, desc: { ...prev.draft.desc, UZ: e.target.value } } } : null
+                      )
+                    }
+                  />
+                </div>
+                <div className="aeg-field full">
+                  <label>{t('Tavsif (Ruscha)', 'Описание (Рус)')}</label>
+                  <input
+                    className="onb-input"
+                    value={shopEditor.draft.desc.RU}
+                    onChange={e =>
+                      setShopEditor(prev =>
+                        prev ? { ...prev, draft: { ...prev.draft, desc: { ...prev.draft.desc, RU: e.target.value } } } : null
+                      )
+                    }
+                  />
+                </div>
+              </div>
+
+              <label className="admin-hide-check">
+                <input
+                  type="checkbox"
+                  checked={Boolean(shopEditor.draft.hidden)}
+                  onChange={e =>
+                    setShopEditor(prev =>
+                      prev ? { ...prev, draft: { ...prev.draft, hidden: e.target.checked } } : null
+                    )
+                  }
+                />
+                <span>{t('Talabalardan vaqtincha yashirish (sotuvdan olish)', 'Временно скрыть от студентов')}</span>
+              </label>
+
+              <div className="admin-edit-foot">
+                {shopEditor.mode === 'edit' && (
+                  <button type="button" className="btn-danger-sm" onClick={deleteOrResetEditorItem}>
+                    {shopEditor.draft.isCustom ? t('🗑 O‘chirish', '🗑 Удалить') : t('↺ Asliga qaytarish', '↺ Сбросить')}
+                  </button>
+                )}
+                <div style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}>
+                  <button type="button" className="btn-ghost" onClick={() => setShopEditor(null)}>
+                    {t('Bekor qilish', 'Отмена')}
+                  </button>
+                  <button type="button" className="btn-mint" onClick={saveShopEditorDraft}>
+                    💾 {t('Saqlash', 'Сохранить')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 👑 ADMIN ROLE MANAGER MODAL (Assign / Remove Admins by Telegram ID!) */}
+      {isAdmin && adminManagerOpen && (
+        <div className="modal-backdrop" onClick={() => setAdminManagerOpen(false)}>
+          <div className="heroes-modal admin-edit-modal" onClick={e => e.stopPropagation()}>
+            <div className="heroes-modal-bar">
+              <div className="mac-dots">
+                <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
+              </div>
+              <span className="heroes-path">
+                👥 {t('Adminlarni tayinlash (Telegram ID)', 'Управление админами (Telegram ID)')}
+              </span>
+              <button type="button" className="heroes-close" onClick={() => setAdminManagerOpen(false)}>×</button>
+            </div>
+
+            <div className="heroes-modal-body admin-edit-body">
+              <div className="admin-id-hint-box">
+                <div>
+                  <strong>👑 {t('Bosh Admin ID:', 'Главный Админ ID:')}</strong> <code>{SUPER_ADMIN_TG_ID}</code> (@anvar_sn)
+                </div>
+                <p>
+                  {t(
+                    'Yangi admin tayinlash uchun uning Telegram ID raqamini kiriting (botda /id buyrug‘ini yozsa chiqadi). Tayinlangan admin avtomatik ∞ cheksiz Bit va Do‘konni boshqarish huquqini oladi!',
+                    'Чтобы назначить нового админа, введите его Telegram ID (можно узнать командой /id в боте). Назначенный админ автоматически получает ∞ Бит и управление Лавкой!'
+                  )}
+                </p>
+              </div>
+
+              <div className="admin-add-box">
+                <div className="admin-edit-grid">
+                  <div className="aeg-field">
+                    <label>🆔 {t('Telegram ID (raqam) *', 'Telegram ID (число) *')}</label>
+                    <input
+                      className="onb-input"
+                      inputMode="numeric"
+                      placeholder="masalan: 543219876"
+                      value={newAdminTgId}
+                      onChange={e => setNewAdminTgId(e.target.value.replace(/[^\d]/g, ''))}
+                      onKeyDown={e => e.key === 'Enter' && void handleAddAdminById()}
+                    />
+                  </div>
+                  <div className="aeg-field">
+                    <label>@ {t('Username (ixtiyoriy)', 'Username (необяз.)')}</label>
+                    <input
+                      className="onb-input"
+                      placeholder="username"
+                      value={newAdminUsername}
+                      onChange={e => setNewAdminUsername(e.target.value)}
+                    />
+                  </div>
+                  <div className="aeg-field full">
+                    <label>👤 {t('Ism / Lavozim (ixtiyoriy)', 'Имя / Роль (необяз.)')}</label>
+                    <input
+                      className="onb-input"
+                      placeholder={t('Masalan: Alisher — O‘qituvchi / Volontyor', 'Например: Алишер — Преподаватель')}
+                      value={newAdminLabel}
+                      onChange={e => setNewAdminLabel(e.target.value)}
+                      onKeyDown={e => e.key === 'Enter' && void handleAddAdminById()}
+                    />
+                  </div>
+                </div>
+                <button type="button" className="btn-mint" style={{ width: '100%' }} onClick={() => void handleAddAdminById()}>
+                  ➕ {t('Telegram ID orqali Admin tayinlash', 'Назначить админом по Telegram ID')}
+                </button>
+                {adminManagerMsg && (
+                  <div className={`promo-msg ${adminManagerMsg.ok ? 'ok' : 'bad'}`}>{adminManagerMsg.text}</div>
+                )}
+              </div>
+
+              <div className="hub-section-head" style={{ marginTop: 4 }}>
+                <span># {t(`Faol adminlar (${adminEntries.length})`, `Активные админы (${adminEntries.length})`)}</span>
+                <span className="hub-section-sub">∞ Bit + Do‘kon</span>
+              </div>
+
+              <div className="admin-roster-list">
+                {adminEntries.map(entry => {
+                  const isOwner = entry.role === 'super' || entry.tgId === SUPER_ADMIN_TG_ID;
+                  return (
+                    <div key={entry.tgId} className={`admin-roster-row ${isOwner ? 'super' : ''}`}>
+                      <span className="ar-icon">{isOwner ? '👑' : '🛡'}</span>
+                      <div className="ar-info">
+                        <div className="ar-top">
+                          <code>ID: {entry.tgId}</code>
+                          {entry.username && <span className="ar-user">@{entry.username}</span>}
+                        </div>
+                        <small>{entry.label || (isOwner ? 'Anvarbek (Bosh Admin)' : 'UrDU Admin')}</small>
+                      </div>
+                      {isOwner ? (
+                        <span className="ar-super-lock">🔒 {t('Bosh Admin', 'Владелец')}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-danger-sm"
+                          style={{ padding: '5px 10px', fontSize: 11.5 }}
+                          onClick={() => void handleRemoveAdminById(entry.tgId)}
+                        >
+                          🗑 {t('Olib tashlash', 'Убрать')}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* `man release` — FULL HELP, LANGUAGE SWITCHER, FAQ ACCORDION & REPLAYS (Screenshots #9 & #10!) */}
       {storyModalOpen && (() => {
@@ -2740,10 +3869,10 @@ export function App() {
             },
           },
           {
-            q: { UZ: 'Men o‘qituvchi / volontyorman. Pult qayerda?', RU: 'Я преподаватель / волонтёр. Где пульт?' },
+            q: { UZ: 'Men o‘qituvchi / adminman. Boshqaruv qayerda?', RU: 'Я преподаватель / админ. Где управление?' },
             a: {
-              UZ: '«QR» bo‘limining pastki qismida «O‘qituvchi / Mentor pulti» bor (PIN: 2026) — u yerdan talabalarga bonus Bit berish mumkin.',
-              RU: 'Внизу вкладки «QR» есть «Пульт преподавателя» (PIN: 2026) для начисления бонусных Бит студентам.',
+              UZ: 'Telegram admin akkaunti (@anvar_sn) bilan kirilganda cheksiz Bit (∞) va Do‘konni jonli tahrirlash paneli avtomatik ochiladi. «QR» bo‘limida esa o‘qituvchi chek auditi mavjud.',
+              RU: 'При входе с Telegram-аккаунта админа (@anvar_sn) автоматически открывается безлимит Бит (∞) и живой редактор лавки. Во вкладке «QR» доступен аудит купонов.',
             },
           },
         ];
@@ -2821,8 +3950,7 @@ export function App() {
                     className="man-act-btn"
                     onClick={() => {
                       setStoryModalOpen(false);
-                      setOnboardStartStep(0);
-                      setSave(prev => ({ ...prev, onboarded: false }));
+                      setShowIntroGate(true);
                     }}
                   >
                     🎬 {t('«99,9 %» syujetini ko‘rish', 'Посмотреть сюжет «99,9 %»')}

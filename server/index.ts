@@ -12,6 +12,7 @@ import {
 } from '../src/game.js';
 import { generateQuestionBatch, type CodeLang } from '../src/data/questionEngine.js';
 import { handleDuelGet, handleDuelPost } from './duelStore.js';
+import { handleShopGet, handleShopPost } from './shopStore.js';
 import { handleTelegramUpdate, type TelegramUpdate } from './bot.js';
 
 const PORT = Number(process.env.PORT || 8787);
@@ -322,6 +323,16 @@ app.get('/api/leaderboard', async (_req, res) => {
     .slice(0, 20)
     .map(u => ({ display_name: u.displayName, total_xp: u.totalXp }));
   res.json({ leaderboard: board });
+});
+
+app.get('/api/shop', async (_req, res) => {
+  const out = await handleShopGet();
+  res.status(out.status).json(out.body);
+});
+
+app.post('/api/shop', async (req, res) => {
+  const out = await handleShopPost((req.body || {}) as Record<string, unknown>);
+  res.status(out.status).json(out.body);
 });
 
 app.post('/api/telegram/webhook', async (req, res) => {

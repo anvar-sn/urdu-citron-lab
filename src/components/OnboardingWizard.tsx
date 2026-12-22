@@ -85,6 +85,11 @@ export function OnboardingWizard({
       <CinematicIntro
         lang={lang}
         sound={sound}
+        onSelectLang={l => {
+          if (group === defaultGroupUz && l === 'RU') setGroup(defaultGroupRu);
+          else if (group === defaultGroupRu && l === 'UZ') setGroup(defaultGroupUz);
+          onChangeLang(l);
+        }}
         onToggleLang={toggleWizardLang}
         onFinish={() => setStep(1)}
       />
@@ -217,7 +222,7 @@ export function OnboardingWizard({
         {step === 2 && (
           <div className="onb-body">
             <div className="install-hero-grid">
-              {HEROES.map(h => {
+              {HEROES.filter(h => h.faction === 'hero').map(h => {
                 const isFree = h.priceBits === 0;
                 const sel = h.id === selectedHero.id;
                 return (
@@ -235,6 +240,15 @@ export function OnboardingWizard({
                   </button>
                 );
               })}
+            </div>
+
+            <div className="install-villain-teaser">
+              <span>😈 {t('5 ta Yovuz Anime Boss & Qahramonlar Do‘konda:', '5 Тёмных Аниме-Боссов и Героев в Лавке:')}</span>
+              <div className="install-villain-avatars">
+                {HEROES.filter(h => h.faction === 'villain').map(v => (
+                  <img key={v.id} src={v.image} alt={v.name[lang]} title={v.name[lang]} />
+                ))}
+              </div>
             </div>
 
             <div className="hero-evo-head" style={{ marginTop: 4 }}>
@@ -274,7 +288,7 @@ export function OnboardingWizard({
                   <span className="sq-box">[ ]</span>
                   <div>
                     <strong>CITRON Lab 3D ∞</strong>
-                    <span>{t('Mushukcha, Kofe, Kabel & Lazerlar', 'Котик, Кофе, Кабель и Лазеры')}</span>
+                    <span>{t('Dron, Sapyor, Robot Kuchuk & ESP32 IoT', 'Дрон, Сапёр, Робот-Пёс и ESP32 IoT')}</span>
                   </div>
                   <div className="ist-badges">
                     <span className="sq-stat gold">+2 ATK</span>

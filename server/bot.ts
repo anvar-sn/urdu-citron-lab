@@ -1,5 +1,12 @@
 import 'dotenv/config';
 import type { Pool } from 'pg';
+import {
+  addAdminByTgId,
+  getAllAdmins,
+  isAdminIdentity,
+  removeAdminByTgId,
+  SUPER_ADMIN_TG_ID,
+} from './shopStore.js';
 
 export type TelegramUpdate = {
   update_id: number;
@@ -21,6 +28,7 @@ export type TelegramUpdate = {
     from: {
       id: number;
       first_name?: string;
+      username?: string;
       language_code?: string;
     };
     message?: {
@@ -49,6 +57,8 @@ export async function configureBotMenu(token: string, webappUrl: string) {
       { command: 'top', description: '🏆 UrDU TOP-20 Reyting / Рейтинг' },
       { command: 'stats', description: '📊 Mening natijalarim / Моя статистика' },
       { command: 'help', description: '📘 3D Lab & 1v1 Duel qo‘llanmasi / Помощь' },
+      { command: 'id', description: '🆔 Mening Telegram ID raqamim / Мой ID' },
+      { command: 'admin', description: '👑 Admin Panel (@anvar_sn)' },
     ],
   });
   if (webappUrl.startsWith('https://')) {
@@ -68,8 +78,8 @@ function buildWelcomeText(firstName: string, lang: BotLang, webappUrl: string, r
       `🏛 <b>УРГЕНЧСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ (1935) × CITRON LAB</b>\n\n` +
       `Привет, <b>${firstName}</b>! Сборка Релиза 3.0 застряла на <b>99,9%</b> — ночью на серверы кампуса прорвались баги!\n` +
       (refBy ? `\n🤝 Вы пришли по приглашению <b>${refBy}</b> — при входе получите <b>+5 Бит</b>!\n` : '') +
-      `\n🤖 <b>CITRON Lab 3D ∞</b> — бесконечные 3D-миссии: спасение Котика, Кофе, Кабель, возврат на базу, <code>repeat()</code>, <code>if()</code> и 🔐 Код-Взлом!\n` +
-      `⚔️ <b>IT Fighters ∞</b> — 5 боссов, Турнир, Выживание и <b>1v1 Дуэль на одном экране</b> (Python / JS / C++ / Java / SQL)!\n` +
+      `\n🤖 <b>CITRON Lab 3D ∞</b> — 6 этажей лабораторий: Дрон, Сапёр, <b>Робот-Пёс</b>, ESP32 IoT, <code>fly_over()</code>, <code>defuse()</code>, <code>scan()</code>!\n` +
+      `⚔️ <b>IT Fighters ∞</b> — 5 тёмных аниме-боссов, Турнир и <b>Онлайн / 1v1 Дуэль</b> (Python / JS / C++ / Java / SQL)!\n` +
       `⌨️ <b>60с Type Fight</b> — битва печати кода против Боссов и Бесконечная волна!\n` +
       `🔥 <b>Герои LVL 0 → LVL 2 → Красный LVL 3</b> и студенческая Лавка УрГУ!\n\n` +
       (webappUrl
@@ -81,8 +91,8 @@ function buildWelcomeText(firstName: string, lang: BotLang, webappUrl: string, r
     `🏛 <b>URGANCH DAVLAT UNIVERSITETI (1935) × CITRON LAB</b>\n\n` +
     `Salom, <b>${firstName}</b>! Reliz 3.0 yig‘ilishi <b>99,9%</b> da to‘xtab qoldi — tunda kampus serverlariga baglar bostirib kirdi!\n` +
     (refBy ? `\n🤝 Siz <b>${refBy}</b> taklifi bilan kirdingiz — o‘yinga kirgach <b>+5 Bit</b> bonus olasiz!\n` : '') +
-    `\n🤖 <b>CITRON Lab 3D ∞</b> — cheksiz 3D missiyalar: Mushukcha, Kofe, Kabel, bazaga qaytish zanjiri, <code>repeat()</code>, <code>if()</code> va 🔐 Kod-Xak!\n` +
-    `⚔️ <b>IT Fighters ∞</b> — 5 ta boss, Turnir, Omon qolish va <b>1 telefonda 2 o‘yinchi 1v1 Duel</b> (Python / JS / C++ / Java / SQL)!\n` +
+    `\n🤖 <b>CITRON Lab 3D ∞</b> — 6 qavatli 3D laboratoriya: Dron, Sapyor, <b>Robot Kuchuk</b>, ESP32 IoT, <code>fly_over()</code>, <code>defuse()</code>, <code>scan()</code>!\n` +
+    `⚔️ <b>IT Fighters ∞</b> — 5 ta yovuz anime boss, Turnir va <b>Onlayn / 1v1 Duel</b> (Python / JS / C++ / Java / SQL)!\n` +
     `⌨️ <b>60s Type Fight</b> — Bosslarga qarshi kod terish jangi va Cheksiz to‘lqin!\n` +
     `🔥 <b>Qahramonlar (LVL 0 → LVL 2 → Qizil LVL 3)</b> va UrDU Talabalar Do‘koni!\n\n` +
     (webappUrl
@@ -91,18 +101,33 @@ function buildWelcomeText(firstName: string, lang: BotLang, webappUrl: string, r
   );
 }
 
-function buildMainKeyboard(lang: BotLang, webappUrl: string, refCode?: string) {
+function isTelegramAdmin(userId?: number, username?: string): boolean {
+  return isAdminIdentity(userId, username);
+}
+
+function buildMainKeyboard(lang: BotLang, webappUrl: string, refCode?: string, isAdmin = false) {
   const launchUrl =
     webappUrl && refCode
-      ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}ref=${encodeURIComponent(refCode)}`
-      : webappUrl;
+      ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}ref=${encodeURIComponent(refCode)}&intro=1`
+      : webappUrl
+        ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}intro=1`
+        : webappUrl;
 
   const rows: Array<Array<Record<string, unknown>>> = [];
   if (launchUrl) {
     rows.push([
       {
-        text: lang === 'RU' ? '🚀 CITRON LAB — Начать игру' : '🚀 CITRON LAB — O‘yinni boshlash',
+        text: lang === 'RU' ? '🚀 CITRON LAB — Начать (99,9% Интро)' : '🚀 CITRON LAB — Boshlash (99,9% Ovozli Intro)',
         web_app: { url: launchUrl },
+      },
+    ]);
+  }
+  if (isAdmin && webappUrl) {
+    const adminUrl = `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}tab=shop`;
+    rows.push([
+      {
+        text: lang === 'RU' ? '👑 Админ: Управление Лавкой (∞ Бит)' : '👑 Admin: Do‘konni Boshqarish (∞ Bit)',
+        web_app: { url: adminUrl },
       },
     ]);
   }
@@ -209,11 +234,12 @@ export async function handleTelegramUpdate(
     if (data === 'cb:lang:UZ' || data === 'cb:lang:RU') {
       const nextLang: BotLang = data.endsWith('RU') ? 'RU' : 'UZ';
       userLangPref.set(userId, nextLang);
+      const cqIsAdmin = isTelegramAdmin(cq.from.id, cq.from.username);
       await tgCall(token, 'sendMessage', {
         chat_id: chatId,
         text: buildWelcomeText(firstName, nextLang, webappUrl),
         parse_mode: 'HTML',
-        reply_markup: buildMainKeyboard(nextLang, webappUrl),
+        reply_markup: buildMainKeyboard(nextLang, webappUrl, undefined, cqIsAdmin),
       });
       return;
     }
@@ -241,6 +267,146 @@ export async function handleTelegramUpdate(
   const cmd = parts[0].split('@')[0].toLowerCase();
   const arg = parts[1] || '';
   const firstName = msg.from?.first_name || 'Anvarbek';
+  const senderIsAdmin = isTelegramAdmin(msg.from?.id, msg.from?.username);
+
+  if (cmd === '/id' || cmd === '/myid') {
+    await tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text:
+        lang === 'RU'
+          ? `🆔 <b>Ваш Telegram ID:</b> <code>${userId}</code>\n` +
+            (msg.from?.username ? `👤 Username: @${msg.from.username}\n` : '') +
+            `🛡 Статус: <b>${senderIsAdmin ? (userId === SUPER_ADMIN_TG_ID ? '👑 Главный Админ (∞ Бит)' : '👑 Администратор (∞ Бит)') : '🎓 Студент'}</b>\n\n` +
+            `Чтобы назначить вас админом, отправьте этот ID главному админу (@anvar_sn).`
+          : `🆔 <b>Sizning Telegram ID raqamingiz:</b> <code>${userId}</code>\n` +
+            (msg.from?.username ? `👤 Username: @${msg.from.username}\n` : '') +
+            `🛡 Holat: <b>${senderIsAdmin ? (userId === SUPER_ADMIN_TG_ID ? '👑 Bosh Admin (∞ Bit)' : '👑 Admin (∞ Bit)') : '🎓 Talaba'}</b>\n\n` +
+            `Admin sifatida tayinlanish uchun ushbu ID raqamni bosh adminga (@anvar_sn) yuboring.`,
+      parse_mode: 'HTML',
+    });
+    return;
+  }
+
+  if (cmd === '/admin') {
+    if (!senderIsAdmin) {
+      await tgCall(token, 'sendMessage', {
+        chat_id: chatId,
+        text:
+          lang === 'RU'
+            ? `⛔ Эта команда доступна только администраторам.\n🆔 Ваш Telegram ID: <code>${userId}</code>`
+            : `⛔ Bu buyruq faqat adminlar uchun ochiq.\n🆔 Sizning Telegram ID: <code>${userId}</code>`,
+        parse_mode: 'HTML',
+      });
+      return;
+    }
+    const adminUrl = webappUrl ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}tab=shop` : '';
+    const totalAdmins = getAllAdmins().length;
+    await tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text:
+        lang === 'RU'
+          ? `👑 <b>Добро пожаловать, Администратор!</b>\n` +
+            `🆔 ID: <code>${userId}</code>${msg.from?.username ? ` (@${msg.from.username})` : ''}\n` +
+            `✅ Баланс: <b>∞ Бит (безлимит)</b> • Админов: <b>${totalAdmins}</b>\n\n` +
+            `🛍 В разделе «Лавка» вы можете менять цены, фото, товары и <b>назначать новых админов по Telegram ID</b>!\n\n` +
+            `Команды в чате:\n` +
+            `• <code>/addadmin 123456789 Имя</code> — назначить админа по ID\n` +
+            `• <code>/deladmin 123456789</code> — снять админа\n` +
+            `• <code>/admins</code> — список всех админов`
+          : `👑 <b>Xush kelibsiz, Admin!</b>\n` +
+            `🆔 ID: <code>${userId}</code>${msg.from?.username ? ` (@${msg.from.username})` : ''}\n` +
+            `✅ Balans: <b>∞ Bit (cheksiz)</b> • Adminlar: <b>${totalAdmins} ta</b>\n\n` +
+            `🛍 «Do‘kon» panelida narx, rasm, mahsulotlar va <b>yangi adminlarni Telegram ID orqali tayinlash</b> mumkin!\n\n` +
+            `Tezkor buyruqlar:\n` +
+            `• <code>/addadmin 123456789 Ism</code> — ID orqali admin tayinlash\n` +
+            `• <code>/deladmin 123456789</code> — admindan olish\n` +
+            `• <code>/admins</code> — barcha adminlar ro‘yxati`,
+      parse_mode: 'HTML',
+      reply_markup: adminUrl
+        ? {
+            inline_keyboard: [
+              [
+                {
+                  text: lang === 'RU' ? '⚙️ Открыть панель Лавки и Админов (∞ Бит)' : '⚙️ Do‘kon & Adminlar Panelini Ochish (∞ Bit)',
+                  web_app: { url: adminUrl },
+                },
+              ],
+            ],
+          }
+        : undefined,
+    });
+    return;
+  }
+
+  if (cmd === '/admins') {
+    if (!senderIsAdmin) {
+      await tgCall(token, 'sendMessage', {
+        chat_id: chatId,
+        text: lang === 'RU' ? '⛔ Доступно только администраторам.' : '⛔ Faqat adminlar uchun.',
+      });
+      return;
+    }
+    const list = getAllAdmins()
+      .map(
+        (a, i) =>
+          `${i + 1}. ${a.role === 'super' ? '👑' : '🛡'} <code>${a.tgId}</code>` +
+          (a.username ? ` (@${a.username})` : '') +
+          (a.label ? ` — ${a.label}` : '')
+      )
+      .join('\n');
+    await tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text: (lang === 'RU' ? `👥 <b>Список админов CITRON LAB:</b>\n\n` : `👥 <b>CITRON LAB Adminlar ro‘yxati:</b>\n\n`) + list,
+      parse_mode: 'HTML',
+    });
+    return;
+  }
+
+  if (cmd === '/addadmin') {
+    if (!senderIsAdmin) {
+      await tgCall(token, 'sendMessage', {
+        chat_id: chatId,
+        text: lang === 'RU' ? '⛔ Доступно только администраторам.' : '⛔ Faqat adminlar uchun.',
+      });
+      return;
+    }
+    const targetId = arg;
+    const restLabel = parts.slice(2).join(' ').trim();
+    const actor = msg.from?.username ? `@${msg.from.username}` : `ID:${userId}`;
+    const res = addAdminByTgId(targetId, undefined, restLabel || undefined, actor);
+    await tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text: res.ok
+        ? lang === 'RU'
+          ? `✅ <b>Админ назначен!</b>\n🆔 Telegram ID: <code>${res.entry?.tgId}</code>\nТеперь у него есть <b>∞ Бит</b> и управление Лавкой.`
+          : `✅ <b>Yangi admin tayinlandi!</b>\n🆔 Telegram ID: <code>${res.entry?.tgId}</code>\nEndi unga avtomatik <b>∞ Bit</b> va Do‘kon boshqaruvi ochildi.`
+        : `⚠️ ${res.error}\nMisol: <code>/addadmin 123456789 O‘qituvchi</code>`,
+      parse_mode: 'HTML',
+    });
+    return;
+  }
+
+  if (cmd === '/deladmin') {
+    if (!senderIsAdmin) {
+      await tgCall(token, 'sendMessage', {
+        chat_id: chatId,
+        text: lang === 'RU' ? '⛔ Доступно только администраторам.' : '⛔ Faqat adminlar uchun.',
+      });
+      return;
+    }
+    const actor = msg.from?.username ? `@${msg.from.username}` : `ID:${userId}`;
+    const res = removeAdminByTgId(arg, actor);
+    await tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text: res.ok
+        ? lang === 'RU'
+          ? `🗑 Админ <code>${arg}</code> удалён.`
+          : `🗑 ID <code>${arg}</code> adminlar ro‘yxatidan olib tashlandi.`
+        : `⚠️ ${res.error}`,
+      parse_mode: 'HTML',
+    });
+    return;
+  }
 
   if (cmd === '/start') {
     const refCode = arg.startsWith('ref_') ? arg.slice(4) : arg ? arg : undefined;
@@ -248,7 +414,7 @@ export async function handleTelegramUpdate(
       chat_id: chatId,
       text: buildWelcomeText(firstName, lang, webappUrl, refCode),
       parse_mode: 'HTML',
-      reply_markup: buildMainKeyboard(lang, webappUrl, refCode),
+      reply_markup: buildMainKeyboard(lang, webappUrl, refCode, senderIsAdmin),
     });
     return;
   }

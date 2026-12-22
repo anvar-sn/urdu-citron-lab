@@ -8,12 +8,14 @@ import {
   HALL_BIOMES,
   initialState,
   levels,
+  ROBOT_MODELS,
   simulateProgram,
   type CommandName,
   type GameState,
   type HallBiome,
   type Language,
   type Level,
+  type RobotModelKind,
 } from '../game';
 import { Scene } from '../Scene';
 import { generateUniqueQuestion, type CodeLang, type GeneratedQuestion } from '../data/questionEngine';
@@ -183,11 +185,16 @@ export function RobotLab3D({
   const [chatOpen, setChatOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [hallsOpen, setHallsOpen] = useState(false);
+  const [tasksTab, setTasksTab] = useState<'lessons' | 'halls'>('lessons');
+  const [robotModel, setRobotModel] = useState<RobotModelKind>('rover');
   const [dismissedToasts, setDismissedToasts] = useState<Record<string, boolean>>({});
   const [victory, setVictory] = useState<VictoryResult | null>(null);
 
   const currentBiome = useMemo(() => getLevelBiome(level), [level]);
   const currentBiomeMeta = HALL_BIOMES[currentBiome];
+  const emergencyLeftSec = level.emergencySec
+    ? Math.max(0, level.emergencySec - Math.floor((nowMs - levelStartedAt) / 1000))
+    : null;
 
   const findNextRoomForBiome = (targetBiome: HallBiome): number => {
     for (let id = 11; id < 180; id++) {
@@ -246,10 +253,15 @@ export function RobotLab3D({
 
   useEffect(() => clearTimers, []);
 
-  const openLevel = (id: number) => {
+  const openLevel = (id: number, forcedRobot?: RobotModelKind) => {
     clearTimers();
     const nextLvl = getLevelById(id);
     setLevelId(nextLvl.id);
+    setRobotModel(
+      forcedRobot ||
+        nextLvl.recommendedRobot ||
+        (nextLvl.id >= 11 ? HALL_BIOMES[getLevelBiome(nextLvl)].defaultRobot : 'rover')
+    );
     const savedLines = records[nextLvl.id]?.lastCode || [];
     setLines(savedLines);
     setSelectedLine(Math.max(0, savedLines.length - 1));
@@ -733,84 +745,138 @@ export function RobotLab3D({
               <div className="os-window-body">
                 {desktopModal === 'tasks' && (
                   <>
-                    <div className="tasks-hero-bar">
-                      <div>
-                        <div className="tasks-hero-sub">{t('Keyingi tavsiya etilgan xona', 'Рекомендуемое задание')}</div>
-                        <div className="tasks-hero-name">
-                          Task {nextSuggestedId} • {levels[nextSuggestedId - 1].roomCode} — {levels[nextSuggestedId - 1].title[lang]}
-                        </div>
-                      </div>
-                      <button type="button" className="btn-mint" onClick={() => openLevel(nextSuggestedId)}>
-                        {t('Boshlash ▶', 'Начать ▶')}
+                    {/* Compact 2-Tab Switcher: Lessons (1-10) vs 6 Real 3D Hardware Halls */}
+                    <div className="tasks-mode-tabs">
+                      <button
+                        type="button"
+                        className={tasksTab === 'lessons' ? 'active' : ''}
+                        onClick={() => {
+                          setTasksTab('lessons');
+                          playClick(settings.sound);
+                        }}
+                      >
+                        📘 {t('1–10 Asosiy Darslar', '1–10 Основные уроки')} ({Math.min(completedCount, 10)}/10)
                       </button>
-                    </div>
-                    <div className="tasks-hero-bar" style={{ background: 'rgba(147,51,234,0.12)', borderColor: 'rgba(192,132,252,0.38)' }}>
-                      <div>
-                        <div className="tasks-hero-sub" style={{ color: '#d8b4fe' }}>
-                          ♾️ {t('CHEKSIZ KAMPUS ZALLARI (6 xil 3D muhit • Mushukcha, Kofe, Reaktor)', 'БЕСКОНЕЧНЫЕ ЗАЛЫ КАМПУСА (6 разных 3D-залов)')}
-                        </div>
-                        <div className="tasks-hero-name">
-                          Task {highestUnlockedInfinite} • {getLevelById(highestUnlockedInfinite).roomCode} — {getLevelById(highestUnlockedInfinite).title[lang]}
-                        </div>
-                      </div>
-                      <button type="button" className="btn-purple" onClick={() => openLevel(highestUnlockedInfinite)}>
-                        {t(`Task ${highestUnlockedInfinite} ∞ ▶`, `Task ${highestUnlockedInfinite} ∞ ▶`)}
+                      <button
+                        type="button"
+                        className={tasksTab === 'halls' ? 'active purple' : ''}
+                        onClick={() => {
+                          setTasksTab('halls');
+                          playClick(settings.sound);
+                        }}
+                      >
+                        🏢 {t('6 ta Real 3D Zal & Robotlar ∞', '6 Реальных 3D-Залов и Роботы ∞')}
                       </button>
                     </div>
 
-                    {/* 6 Interactive 3D Campus Halls Selector */}
-                    <div className="campus-halls-grid">
-                      {HALL_BIOME_LIST.map(bm => {
-                        const targetId = findNextRoomForBiome(bm.id);
-                        return (
-                          <button
-                            key={bm.id}
-                            type="button"
-                            className="campus-hall-chip"
-                            style={{ borderColor: `${bm.accentHex}55` }}
-                            onClick={() => openLevel(targetId)}
-                          >
-                            <span className="ch-ic">{bm.icon}</span>
-                            <div className="ch-txt">
-                              <strong style={{ color: bm.accentHex }}>{bm.name[lang]}</strong>
-                              <span>{bm.tagline[lang]}</span>
+                    {tasksTab === 'lessons' ? (
+                      <>
+                        <div className="tasks-hero-bar">
+                          <div>
+                            <div className="tasks-hero-sub">{t('Keyingi tavsiya etilgan dars', 'Следующий урок')}</div>
+                            <div className="tasks-hero-name">
+                              Task {nextSuggestedId} • {levels[nextSuggestedId - 1].roomCode} — {levels[nextSuggestedId - 1].title[lang]}
                             </div>
-                            <span className="ch-go">#{targetId} →</span>
+                          </div>
+                          <button type="button" className="btn-mint" onClick={() => openLevel(nextSuggestedId)}>
+                            {t('Boshlash ▶', 'Начать ▶')}
                           </button>
-                        );
-                      })}
-                    </div>
-                    <div className="tasks-grid">
-                      {levels.map(lvl => {
-                        const rec = records[lvl.id];
-                        const isDone = Boolean(rec?.completed);
-                        return (
-                          <button
-                            key={lvl.id}
-                            type="button"
-                            className={`task-card ${isDone ? 'done' : ''} ${lvl.id === nextSuggestedId ? 'next' : ''}`}
-                            onClick={() => openLevel(lvl.id)}
-                          >
-                            <div className="task-card-top">
-                              <span className="task-room-badge">{lvl.roomCode}</span>
-                              <span className={`task-xp-badge ${isDone ? 'mint' : ''}`}>
-                                {rec?.bestXp || 0}/10XP • +{lvl.bitReward}🪙
-                              </span>
+                        </div>
+
+                        <div className="tasks-grid">
+                          {levels.map(lvl => {
+                            const rec = records[lvl.id];
+                            const isDone = Boolean(rec?.completed);
+                            return (
+                              <button
+                                key={lvl.id}
+                                type="button"
+                                className={`task-card ${isDone ? 'done' : ''} ${lvl.id === nextSuggestedId ? 'next' : ''}`}
+                                onClick={() => openLevel(lvl.id)}
+                              >
+                                <div className="task-card-top">
+                                  <span className="task-room-badge">{lvl.roomCode}</span>
+                                  <span className={`task-xp-badge ${isDone ? 'mint' : ''}`}>
+                                    {rec?.bestXp || 0}/10XP • +{lvl.bitReward}🪙
+                                  </span>
+                                </div>
+                                <div className="task-card-title">
+                                  Task {lvl.id}: {lvl.title[lang]}
+                                </div>
+                                <div className="task-card-sub">{lvl.subtitle[lang]}</div>
+                                <div className="task-card-foot">
+                                  <span>{lvl.difficulty[lang]}</span>
+                                  <span className="task-card-status">
+                                    {isDone ? t('Bajarildi ✓', 'Выполнено ✓') : t('Kirish →', 'Открыть →')}
+                                  </span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Compact 4 Real Hardware Robots Strip */}
+                        <div className="robot-preview-grid">
+                          {ROBOT_MODELS.map(rm => (
+                            <button
+                              key={rm.id}
+                              type="button"
+                              className={`robot-prev-card ${robotModel === rm.id ? 'active' : ''}`}
+                              style={{ borderColor: robotModel === rm.id ? rm.accent : undefined }}
+                              onClick={() => {
+                                setRobotModel(rm.id);
+                                playClick(settings.sound);
+                              }}
+                            >
+                              <span className="rp-ic">{rm.icon}</span>
+                              <div>
+                                <strong style={{ color: rm.accent }}>{rm.name[lang]}</strong>
+                                <small>{rm.ability[lang]}</small>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* 6 Real UrDU Hardware & Robotics 3D Halls */}
+                        <div className="campus-halls-grid">
+                          {HALL_BIOME_LIST.map(bm => {
+                            const targetId = findNextRoomForBiome(bm.id);
+                            return (
+                              <button
+                                key={bm.id}
+                                type="button"
+                                className="campus-hall-chip"
+                                style={{ borderColor: `${bm.accentHex}55` }}
+                                onClick={() => openLevel(targetId, bm.defaultRobot)}
+                              >
+                                <span className="ch-ic">{bm.icon}</span>
+                                <div className="ch-txt">
+                                  <strong style={{ color: bm.accentHex }}>{bm.name[lang]}</strong>
+                                  <span>{bm.tagline[lang]}</span>
+                                </div>
+                                <span className="ch-go">{t('Kirish →', 'Войти →')}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="tasks-hero-bar" style={{ background: 'rgba(147,51,234,0.12)', borderColor: 'rgba(192,132,252,0.38)', marginBottom: 0 }}>
+                          <div>
+                            <div className="tasks-hero-sub" style={{ color: '#d8b4fe' }}>
+                              ♾️ {t('NAVBATDAGI CHEKSIZ MISSIYA', 'СЛЕДУЮЩАЯ БЕСКОНЕЧНАЯ МИССИЯ')}
                             </div>
-                            <div className="task-card-title">
-                              Task {lvl.id}: {lvl.title[lang]}
+                            <div className="tasks-hero-name">
+                              Task {highestUnlockedInfinite} • {getLevelById(highestUnlockedInfinite).roomCode} — {getLevelById(highestUnlockedInfinite).title[lang]}
                             </div>
-                            <div className="task-card-sub">{lvl.subtitle[lang]}</div>
-                            <div className="task-card-foot">
-                              <span>{lvl.difficulty[lang]}</span>
-                              <span className="task-card-status">
-                                {isDone ? t('Bajarildi ✓', 'Выполнено ✓') : t('Kirish →', 'Открыть →')}
-                              </span>
-                            </div>
+                          </div>
+                          <button type="button" className="btn-purple" onClick={() => openLevel(highestUnlockedInfinite)}>
+                            {t(`Boshlash ∞ ▶`, `Старт ∞ ▶`)}
                           </button>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
 
@@ -932,6 +998,7 @@ export function RobotLab3D({
         <Scene
           level={effectiveLevel}
           state={simState}
+          robotModel={robotModel}
           cameraAngle={cameraAngle}
           quality={settings.quality}
           motion={settings.motion}
@@ -983,11 +1050,35 @@ export function RobotLab3D({
               <span className="lab-obj-dar" style={{ color: currentBiomeMeta.accentHex }}>
                 {currentBiomeMeta.icon} {t(`DAR ${level.id}`, `УР. ${level.id}`)} • {level.roomCode}
               </span>
-              <span className="lab-obj-bits">🪙 {bits}</span>
+              <span className="lab-obj-bits">{bits >= 999999 ? '👑 ∞' : `🪙 ${bits}`}</span>
             </div>
             <div className="lab-hall-subline" style={{ color: currentBiomeMeta.accentHex }}>
               {currentBiomeMeta.name[lang]}
             </div>
+            {/* Live 4-Robot Hardware Switcher inside 3D Lab HUD! */}
+            <div className="robot-switch-bar">
+              {ROBOT_MODELS.map(rm => (
+                <button
+                  key={rm.id}
+                  type="button"
+                  className={`robot-sw-btn ${robotModel === rm.id ? 'active' : ''}`}
+                  style={{ borderColor: robotModel === rm.id ? rm.accent : undefined }}
+                  title={`${rm.name[lang]}: ${rm.ability[lang]}`}
+                  onClick={() => {
+                    setRobotModel(rm.id);
+                    playClick(settings.sound);
+                  }}
+                >
+                  <span>{rm.icon}</span>
+                  <span>{rm.id === 'rover' ? 'Rover' : rm.id === 'drone' ? 'Dron' : rm.id === 'sapper' ? 'Sapyor' : t('Kuchuk', 'Пёс')}</span>
+                </button>
+              ))}
+            </div>
+            {emergencyLeftSec !== null && (
+              <div className="emergency-pill">
+                🚨 {t('FAVQULODDA SIGNAL:', 'ТРЕВОГА:')} <strong>{emergencyLeftSec}s</strong>
+              </div>
+            )}
             <div className="lab-obj-mission">
               <small>
                 {level.returnHome && simState.delivered && !simState.completed
@@ -1472,6 +1563,52 @@ export function RobotLab3D({
             </button>
           ) : (
             <div className="cmd-chip locked">???</div>
+          )}
+
+          {/* Special Hardware / Robotics Commands (Drone, Sapper, Humanoid, IoT Relay!) */}
+          {level.allowed.includes('fly_over') && (
+            <button
+              type="button"
+              className="cmd-chip hw-drone"
+              disabled={isRunning}
+              title={t('Dron: kislota/mina/quti ustidan 2 katak uchib o‘tish', 'Дрон: перелететь на 2 клетки')}
+              onClick={() => appendCommand('fly_over')}
+            >
+              🚁 fly_over()
+            </button>
+          )}
+          {level.allowed.includes('defuse') && (
+            <button
+              type="button"
+              className="cmd-chip hw-sapper"
+              disabled={isRunning}
+              title={t('Sapyor: oldindagi mina/lazerni zararsizlantirish', 'Сапёр: обезвредить мину/лазер')}
+              onClick={() => appendCommand('defuse')}
+            >
+              🚜 defuse()
+            </button>
+          )}
+          {level.allowed.includes('scan') && (
+            <button
+              type="button"
+              className="cmd-chip hw-humanoid"
+              disabled={isRunning}
+              title={t('Robot Kuchuk: kiber-radar bilan lazerlarni o‘chirish', 'Робот-Пёс: кибер-радар лазеров')}
+              onClick={() => appendCommand('scan')}
+            >
+              🐕 scan()
+            </button>
+          )}
+          {level.allowed.includes('relay_on') && (
+            <button
+              type="button"
+              className="cmd-chip hw-iot"
+              disabled={isRunning}
+              title={t('IoT Hardware: rele orqali lazer eshikni ochish', 'IoT: открыть шлюз через реле')}
+              onClick={() => appendCommand('relay_on')}
+            >
+              🔌 relay_on()
+            </button>
           )}
         </div>
       </aside>

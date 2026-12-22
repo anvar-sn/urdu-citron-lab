@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { handleDuelGet, handleDuelPost } from './server/duelStore';
+import { handleShopGet, handleShopPost } from './server/shopStore';
 
 function duelDevApiPlugin(): Plugin {
   return {
@@ -46,6 +47,52 @@ function duelDevApiPlugin(): Plugin {
               .catch(() => {
                 res.statusCode = 500;
                 res.end(JSON.stringify({ error: 'Duel API error' }));
+              });
+          });
+          return;
+        }
+
+        res.statusCode = 405;
+        res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+      });
+
+      server.middlewares.use('/api/shop', (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+
+        if (req.method === 'GET') {
+          handleShopGet()
+            .then(out => {
+              res.statusCode = out.status;
+              res.end(JSON.stringify(out.body));
+            })
+            .catch(() => {
+              res.statusCode = 500;
+              res.end(JSON.stringify({ error: 'Shop API error' }));
+            });
+          return;
+        }
+
+        if (req.method === 'POST') {
+          let raw = '';
+          req.on('data', chunk => {
+            raw += chunk;
+          });
+          req.on('end', () => {
+            let body: Record<string, unknown> = {};
+            try {
+              body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+            } catch {
+              body = {};
+            }
+            handleShopPost(body)
+              .then(out => {
+                res.statusCode = out.status;
+                res.end(JSON.stringify(out.body));
+              })
+              .catch(() => {
+                res.statusCode = 500;
+                res.end(JSON.stringify({ error: 'Shop API error' }));
               });
           });
           return;

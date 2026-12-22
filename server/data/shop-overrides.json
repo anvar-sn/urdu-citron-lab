@@ -1,0 +1,17 @@
+{
+  "itemOverrides": {},
+  "customItems": [],
+  "heroPriceOverrides": {},
+  "adminEntries": [
+    {
+      "tgId": 6150570776,
+      "username": "anvar_sn",
+      "label": "Anvarbek (Bosh Admin)",
+      "role": "super",
+      "addedAt": "2026-01-01T00:00:00.000Z",
+      "addedBy": "system"
+    }
+  ],
+  "updatedAt": "2026-12-22T12:13:32.180Z",
+  "updatedBy": "ID:6150570776"
+}
