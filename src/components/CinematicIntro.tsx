@@ -34,8 +34,8 @@ const SCENES: IntroSceneSpec[] = [
     },
     outTone: 'mint',
     subtitle: {
-      UZ: 'Urganch Davlat Universiteti. Tungi kampus. CITRON LAB 3.0 yig‘ilishi — 99,9 %.',
-      RU: 'Ургенчский Государственный Университет. Ночной кампус. Сборка CITRON LAB 3.0 — 99,9 %.',
+      UZ: 'Urganch Davlat Universiteti. Tungi kampus. Sun’iy Intellekt Lab relizi — 99,9 %.',
+      RU: 'Ургенчский Государственный Университет. Ночной кампус. Сборка Лаборатории ИИ — 99,9 %.',
     },
   },
   {
@@ -104,13 +104,13 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-celebration.jpg',
     cmd: '$ git push urdu-release-3.0',
     outLines: {
-      UZ: ['build: 100,0 % ✓', '> deploy: UrDU 1935 × CITRON LAB'],
-      RU: ['build: 100,0 % ✓', '> deploy: УрГУ 1935 × CITRON LAB'],
+      UZ: ['build: 100,0 % ✓', '> deploy: UrDU · Sun’iy Intellekt Lab'],
+      RU: ['build: 100,0 % ✓', '> deploy: УрГУ · Лаборатория ИИ'],
     },
     outTone: 'mint',
     subtitle: {
       UZ: 'Bugun barcha talabalar birgalikda 100% relizni ishga tushiramiz. Qani, boshladik!',
-      RU: 'Сегодня мы вместе запустим релиз на 100%. УрГУ × CITRON LAB — погнали!',
+      RU: 'Сегодня мы вместе запустим релиз на 100%. УрГУ · Лаборатория ИИ — погнали!',
     },
   },
 ];

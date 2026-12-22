@@ -66,12 +66,12 @@ export async function configureBotMenu(token: string, webappUrl: string) {
   });
   await tgCall(token, 'setMyDescription', {
     description:
-      '🏛 Urganch Davlat Universiteti (1935) × CITRON LAB — Release 3.0\n\n' +
+      '🏛 Urganch Davlat Universiteti (1935) · Sun’iy Intellekt Lab — Release 3.0\n\n' +
       'Talaba dasturchi pasportingiz, 3D Robot Laboratoriyasi (Dron, Sapyor, Robot Kuchuk, ESP32), 1v1 Kod Dueli va UrDU Do‘koni!\n\n' +
-      '«Start» tugmasini bosing — bot sizga 99,9% intro videosini yuboradi va ilovani ochadi.',
+      '«Start» tugmasini bosing — tilni tanlang va ilovani oching.',
   });
   await tgCall(token, 'setMyShortDescription', {
-    short_description: 'UrDU 1935 × CITRON LAB — 3D Robot Lab, IT Fighters 1v1 & Talabalar Do‘koni',
+    short_description: 'UrDU 1935 · Sun’iy Intellekt Lab — Release 3.0',
   });
   if (webappUrl.startsWith('https://')) {
     await tgCall(token, 'setChatMenuButton', {
@@ -87,14 +87,14 @@ export async function configureBotMenu(token: string, webappUrl: string) {
 function buildWelcomeText(_firstName: string, lang: BotLang, _webappUrl: string, refBy?: string): string {
   if (lang === 'RU') {
     return (
-      `<b>Release 3.0</b> — Ургенчский государственный университет.\n\n` +
+      `<b>Release 3.0</b> — УрГУ · Лаборатория ИИ.\n\n` +
       `Сборка застряла на 99,9 %: ночью в кампус прорвались баги. Выполняй задания на зонах кампуса, собирай биты, прокачай героя до уровня 3.0 — и выкатим релиз вместе. Биты меняй на призы в лавке УрГУ.\n` +
       (refBy ? `\n🤝 Приглашение от <b>${refBy}</b>: +5 Бит при входе.\n` : '') +
       `\nНажми кнопку ниже. Приложение само покажет, с чего начать.`
     );
   }
   return (
-    `<b>Release 3.0</b> — Urganch Davlat Universiteti.\n\n` +
+    `<b>Release 3.0</b> — UrDU · Sun’iy Intellekt Lab.\n\n` +
     `Yig‘ilish 99,9 % da to‘xtab qoldi: tunda kampusga baglar bostirib kirdi. Zonalarda topshiriqlarni bajar, bitlar yig‘, qahramoningni 3.0 darajaga ko‘tar — va relizni birga ishga tushiramiz. Bitlarni UrDU do‘konida sovg‘alarga almashtir.\n` +
     (refBy ? `\n🤝 <b>${refBy}</b> taklifi: kirishda +5 Bit bonus.\n` : '') +
     `\nPastdagi tugmani bos. Ilova qayerdan boshlashni o‘zi ko‘rsatadi.`
@@ -137,14 +137,14 @@ async function sendStartIntroVideoCard(
   const markup = buildMainKeyboard(lang, webappUrl, refCode);
 
   if (webappUrl.startsWith('https://')) {
-    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4`;
+    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd2`;
     try {
       const vidRes = (await tgCall(token, 'sendVideo', {
         chat_id: chatId,
         video: videoUrl,
-        width: 540,
-        height: 960,
-        duration: lang === 'RU' ? 52 : 48,
+        width: 720,
+        height: 1280,
+        duration: lang === 'RU' ? 50 : 43,
         supports_streaming: true,
         caption,
         parse_mode: 'HTML',
