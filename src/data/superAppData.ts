@@ -876,18 +876,13 @@ export const SECRET_PROMO_CODES: Record<string, { bits: number; label: Record<La
   RELEASE99: { bits: 6, label: { UZ: '99.9% → 100% Reliz kaliti', RU: 'Ключ релиза 99.9% → 100%' } },
 };
 
+// 100% Real Campus Activity Feed — populated only by real students (no mock bots!)
 export const INITIAL_CAMPUS_FEED: Array<{
   time: string;
   user: { UZ: string; RU: string };
   text: { UZ: string; RU: string };
   bits: number;
-}> = [
-  { time: '18:27', user: { UZ: 'Javohir (221-guruh)', RU: 'Джавохир (гр. 221)' }, text: { UZ: 'S-026 Lazer xonasini repeat() bilan 10XP ga yechdi', RU: 'Прошёл S-026 через repeat() на 10XP' }, bits: 3 },
-  { time: '18:04', user: { UZ: 'Madina (214-guruh)', RU: 'Мадина (гр. 214)' }, text: { UZ: 'IT Fighters: Python’da 3-bossni yengdi', RU: 'IT Fighters: победила 3-го босса на Python' }, bits: 6 },
-  { time: '17:54', user: { UZ: 'Bexruz (223-guruh)', RU: 'Бехруз (гр. 223)' }, text: { UZ: 'Kod Samurayi qahramonini sotib oldi!', RU: 'Купил героя Код Самурай!' }, bits: 2 },
-  { time: '17:41', user: { UZ: 'Dilshod (205-guruh)', RU: 'Дильшод (гр. 205)' }, text: { UZ: '60 soniyada C++ da 54 WPM ko‘rsatdi', RU: 'Набрал 54 WPM на C++ за 60 сек' }, bits: 6 },
-  { time: '17:39', user: { UZ: 'Sevara (231-guruh)', RU: 'Севара (гр. 231)' }, text: { UZ: 'Do‘kondan +1 Bonus Ball kuponini oldi', RU: 'Обменяла Биты на +1 бонус-балл' }, bits: 1 },
-];
+}> = [];
 
 export type LeaderboardEntry = {
   id: string;
@@ -900,12 +895,5 @@ export type LeaderboardEntry = {
   isMe?: boolean;
 };
 
-export const INITIAL_LEADERBOARD: LeaderboardEntry[] = [
-  { id: 'lb-1', name: 'Javohir R.', group: { UZ: '221-guruh • KI', RU: 'гр. 221 • КН' }, heroId: 'cyber', xp: 185, bits: 64, lvl: 3.0 },
-  { id: 'lb-2', name: 'Madina A.', group: { UZ: '214-guruh • AI', RU: 'гр. 214 • ИИ' }, heroId: 'mage', xp: 152, bits: 48, lvl: 2.5 },
-  { id: 'lb-3', name: 'Bexruz K.', group: { UZ: '223-guruh • DI', RU: 'гр. 223 • ПИ' }, heroId: 'samurai', xp: 128, bits: 41, lvl: 2.1 },
-  { id: 'lb-4', name: 'Dilshod S.', group: { UZ: '205-guruh • KI', RU: 'гр. 205 • КН' }, heroId: 'ninja', xp: 96, bits: 33, lvl: 1.6 },
-  { id: 'lb-5', name: 'Sevara T.', group: { UZ: '231-guruh • IT', RU: 'гр. 231 • ИТ' }, heroId: 'witch', xp: 74, bits: 25, lvl: 1.2 },
-  { id: 'lb-6', name: 'Sardor B.', group: { UZ: '212-guruh • KI', RU: 'гр. 212 • КН' }, heroId: 'casual', xp: 52, bits: 19, lvl: 0.9 },
-  { id: 'lb-7', name: 'Aziza M.', group: { UZ: '225-guruh • DI', RU: 'гр. 225 • ПИ' }, heroId: 'witch', xp: 38, bits: 14, lvl: 0.6 },
-];
+// 100% Real Leaderboard — populated only by real registered players via /api/leaderboard!
+export const INITIAL_LEADERBOARD: LeaderboardEntry[] = [];

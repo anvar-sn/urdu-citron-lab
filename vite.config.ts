@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { handleDuelGet, handleDuelPost } from './server/duelStore';
 import { handleShopGet, handleShopPost } from './server/shopStore';
+import { getRealLeaderboardData, handlePlayerPost } from './server/playerStore';
 
 function duelDevApiPlugin(): Plugin {
   return {
@@ -100,6 +101,51 @@ function duelDevApiPlugin(): Plugin {
 
         res.statusCode = 405;
         res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+      });
+
+      server.middlewares.use('/api/leaderboard', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        getRealLeaderboardData(20)
+          .then(out => {
+            res.statusCode = 200;
+            res.end(JSON.stringify(out));
+          })
+          .catch(() => {
+            res.statusCode = 500;
+            res.end(JSON.stringify({ error: 'Leaderboard API error' }));
+          });
+      });
+
+      server.middlewares.use('/api/player', (req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+          return;
+        }
+        let raw = '';
+        req.on('data', chunk => {
+          raw += chunk;
+        });
+        req.on('end', () => {
+          let body: Record<string, unknown> = {};
+          try {
+            body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+          } catch {
+            body = {};
+          }
+          handlePlayerPost(body)
+            .then(out => {
+              res.statusCode = out.status;
+              res.end(JSON.stringify(out.body));
+            })
+            .catch(() => {
+              res.statusCode = 500;
+              res.end(JSON.stringify({ error: 'Player API error' }));
+            });
+        });
       });
     },
   };

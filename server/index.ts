@@ -13,6 +13,7 @@ import {
 import { generateQuestionBatch, type CodeLang } from '../src/data/questionEngine.js';
 import { handleDuelGet, handleDuelPost } from './duelStore.js';
 import { handleShopGet, handleShopPost } from './shopStore.js';
+import { getRealLeaderboardData, handlePlayerPost } from './playerStore.js';
 import { handleTelegramUpdate, type TelegramUpdate } from './bot.js';
 
 const PORT = Number(process.env.PORT || 8787);
@@ -305,24 +306,17 @@ app.post('/api/submit', requireAuth, async (req: AuthedRequest, res) => {
   }
 });
 
-app.get('/api/leaderboard', async (_req, res) => {
-  if (pool) {
-    try {
-      const rows = await pool.query(
-        `SELECT display_name, total_xp FROM users ORDER BY total_xp DESC, updated_at ASC LIMIT 20`
-      );
-      res.json({ leaderboard: rows.rows });
-      return;
-    } catch {
-      res.status(500).json({ error: 'Database error' });
-      return;
-    }
-  }
-  const board = Array.from(memUsers.values())
-    .sort((a, b) => b.totalXp - a.totalXp)
-    .slice(0, 20)
-    .map(u => ({ display_name: u.displayName, total_xp: u.totalXp }));
-  res.json({ leaderboard: board });
+app.get('/api/leaderboard', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const limit = Number(req.query.limit) || 20;
+  const data = await getRealLeaderboardData(limit);
+  res.json(data);
+});
+
+app.post('/api/player', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const out = await handlePlayerPost((req.body || {}) as Record<string, unknown>);
+  res.status(out.status).json(out.body);
 });
 
 app.get('/api/shop', async (_req, res) => {

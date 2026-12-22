@@ -15,6 +15,7 @@ type Props = {
   initialStep?: 0 | 1;
   sound: boolean;
   onChangeLang: (l: Language) => void;
+  onIntroSeen?: () => void;
   onComplete: (data: {
     playerName: string;
     studentGroup: string;
@@ -33,6 +34,7 @@ export function OnboardingWizard({
   initialStep = 0,
   sound,
   onChangeLang,
+  onIntroSeen,
   onComplete,
 }: Props) {
   const t = (uz: string, ru: string) => (lang === 'UZ' ? uz : ru);
@@ -91,7 +93,10 @@ export function OnboardingWizard({
           onChangeLang(l);
         }}
         onToggleLang={toggleWizardLang}
-        onFinish={() => setStep(1)}
+        onFinish={() => {
+          onIntroSeen?.();
+          setStep(1);
+        }}
       />
     );
   }

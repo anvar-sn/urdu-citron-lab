@@ -3,10 +3,12 @@ import type { Pool } from 'pg';
 import {
   addAdminByTgId,
   getAllAdmins,
+  hydrateShopFromDb,
   isAdminIdentity,
   removeAdminByTgId,
   SUPER_ADMIN_TG_ID,
 } from './shopStore.js';
+import { getPlayerStatsByTgId, getRealLeaderboardData } from './playerStore.js';
 
 export type TelegramUpdate = {
   update_id: number;
@@ -61,11 +63,20 @@ export async function configureBotMenu(token: string, webappUrl: string) {
       { command: 'admin', description: '👑 Admin Panel (@anvar_sn)' },
     ],
   });
+  await tgCall(token, 'setMyDescription', {
+    description:
+      '🏛 Urganch Davlat Universiteti (1935) × CITRON LAB — Release 3.0\n\n' +
+      'Talaba dasturchi pasportingiz, 3D Robot Laboratoriyasi (Dron, Sapyor, Robot Kuchuk, ESP32), 1v1 Kod Dueli va UrDU Do‘koni!\n\n' +
+      '«Start» tugmasini bosing — bot sizga 99,9% intro videosini yuboradi va ilovani ochadi.',
+  });
+  await tgCall(token, 'setMyShortDescription', {
+    short_description: 'UrDU 1935 × CITRON LAB — 3D Robot Lab, IT Fighters 1v1 & Talabalar Do‘koni',
+  });
   if (webappUrl.startsWith('https://')) {
     await tgCall(token, 'setChatMenuButton', {
       menu_button: {
         type: 'web_app',
-        text: '🎮 CITRON LAB',
+        text: '🎮 UrDU LAB',
         web_app: { url: webappUrl },
       },
     });
@@ -108,16 +119,14 @@ function isTelegramAdmin(userId?: number, username?: string): boolean {
 function buildMainKeyboard(lang: BotLang, webappUrl: string, refCode?: string, isAdmin = false) {
   const launchUrl =
     webappUrl && refCode
-      ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}ref=${encodeURIComponent(refCode)}&intro=1`
-      : webappUrl
-        ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}intro=1`
-        : webappUrl;
+      ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}ref=${encodeURIComponent(refCode)}`
+      : webappUrl;
 
   const rows: Array<Array<Record<string, unknown>>> = [];
   if (launchUrl) {
     rows.push([
       {
-        text: lang === 'RU' ? '🚀 CITRON LAB — Начать (99,9% Интро)' : '🚀 CITRON LAB — Boshlash (99,9% Ovozli Intro)',
+        text: lang === 'RU' ? '🚀 Открыть UrDU × CITRON LAB' : '🚀 UrDU × CITRON LAB ni ochish',
         web_app: { url: launchUrl },
       },
     ]);
@@ -175,38 +184,32 @@ function buildHelpText(lang: BotLang): string {
   );
 }
 
-async function sendTopBoard(token: string, chatId: number, lang: BotLang, pool?: Pool | null) {
-  if (pool) {
-    try {
-      const res = await pool.query(
-        `SELECT display_name, total_xp FROM users ORDER BY total_xp DESC, updated_at ASC LIMIT 10`
-      );
-      if (res.rows.length > 0) {
-        const board = res.rows
-          .map(
-            (r: { display_name: string; total_xp: number }, i: number) =>
-              `${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`} <b>${r.display_name}</b> — ${r.total_xp} XP`
-          )
-          .join('\n');
-        await tgCall(token, 'sendMessage', {
-          chat_id: chatId,
-          text:
-            (lang === 'RU' ? `🏆 <b>УрГУ × CITRON LAB — ТОП-10 Рейтинг</b>\n\n` : `🏆 <b>UrDU × CITRON LAB — TOP-10 Reyting</b>\n\n`) +
-            board,
-          parse_mode: 'HTML',
-        });
-        return;
-      }
-    } catch {
-      // fallback below
-    }
+async function sendTopBoard(token: string, chatId: number, lang: BotLang, _pool?: Pool | null) {
+  const realData = await getRealLeaderboardData(10);
+  if (realData.leaderboard.length > 0) {
+    const board = realData.leaderboard
+      .map(
+        (r, i) =>
+          `${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`} <b>${r.name}</b> — ${r.xp} XP · 🪙 ${r.bits}`
+      )
+      .join('\n');
+    await tgCall(token, 'sendMessage', {
+      chat_id: chatId,
+      text:
+        (lang === 'RU'
+          ? `🏆 <b>УрГУ × CITRON LAB — Реальный ТОП-${realData.leaderboard.length}</b>\n\n`
+          : `🏆 <b>UrDU × CITRON LAB — Real TOP-${realData.leaderboard.length} Reyting</b>\n\n`) +
+        board,
+      parse_mode: 'HTML',
+    });
+    return;
   }
   await tgCall(token, 'sendMessage', {
     chat_id: chatId,
     text:
       lang === 'RU'
-        ? `🏆 <b>УрГУ × CITRON LAB — ТОП Рейтинг</b>\n\n🥇 <b>Javohir R.</b> (гр. 221) — 185 XP\n🥈 <b>Madina A.</b> (гр. 214) — 152 XP\n🥉 <b>Bexruz K.</b> (гр. 223) — 128 XP\n\nОткройте игру через /start и займите 1-е место!`
-        : `🏆 <b>UrDU × CITRON LAB — TOP Reyting</b>\n\n🥇 <b>Javohir R.</b> (221-guruh) — 185 XP\n🥈 <b>Madina A.</b> (214-guruh) — 152 XP\n🥉 <b>Bexruz K.</b> (223-guruh) — 128 XP\n\n/start orqali o‘yinga kirib 1-o‘rinni egallang!`,
+        ? `🏆 <b>УрГУ × CITRON LAB — Реальный Рейтинг</b>\n\nПока никто не завершил первое задание. Откройте игру через /start и станьте #1!`
+        : `🏆 <b>UrDU × CITRON LAB — Real Reyting</b>\n\nHozircha hali hech kim ro‘yxatdan o‘tib o‘yin boshlamagan. /start orqali kirib birinchi #1 o‘rinni egallang!`,
     parse_mode: 'HTML',
   });
 }
@@ -218,6 +221,7 @@ export async function handleTelegramUpdate(
   const token = opts.token || process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return;
 
+  await hydrateShopFromDb().catch(() => {});
   const webappUrl = (opts.webappUrl || process.env.WEBAPP_URL || '').trim();
 
   // Handle Inline Callback Buttons (UZ/RU toggle, Help, Top)
@@ -410,11 +414,32 @@ export async function handleTelegramUpdate(
 
   if (cmd === '/start') {
     const refCode = arg.startsWith('ref_') ? arg.slice(4) : arg ? arg : undefined;
+    const caption = buildWelcomeText(firstName, lang, webappUrl, refCode);
+    const markup = buildMainKeyboard(lang, webappUrl, refCode, senderIsAdmin);
+
+    // Send the real UrDU 99.9% voiced intro MP4 right in chat (just like School 21!)
+    if (webappUrl.startsWith('https://')) {
+      const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4`;
+      try {
+        const vidRes = (await tgCall(token, 'sendVideo', {
+          chat_id: chatId,
+          video: videoUrl,
+          supports_streaming: true,
+          caption,
+          parse_mode: 'HTML',
+          reply_markup: markup,
+        })) as { ok?: boolean };
+        if (vidRes?.ok) return;
+      } catch {
+        // fallback to plain message below
+      }
+    }
+
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
-      text: buildWelcomeText(firstName, lang, webappUrl, refCode),
+      text: caption,
       parse_mode: 'HTML',
-      reply_markup: buildMainKeyboard(lang, webappUrl, refCode, senderIsAdmin),
+      reply_markup: markup,
     });
     return;
   }
@@ -429,38 +454,26 @@ export async function handleTelegramUpdate(
   }
 
   if (cmd === '/stats') {
-    if (opts.pool && msg.from?.id) {
-      try {
-        const res = await opts.pool.query(
-          `SELECT u.display_name, u.total_xp, COUNT(p.level_id) FILTER (WHERE p.completed) AS done
-           FROM users u
-           LEFT JOIN progress p ON p.user_id = u.id
-           WHERE u.telegram_id = $1
-           GROUP BY u.id`,
-          [msg.from.id]
-        );
-        if (res.rows[0]) {
-          const row = res.rows[0];
-          await tgCall(token, 'sendMessage', {
-            chat_id: chatId,
-            text:
-              lang === 'RU'
-                ? `📊 <b>${row.display_name} — Прогресс CITRON LAB</b>\n\n✅ Пройдено 3D-комнат: <b>${row.done}</b>\n⚡ Всего XP: <b>${row.total_xp} XP</b>`
-                : `📊 <b>${row.display_name} — CITRON LAB Natijasi</b>\n\n✅ Bajarilgan 3D xonalar: <b>${row.done} ta</b>\n⚡ Jami XP: <b>${row.total_xp} XP</b>`,
-            parse_mode: 'HTML',
-          });
-          return;
-        }
-      } catch {
-        // fallback below
+    if (msg.from?.id) {
+      const st = await getPlayerStatsByTgId(msg.from.id);
+      if (st) {
+        await tgCall(token, 'sendMessage', {
+          chat_id: chatId,
+          text:
+            lang === 'RU'
+              ? `📊 <b>${st.displayName} — Прогресс UrDU × CITRON LAB</b>\n\n⚡ Всего XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Баланс: <b>${senderIsAdmin ? '∞ Бит (Админ)' : `${st.bits} Бит`}</b>\n🤖 3D-комнат: <b>${st.completedRooms}</b> • ⚔️ Боссы: <b>${st.defeatedBosses}/5</b>`
+              : `📊 <b>${st.displayName} — UrDU × CITRON LAB Natijasi</b>\n\n⚡ Jami XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Balans: <b>${senderIsAdmin ? '∞ Bit (Admin)' : `${st.bits} Bit`}</b>\n🤖 3D xonalar: <b>${st.completedRooms} ta</b> • ⚔️ Bosslar: <b>${st.defeatedBosses}/5</b>`,
+          parse_mode: 'HTML',
+        });
+        return;
       }
     }
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
       text:
         lang === 'RU'
-          ? `📊 Чтобы увидеть статистику, откройте CITRON LAB через /start и пройдите первую задачу!`
-          : `📊 Natijalaringizni ko‘rish uchun avval /start orqali CITRON LAB o‘yinini ochib birinchi vazifani bajaring!`,
+          ? `📊 Чтобы увидеть статистику, откройте платформу через /start и пройдите регистрацию!`
+          : `📊 Natijalaringizni ko‘rish uchun avval /start orqali ilovani ochib ro‘yxatdan o‘ting!`,
     });
     return;
   }

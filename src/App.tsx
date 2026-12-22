@@ -14,7 +14,6 @@ import {
   getHeroTierImage,
   HEROES,
   INITIAL_CAMPUS_FEED,
-  INITIAL_LEADERBOARD,
   SECRET_PROMO_CODES,
   SHOP_ITEMS,
   SHOP_PRESET_IMAGES,
@@ -61,6 +60,7 @@ type SuperSave = {
   sessionId: string;
   sessionDeadline: number;
   onboarded: boolean;
+  introSeen?: boolean;
   studentGroup: string;
   settings: RobotSettings;
   codeLang: CodeLang;
@@ -183,6 +183,7 @@ function loadSuperSave(): SuperSave {
     sessionId: genUuid(),
     sessionDeadline: Date.now() + SESSION_DURATION_MS,
     onboarded: false,
+    introSeen: false,
     studentGroup: 'Kompyuter ilmlari • 221-guruh',
     settings: { playerName: 'Anvarbek', lang: 'UZ', sound: true, motion: true, quality: 'high' },
     codeLang: 'python',
@@ -238,16 +239,13 @@ function loadSuperSave(): SuperSave {
           : fallback.ownedHeroes,
       settings: { ...fallback.settings, ...(p.settings || {}) },
       sessionDeadline: p.sessionDeadline && p.sessionDeadline > Date.now() ? p.sessionDeadline : fallback.sessionDeadline,
-      feed:
-        Array.isArray(p.feed) && p.feed.length > 0
-          ? p.feed.map(ev => {
-              if (typeof ev.user === 'string' && ev.user.includes('-guruh')) {
-                const matched = INITIAL_CAMPUS_FEED.find(init => init.user.UZ === ev.user);
-                if (matched) return { ...ev, user: matched.user };
-              }
-              return ev;
-            })
-          : fallback.feed,
+      feed: Array.isArray(p.feed)
+        ? p.feed.filter(ev => {
+            const u = typeof ev.user === 'string' ? ev.user : ev.user?.UZ || '';
+            // Purge legacy fake mock bot entries from old localStorage
+            return !/^(Javohir|Madina|Bexruz|Dilshod|Sevara)\s*\(\d+-guruh\)/.test(u);
+          })
+        : [],
     };
   } catch {
     return fallback;
@@ -301,23 +299,13 @@ export function App() {
   const [heroFactionTab, setHeroFactionTab] = useState<'hero' | 'villain'>('hero');
   const [heroModalOpen, setHeroModalOpen] = useState(false);
   const [previewHeroId, setPreviewHeroId] = useState<string>('casual');
-  const [showIntroGate, setShowIntroGate] = useState<boolean>(() => {
-    try {
-      const qs = new URLSearchParams(window.location.search);
-      if (qs.get('intro') === '1') return true;
-      if (qs.get('tab') === 'shop') return false;
-      const inTg = Boolean(
-        (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp?.initData
-      );
-      if (inTg && !sessionStorage.getItem('citron_intro_seen_session')) return true;
-    } catch {
-      // ignore
-    }
-    return false;
-  });
+  const [showIntroGate, setShowIntroGate] = useState<boolean>(false);
   const [storyModalOpen, setStoryModalOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [cloudBoard, setCloudBoard] = useState<LeaderboardEntry[]>([]);
+  const [cloudFeed, setCloudFeed] = useState<FeedEvent[]>([]);
+  const [dbConnected, setDbConnected] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [qrShopItemId, setQrShopItemId] = useState<string | null>(null);
@@ -430,6 +418,14 @@ export function App() {
         WebApp?: {
           ready?: () => void;
           expand?: () => void;
+          requestFullscreen?: () => void;
+          exitFullscreen?: () => void;
+          disableVerticalSwipes?: () => void;
+          isFullscreen?: boolean;
+          safeAreaInset?: { top?: number; bottom?: number };
+          contentSafeAreaInset?: { top?: number; bottom?: number };
+          onEvent?: (ev: string, cb: () => void) => void;
+          offEvent?: (ev: string, cb: () => void) => void;
           setHeaderColor?: (c: string) => void;
           setBackgroundColor?: (c: string) => void;
           initData?: string;
@@ -441,6 +437,33 @@ export function App() {
     if (!tg) return;
     tg.ready?.();
     tg.expand?.();
+    try {
+      tg.disableVerticalSwipes?.();
+    } catch {
+      // ignore on older Telegram clients
+    }
+    try {
+      // Auto-enter Fullscreen inside Telegram Desktop & Mobile (just like School 21 Release 3.0!)
+      if (!tg.isFullscreen && typeof tg.requestFullscreen === 'function') {
+        tg.requestFullscreen();
+      }
+    } catch {
+      // ignore if unsupported
+    }
+
+    const syncSafeArea = () => {
+      const topInset = (tg.safeAreaInset?.top || 0) + (tg.contentSafeAreaInset?.top || 0);
+      const isFs = Boolean(tg.isFullscreen);
+      setIsFullscreen(isFs);
+      // On Desktop Telegram Fullscreen, add top clearance so Telegram's top-right ⋮/× never cover header controls
+      const resolvedTop = topInset > 0 ? topInset : isFs ? 46 : 0;
+      document.documentElement.style.setProperty('--tg-safe-top', `${resolvedTop}px`);
+    };
+    syncSafeArea();
+    tg.onEvent?.('fullscreenChanged', syncSafeArea);
+    tg.onEvent?.('safeAreaChanged', syncSafeArea);
+    tg.onEvent?.('contentSafeAreaChanged', syncSafeArea);
+
     tg.setHeaderColor?.('#0d121d');
     tg.setBackgroundColor?.('#0a0f18');
 
@@ -477,7 +500,44 @@ export function App() {
         })
         .catch(() => {});
     }
+
+    return () => {
+      tg.offEvent?.('fullscreenChanged', syncSafeArea);
+      tg.offEvent?.('safeAreaChanged', syncSafeArea);
+      tg.offEvent?.('contentSafeAreaChanged', syncSafeArea);
+    };
   }, []);
+
+  const toggleFullscreenMode = () => {
+    playClick(save.settings.sound);
+    const tg = (window as unknown as {
+      Telegram?: {
+        WebApp?: {
+          isFullscreen?: boolean;
+          requestFullscreen?: () => void;
+          exitFullscreen?: () => void;
+          expand?: () => void;
+        };
+      };
+    }).Telegram?.WebApp;
+    if (tg && typeof tg.requestFullscreen === 'function') {
+      try {
+        if (tg.isFullscreen && typeof tg.exitFullscreen === 'function') {
+          tg.exitFullscreen();
+        } else {
+          tg.requestFullscreen();
+        }
+        return;
+      } catch {
+        // fallback below
+      }
+    }
+    if (document.fullscreenElement) {
+      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => {});
+    }
+  };
 
   const applyShopApiPayload = (
     data: {
@@ -918,31 +978,111 @@ export function App() {
     }
   }, [lang, save.referralCredited]);
 
-  useEffect(() => {
-    if (!leaderboardOpen) return;
+  const refreshLiveLeaderboard = () => {
     fetch('/api/leaderboard')
       .then(r => (r.ok ? r.json() : null))
-      .then((data: { leaderboard?: Array<{ display_name: string; total_xp: number }> } | null) => {
-        if (data?.leaderboard && data.leaderboard.length > 0) {
-          setCloudBoard(
-            data.leaderboard.map((row, idx) => ({
-              id: `cloud-${idx}-${row.display_name}`,
-              name: row.display_name,
-              group: { UZ: 'UrDU • Telegram', RU: 'УрГУ • Telegram' },
-              heroId: HEROES[idx % HEROES.length].id,
-              xp: row.total_xp,
-              bits: Math.max(5, Math.round(row.total_xp / 3)),
-              lvl: Math.min(3.0, Number((row.total_xp / 60).toFixed(1))),
-            }))
-          );
+      .then(
+        (
+          data: {
+            ok?: boolean;
+            dbConnected?: boolean;
+            leaderboard?: Array<{
+              id?: string;
+              tgId?: number | null;
+              name?: string;
+              display_name?: string;
+              group?: string;
+              heroId?: string;
+              xp?: number;
+              total_xp?: number;
+              bits?: number;
+              lvl?: number;
+            }>;
+            feed?: FeedEvent[];
+          } | null
+        ) => {
+          if (!data) return;
+          if (typeof data.dbConnected === 'boolean') setDbConnected(data.dbConnected);
+          if (Array.isArray(data.leaderboard)) {
+            setCloudBoard(
+              data.leaderboard.map((row, idx) => {
+                const xpVal = Number(row.xp ?? row.total_xp ?? 0);
+                const nameVal = row.name || row.display_name || 'UrDU Talaba';
+                const grpVal = row.group || 'UrDU • Telegram';
+                return {
+                  id: row.id || `cloud-${idx}-${nameVal}`,
+                  name: nameVal,
+                  group: { UZ: grpVal, RU: grpVal },
+                  heroId: row.heroId || HEROES[0].id,
+                  xp: xpVal,
+                  bits: Number(row.bits ?? 0),
+                  lvl: Number(row.lvl ?? Math.min(3.0, Number((xpVal / 60).toFixed(1)))),
+                };
+              })
+            );
+          }
+          if (Array.isArray(data.feed)) {
+            setCloudFeed(data.feed);
+          }
         }
-      })
+      )
       .catch(() => {});
+  };
+
+  // Load real live leaderboard + real campus feed on boot & whenever modal opens
+  useEffect(() => {
+    refreshLiveLeaderboard();
   }, [leaderboardOpen]);
 
+  // Sync real player profile to /api/player whenever onboarded stats change
+  useEffect(() => {
+    if (!save.onboarded) return;
+    const timer = window.setTimeout(() => {
+      fetch('/api/player', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tgId: numericTgId || null,
+          sessionId: save.sessionId,
+          username: cleanTgUser || null,
+          displayName: save.settings.playerName,
+          studentGroup: save.studentGroup,
+          heroId: save.heroId,
+          xp: heroXpTotal,
+          bits: save.bits,
+          lvl: heroLevelNum,
+          completedRooms: completed3dCount,
+          defeatedBosses: save.defeatedBosses.length,
+          bestWpm: save.bestWpm,
+        }),
+      })
+        .then(r => (r.ok ? r.json() : null))
+        .then((res: { dbConnected?: boolean } | null) => {
+          if (typeof res?.dbConnected === 'boolean') setDbConnected(res.dbConnected);
+        })
+        .catch(() => {});
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [
+    save.onboarded,
+    numericTgId,
+    save.sessionId,
+    cleanTgUser,
+    save.settings.playerName,
+    save.studentGroup,
+    save.heroId,
+    heroXpTotal,
+    save.bits,
+    heroLevelNum,
+    completed3dCount,
+    save.defeatedBosses.length,
+    save.bestWpm,
+  ]);
+
   const rankedLeaderboard = useMemo(() => {
+    const myKey = numericTgId > 0 ? `tg:${numericTgId}` : `web:${save.sessionId}`;
     const me: LeaderboardEntry = {
-      id: 'me',
+      id: myKey,
       name: save.settings.playerName,
       group: { UZ: save.studentGroup, RU: save.studentGroup },
       heroId: save.heroId,
@@ -951,13 +1091,13 @@ export function App() {
       lvl: heroLevelNum,
       isMe: true,
     };
-    const merged = [...INITIAL_LEADERBOARD, ...cloudBoard].filter(
-      e => e.name.toLowerCase() !== save.settings.playerName.toLowerCase()
+    const others = cloudBoard.filter(
+      e => e.id !== myKey && e.name.toLowerCase() !== save.settings.playerName.toLowerCase()
     );
-    return [me, ...merged].sort((a, b) => b.xp - a.xp || b.bits - a.bits).slice(0, 20);
-  }, [save.settings.playerName, save.studentGroup, save.heroId, save.bits, heroXpTotal, heroLevelNum, cloudBoard]);
+    return [me, ...others].sort((a, b) => b.xp - a.xp || b.bits - a.bits).slice(0, 20);
+  }, [numericTgId, save.sessionId, save.settings.playerName, save.studentGroup, save.heroId, save.bits, heroXpTotal, heroLevelNum, cloudBoard]);
 
-  const myRank = rankedLeaderboard.findIndex(e => e.isMe) + 1;
+  const myRank = Math.max(1, rankedLeaderboard.findIndex(e => e.isMe) + 1);
 
   const shareInviteLink = () => {
     const base = window.location.origin + window.location.pathname;
@@ -1419,8 +1559,28 @@ export function App() {
   };
 
   const pushFeed = (uz: string, ru: string, bits: number) => {
-    const ev: FeedEvent = { time: nowTimeStr(), user: save.settings.playerName, text: { UZ: uz, RU: ru }, bits };
+    const tStr = nowTimeStr();
+    const ev: FeedEvent = { time: tStr, user: save.settings.playerName, text: { UZ: uz, RU: ru }, bits };
     setSave(prev => ({ ...prev, feed: [ev, ...prev.feed].slice(0, 12) }));
+    fetch('/api/player', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tgId: numericTgId || null,
+        sessionId: save.sessionId,
+        username: cleanTgUser || null,
+        displayName: save.settings.playerName,
+        studentGroup: save.studentGroup,
+        heroId: save.heroId,
+        xp: heroXpTotal,
+        bits: save.bits,
+        lvl: heroLevelNum,
+        completedRooms: completed3dCount,
+        defeatedBosses: save.defeatedBosses.length,
+        bestWpm: save.bestWpm,
+        event: { time: tStr, textUz: uz, textRu: ru, bits },
+      }),
+    }).catch(() => {});
   };
 
   const todayDailyLog = getFreshDailyLog(save.dailyBitLog);
@@ -1692,17 +1852,23 @@ export function App() {
         initialGroup={save.studentGroup}
         initialCodeLang={save.codeLang}
         initialHeroId={save.heroId}
-        initialStep={onboardStartStep}
+        initialStep={save.introSeen ? 1 : onboardStartStep}
         sound={save.settings.sound}
         onChangeLang={nextLang =>
           setSave(prev => ({ ...prev, settings: { ...prev.settings, lang: nextLang } }))
         }
+        onIntroSeen={() => {
+          setShowIntroGate(false);
+          setSave(prev => ({ ...prev, introSeen: true }));
+        }}
         onComplete={({ playerName, studentGroup, codeLang, heroId, startTour }) => {
+          setShowIntroGate(false);
           setSave(prev => {
             const grantWelcome = !prev.welcomeBonusClaimed;
             return {
               ...prev,
               onboarded: true,
+              introSeen: true,
               welcomeBonusClaimed: true,
               studentGroup,
               codeLang,
@@ -2067,6 +2233,15 @@ export function App() {
             <button
               type="button"
               className="hub-ctrl-btn"
+              title={isFullscreen ? t('Ekran hajmini kichraytirish', 'Свернуть экран') : t('To‘liq ekran rejimi', 'На весь экран')}
+              onClick={toggleFullscreenMode}
+            >
+              {isFullscreen ? '⤡' : '⛶'}
+            </button>
+
+            <button
+              type="button"
+              className="hub-ctrl-btn"
               onClick={() => {
                 setSave(prev => ({
                   ...prev,
@@ -2122,7 +2297,7 @@ export function App() {
                     className="btn-purple"
                     onClick={() => {
                       playClick(save.settings.sound);
-                      setSave(prev => ({ ...prev, onboarded: false }));
+                      setShowIntroGate(true);
                     }}
                   >
                     ▶ {t('Intro videoni ko‘rish', 'Смотреть интро')}
@@ -2365,19 +2540,34 @@ export function App() {
                 <span># {t('Hozir kampusda', 'Сейчас в кампусе')}</span>
                 <span className="live-green-dot" />
               </div>
-              <div className="feed-list">
-                {save.feed.slice(0, 6).map((ev, i) => (
-                  <div key={i} className="feed-row">
-                    <span className="feed-time">{ev.time}</span>
-                    <strong className="feed-user">{typeof ev.user === 'string' ? ev.user : ev.user[lang]}</strong>
-                    <span className="feed-sep">·</span>
-                    <span className="feed-text">{ev.text[lang]}</span>
-                    <span className={`feed-bit-badge ${ev.bits < 0 ? 'spent' : ''}`}>
-                      🪙 {ev.bits > 0 ? `+${ev.bits}` : ev.bits}
-                    </span>
+              {(() => {
+                const liveFeed = cloudFeed.length > 0 ? cloudFeed : save.feed;
+                if (liveFeed.length === 0) {
+                  return (
+                    <div className="journal-empty-box">
+                      {t(
+                        'Hozircha real faollik yo‘q. Birinchi topshiriqni bajaring va kampusdagi birinchi yozuvni qoldiring!',
+                        'Пока нет реальной активности. Выполните первое задание и станьте первым в ленте кампуса!'
+                      )}
+                    </div>
+                  );
+                }
+                return (
+                  <div className="feed-list">
+                    {liveFeed.slice(0, 6).map((ev, i) => (
+                      <div key={i} className="feed-row">
+                        <span className="feed-time">{ev.time}</span>
+                        <strong className="feed-user">{typeof ev.user === 'string' ? ev.user : ev.user[lang]}</strong>
+                        <span className="feed-sep">·</span>
+                        <span className="feed-text">{ev.text[lang]}</span>
+                        <span className={`feed-bit-badge ${ev.bits < 0 ? 'spent' : ''}`}>
+                          🪙 {ev.bits > 0 ? `+${ev.bits}` : ev.bits}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
 
               {/* # Xususiyatlar — 5 RPG Stat Cards (Screenshot #1!) */}
               <div className="hub-section-head">
@@ -3406,8 +3596,13 @@ export function App() {
             </div>
             <div className="heroes-modal-body">
               <div className="lb-my-banner">
-                <span>{t('Sizning joriy o‘rningiz:', 'Ваше текущее место:')} <strong>#{myRank}</strong></span>
-                <span className="mint-txt">{heroXpTotal} XP • 🪙 {save.bits} {t('Bit', 'Бит')}</span>
+                <span>
+                  {t('Sizning joriy o‘rningiz:', 'Ваше текущее место:')} <strong>#{myRank}</strong>
+                  <em style={{ marginLeft: 8, fontSize: 11, fontStyle: 'normal', color: dbConnected ? '#42f0a0' : '#94a3b8' }}>
+                    {dbConnected ? t('● Real DB', '● Реальная БД') : t('● Jonli reyting', '● Живой рейтинг')}
+                  </em>
+                </span>
+                <span className="mint-txt">{heroXpTotal} XP • {isAdmin ? '👑 ∞' : `🪙 ${save.bits}`} {t('Bit', 'Бит')}</span>
               </div>
 
               <div className="lb-list">

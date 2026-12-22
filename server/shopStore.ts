@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ensureSchema, isDbConfigured } from './db.js';
 
 export type ShopCategory = 'merch' | 'student_perks' | 'skins';
 
@@ -134,6 +135,52 @@ function emptyConfig(preserveAdmins?: AdminEntry[]): ShopConfigState {
 const DATA_FILE = path.resolve(process.cwd(), 'server', 'data', 'shop-overrides.json');
 
 let memoryConfig: ShopConfigState | null = null;
+let dbHydrated = false;
+
+export async function hydrateShopFromDb(): Promise<ShopConfigState> {
+  const local = loadFromDisk();
+  if (dbHydrated && memoryConfig) return memoryConfig;
+  const pool = await ensureSchema();
+  if (!pool) return local;
+  try {
+    const res = await pool.query(`SELECT config_json FROM urdu_shop_state WHERE id = 1 LIMIT 1`);
+    if (res.rows[0]?.config_json) {
+      const parsed = res.rows[0].config_json as Partial<ShopConfigState>;
+      memoryConfig = {
+        ...emptyConfig(parsed.adminEntries),
+        ...parsed,
+        itemOverrides: parsed.itemOverrides || {},
+        customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+        heroPriceOverrides: parsed.heroPriceOverrides || {},
+        adminEntries: normalizeAdminEntries(parsed.adminEntries),
+      };
+    }
+    dbHydrated = true;
+    return memoryConfig || local;
+  } catch (err) {
+    console.error('Shop DB load error:', err);
+    return local;
+  }
+}
+
+async function saveToDbAndDisk(cfg: ShopConfigState): Promise<void> {
+  saveToDisk(cfg);
+  const pool = await ensureSchema();
+  if (!pool) return;
+  try {
+    const normalized = memoryConfig || cfg;
+    await pool.query(
+      `INSERT INTO urdu_shop_state (id, config_json, updated_at)
+       VALUES (1, $1::jsonb, NOW())
+       ON CONFLICT (id)
+       DO UPDATE SET config_json = EXCLUDED.config_json, updated_at = NOW()`,
+      [JSON.stringify(normalized)]
+    );
+    dbHydrated = true;
+  } catch (err) {
+    console.error('Shop DB save error:', err);
+  }
+}
 
 function loadFromDisk(): ShopConfigState {
   if (memoryConfig) return memoryConfig;
@@ -331,6 +378,7 @@ function authorizeAdminRequest(body: Record<string, unknown>): { ok: boolean; ac
 function buildPublicPayload(config: ShopConfigState) {
   return {
     ok: true,
+    dbConnected: isDbConfigured(),
     config,
     admins: getAdminUsernames(),
     adminIds: getAdminIds(),
@@ -340,7 +388,7 @@ function buildPublicPayload(config: ShopConfigState) {
 }
 
 export async function handleShopGet(): Promise<{ status: number; body: unknown }> {
-  const config = loadFromDisk();
+  const config = await hydrateShopFromDb();
   return {
     status: 200,
     body: buildPublicPayload(config),
@@ -348,6 +396,7 @@ export async function handleShopGet(): Promise<{ status: number; body: unknown }
 }
 
 export async function handleShopPost(body: Record<string, unknown>): Promise<{ status: number; body: unknown }> {
+  await hydrateShopFromDb();
   const auth = authorizeAdminRequest(body);
   if (!auth.ok) {
     return {
@@ -368,7 +417,8 @@ export async function handleShopPost(body: Record<string, unknown>): Promise<{ s
     if (!res.ok || !res.config) {
       return { status: 400, body: { ok: false, error: res.error || 'Admin qo‘shishda xatolik' } };
     }
-    return { status: 200, body: buildPublicPayload(res.config) };
+    await saveToDbAndDisk(res.config);
+    return { status: 200, body: buildPublicPayload(memoryConfig || res.config) };
   }
 
   if (action === 'remove_admin') {
@@ -376,14 +426,15 @@ export async function handleShopPost(body: Record<string, unknown>): Promise<{ s
     if (!res.ok || !res.config) {
       return { status: 400, body: { ok: false, error: res.error || 'Adminni o‘chirishda xatolik' } };
     }
-    return { status: 200, body: buildPublicPayload(res.config) };
+    await saveToDbAndDisk(res.config);
+    return { status: 200, body: buildPublicPayload(memoryConfig || res.config) };
   }
 
   if (action === 'reset') {
     const current = loadFromDisk();
     const fresh = emptyConfig(current.adminEntries);
     fresh.updatedBy = auth.actor;
-    saveToDisk(fresh);
+    await saveToDbAndDisk(fresh);
     return { status: 200, body: buildPublicPayload(memoryConfig || fresh) };
   }
 
@@ -409,6 +460,6 @@ export async function handleShopPost(body: Record<string, unknown>): Promise<{ s
     updatedBy: auth.actor,
   };
 
-  saveToDisk(next);
+  await saveToDbAndDisk(next);
   return { status: 200, body: buildPublicPayload(memoryConfig || next) };
 }

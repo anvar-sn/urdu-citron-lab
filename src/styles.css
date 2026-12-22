@@ -10307,6 +10307,23 @@ img[src*="villain-"] {
   gap: 8px;
 }
 
+/* Telegram Fullscreen Top Safe-Area Clearance (prevents Telegram ⋮ / × overlap!) */
+.hub-root {
+  padding-top: var(--tg-safe-top, 0px);
+}
+
+/* Clean centered School-21 style desktop Fullscreen frame (balanced width, never oversized!) */
+@media (min-width: 721px) {
+  .hub-header {
+    padding: 0 max(24px, calc((100vw - 880px) / 2)) !important;
+  }
+
+  .hub-bottom-nav {
+    padding-left: max(16px, calc((100vw - 760px) / 2));
+    padding-right: max(16px, calc((100vw - 760px) / 2));
+  }
+}
+
 @media (max-width: 720px) {
   .hub-header {
     height: auto !important;
