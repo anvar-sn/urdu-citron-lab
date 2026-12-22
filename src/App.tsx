@@ -179,13 +179,24 @@ function nowTimeStr(): string {
 }
 
 function loadSuperSave(): SuperSave {
+  let qsLang: 'UZ' | 'RU' | null = null;
+  let fromStartVideo = false;
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const l = (qs.get('lang') || '').toUpperCase();
+    if (l === 'UZ' || l === 'RU') qsLang = l;
+    if (qs.get('fromStart') === '1') fromStartVideo = true;
+  } catch {
+    // ignore
+  }
+
   const fallback: SuperSave = {
     sessionId: genUuid(),
     sessionDeadline: Date.now() + SESSION_DURATION_MS,
     onboarded: false,
-    introSeen: false,
-    studentGroup: 'Kompyuter ilmlari • 221-guruh',
-    settings: { playerName: 'Anvarbek', lang: 'UZ', sound: true, motion: true, quality: 'high' },
+    introSeen: fromStartVideo,
+    studentGroup: qsLang === 'RU' ? 'Компьютерные науки • гр. 221' : 'Kompyuter ilmlari • 221-guruh',
+    settings: { playerName: 'Anvarbek', lang: qsLang || 'UZ', sound: true, motion: true, quality: 'high' },
     codeLang: 'python',
     heroId: 'casual',
     ownedHeroes: ['casual', 'casual_girl', 'witch'],
@@ -224,6 +235,7 @@ function loadSuperSave(): SuperSave {
     return {
       ...fallback,
       ...p,
+      introSeen: Boolean(p.introSeen || p.onboarded || fromStartVideo),
       welcomeBonusClaimed: Boolean(p.welcomeBonusClaimed || p.onboarded),
       lastChestDate: p.lastChestDate || (p.chestClaimed ? todayDateKey() : ''),
       rewardedLabIds: Array.isArray(p.rewardedLabIds)
@@ -237,7 +249,11 @@ function loadSuperSave(): SuperSave {
         Array.isArray(p.ownedHeroes) && p.ownedHeroes.length > 0
           ? Array.from(new Set([...p.ownedHeroes, 'casual', 'casual_girl', 'witch']))
           : fallback.ownedHeroes,
-      settings: { ...fallback.settings, ...(p.settings || {}) },
+      settings: {
+        ...fallback.settings,
+        ...(p.settings || {}),
+        lang: qsLang || p.settings?.lang || fallback.settings.lang,
+      },
       sessionDeadline: p.sessionDeadline && p.sessionDeadline > Date.now() ? p.sessionDeadline : fallback.sessionDeadline,
       feed: Array.isArray(p.feed)
         ? p.feed.filter(ev => {

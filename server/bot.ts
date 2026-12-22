@@ -6,6 +6,7 @@ import {
   hydrateShopFromDb,
   isAdminIdentity,
   removeAdminByTgId,
+  saveToDbAndDisk,
   SUPER_ADMIN_TG_ID,
 } from './shopStore.js';
 import { getPlayerStatsByTgId, getRealLeaderboardData } from './playerStore.js';
@@ -83,32 +84,20 @@ export async function configureBotMenu(token: string, webappUrl: string) {
   }
 }
 
-function buildWelcomeText(firstName: string, lang: BotLang, webappUrl: string, refBy?: string): string {
+function buildWelcomeText(_firstName: string, lang: BotLang, _webappUrl: string, refBy?: string): string {
   if (lang === 'RU') {
     return (
-      `🏛 <b>УРГЕНЧСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ (1935) × CITRON LAB</b>\n\n` +
-      `Привет, <b>${firstName}</b>! Сборка Релиза 3.0 застряла на <b>99,9%</b> — ночью на серверы кампуса прорвались баги!\n` +
-      (refBy ? `\n🤝 Вы пришли по приглашению <b>${refBy}</b> — при входе получите <b>+5 Бит</b>!\n` : '') +
-      `\n🤖 <b>CITRON Lab 3D ∞</b> — 6 этажей лабораторий: Дрон, Сапёр, <b>Робот-Пёс</b>, ESP32 IoT, <code>fly_over()</code>, <code>defuse()</code>, <code>scan()</code>!\n` +
-      `⚔️ <b>IT Fighters ∞</b> — 5 тёмных аниме-боссов, Турнир и <b>Онлайн / 1v1 Дуэль</b> (Python / JS / C++ / Java / SQL)!\n` +
-      `⌨️ <b>60с Type Fight</b> — битва печати кода против Боссов и Бесконечная волна!\n` +
-      `🔥 <b>Герои LVL 0 → LVL 2 → Красный LVL 3</b> и студенческая Лавка УрГУ!\n\n` +
-      (webappUrl
-        ? `Нажмите кнопку ниже, чтобы запустить платформу:`
-        : `⚠️ Укажите <code>WEBAPP_URL</code> в переменных окружения.`)
+      `<b>Release 3.0</b> — Ургенчский государственный университет.\n\n` +
+      `Сборка застряла на 99,9 %: ночью в кампус прорвались баги. Выполняй задания на зонах кампуса, собирай биты, прокачай героя до уровня 3.0 — и выкатим релиз вместе. Биты меняй на призы в лавке УрГУ.\n` +
+      (refBy ? `\n🤝 Приглашение от <b>${refBy}</b>: +5 Бит при входе.\n` : '') +
+      `\nНажми кнопку ниже. Приложение само покажет, с чего начать.`
     );
   }
   return (
-    `🏛 <b>URGANCH DAVLAT UNIVERSITETI (1935) × CITRON LAB</b>\n\n` +
-    `Salom, <b>${firstName}</b>! Reliz 3.0 yig‘ilishi <b>99,9%</b> da to‘xtab qoldi — tunda kampus serverlariga baglar bostirib kirdi!\n` +
-    (refBy ? `\n🤝 Siz <b>${refBy}</b> taklifi bilan kirdingiz — o‘yinga kirgach <b>+5 Bit</b> bonus olasiz!\n` : '') +
-    `\n🤖 <b>CITRON Lab 3D ∞</b> — 6 qavatli 3D laboratoriya: Dron, Sapyor, <b>Robot Kuchuk</b>, ESP32 IoT, <code>fly_over()</code>, <code>defuse()</code>, <code>scan()</code>!\n` +
-    `⚔️ <b>IT Fighters ∞</b> — 5 ta yovuz anime boss, Turnir va <b>Onlayn / 1v1 Duel</b> (Python / JS / C++ / Java / SQL)!\n` +
-    `⌨️ <b>60s Type Fight</b> — Bosslarga qarshi kod terish jangi va Cheksiz to‘lqin!\n` +
-    `🔥 <b>Qahramonlar (LVL 0 → LVL 2 → Qizil LVL 3)</b> va UrDU Talabalar Do‘koni!\n\n` +
-    (webappUrl
-      ? `Quyidagi tugmani bosib platformani ishga tushiring:`
-      : `⚠️ <code>WEBAPP_URL</code> hali sozlanmagan (Vercel/env ga HTTPS manzil kiriting).`)
+    `<b>Release 3.0</b> — Urganch Davlat Universiteti.\n\n` +
+    `Yig‘ilish 99,9 % da to‘xtab qoldi: tunda kampusga baglar bostirib kirdi. Zonalarda topshiriqlarni bajar, bitlar yig‘, qahramoningni 3.0 darajaga ko‘tar — va relizni birga ishga tushiramiz. Bitlarni UrDU do‘konida sovg‘alarga almashtir.\n` +
+    (refBy ? `\n🤝 <b>${refBy}</b> taklifi: kirishda +5 Bit bonus.\n` : '') +
+    `\nPastdagi tugmani bos. Ilova qayerdan boshlashni o‘zi ko‘rsatadi.`
   );
 }
 
@@ -116,39 +105,63 @@ function isTelegramAdmin(userId?: number, username?: string): boolean {
   return isAdminIdentity(userId, username);
 }
 
-function buildMainKeyboard(lang: BotLang, webappUrl: string, refCode?: string, isAdmin = false) {
-  const launchUrl =
-    webappUrl && refCode
-      ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}ref=${encodeURIComponent(refCode)}`
-      : webappUrl;
+function buildMainKeyboard(lang: BotLang, webappUrl: string, refCode?: string) {
+  const qs = new URLSearchParams();
+  qs.set('lang', lang);
+  qs.set('fromStart', '1');
+  if (refCode) qs.set('ref', refCode);
+  const launchUrl = webappUrl ? `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}${qs.toString()}` : '';
 
-  const rows: Array<Array<Record<string, unknown>>> = [];
-  if (launchUrl) {
-    rows.push([
-      {
-        text: lang === 'RU' ? '🚀 Открыть UrDU × CITRON LAB' : '🚀 UrDU × CITRON LAB ni ochish',
-        web_app: { url: launchUrl },
-      },
-    ]);
+  if (!launchUrl) return undefined;
+  return {
+    inline_keyboard: [
+      [
+        {
+          text: lang === 'RU' ? 'Открыть Release 3.0' : 'Release 3.0 ni ochish',
+          web_app: { url: launchUrl },
+        },
+      ],
+    ],
+  };
+}
+
+async function sendStartIntroVideoCard(
+  token: string,
+  chatId: number,
+  firstName: string,
+  lang: BotLang,
+  webappUrl: string,
+  refCode?: string
+) {
+  const caption = buildWelcomeText(firstName, lang, webappUrl, refCode);
+  const markup = buildMainKeyboard(lang, webappUrl, refCode);
+
+  if (webappUrl.startsWith('https://')) {
+    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4`;
+    try {
+      const vidRes = (await tgCall(token, 'sendVideo', {
+        chat_id: chatId,
+        video: videoUrl,
+        width: 540,
+        height: 960,
+        duration: lang === 'RU' ? 52 : 48,
+        supports_streaming: true,
+        caption,
+        parse_mode: 'HTML',
+        reply_markup: markup,
+      })) as { ok?: boolean };
+      if (vidRes?.ok) return;
+    } catch {
+      // fallback below
+    }
   }
-  if (isAdmin && webappUrl) {
-    const adminUrl = `${webappUrl}${webappUrl.includes('?') ? '&' : '?'}tab=shop`;
-    rows.push([
-      {
-        text: lang === 'RU' ? '👑 Админ: Управление Лавкой (∞ Бит)' : '👑 Admin: Do‘konni Boshqarish (∞ Bit)',
-        web_app: { url: adminUrl },
-      },
-    ]);
-  }
-  rows.push([
-    { text: lang === 'RU' ? '📘 Команды и 3D Lab' : '📘 Buyruqlar & 3D Lab', callback_data: 'cb:help' },
-    { text: lang === 'RU' ? '🏆 ТОП Рейтинг' : '🏆 TOP Reyting', callback_data: 'cb:top' },
-  ]);
-  rows.push([
-    { text: lang === 'UZ' ? '🇺🇿 O‘zbekcha ✓' : '🇺🇿 O‘zbekcha', callback_data: 'cb:lang:UZ' },
-    { text: lang === 'RU' ? '🇷🇺 Русский ✓' : '🇷🇺 Русский', callback_data: 'cb:lang:RU' },
-  ]);
-  return { inline_keyboard: rows };
+
+  await tgCall(token, 'sendMessage', {
+    chat_id: chatId,
+    text: caption,
+    parse_mode: 'HTML',
+    reply_markup: markup,
+  });
 }
 
 function buildHelpText(lang: BotLang): string {
@@ -235,16 +248,18 @@ export async function handleTelegramUpdate(
     await tgCall(token, 'answerCallbackQuery', { callback_query_id: cq.id });
     if (!chatId) return;
 
-    if (data === 'cb:lang:UZ' || data === 'cb:lang:RU') {
-      const nextLang: BotLang = data.endsWith('RU') ? 'RU' : 'UZ';
+    if (data.startsWith('cb:startlang:') || data === 'cb:lang:UZ' || data === 'cb:lang:RU') {
+      const segs = data.split(':');
+      const nextLang: BotLang = segs[2] === 'RU' ? 'RU' : 'UZ';
+      const refCode = segs[3] || undefined;
       userLangPref.set(userId, nextLang);
-      const cqIsAdmin = isTelegramAdmin(cq.from.id, cq.from.username);
-      await tgCall(token, 'sendMessage', {
-        chat_id: chatId,
-        text: buildWelcomeText(firstName, nextLang, webappUrl),
-        parse_mode: 'HTML',
-        reply_markup: buildMainKeyboard(nextLang, webappUrl, undefined, cqIsAdmin),
-      });
+
+      // Remove the tiny language picker message so the chat stays ultra-clean (just like School 21!)
+      if (cq.message?.message_id) {
+        await tgCall(token, 'deleteMessage', { chat_id: chatId, message_id: cq.message.message_id }).catch(() => {});
+      }
+
+      await sendStartIntroVideoCard(token, chatId, firstName, nextLang, webappUrl, refCode);
       return;
     }
 
@@ -378,6 +393,9 @@ export async function handleTelegramUpdate(
     const restLabel = parts.slice(2).join(' ').trim();
     const actor = msg.from?.username ? `@${msg.from.username}` : `ID:${userId}`;
     const res = addAdminByTgId(targetId, undefined, restLabel || undefined, actor);
+    if (res.ok && res.config) {
+      await saveToDbAndDisk(res.config);
+    }
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
       text: res.ok
@@ -400,6 +418,9 @@ export async function handleTelegramUpdate(
     }
     const actor = msg.from?.username ? `@${msg.from.username}` : `ID:${userId}`;
     const res = removeAdminByTgId(arg, actor);
+    if (res.ok && res.config) {
+      await saveToDbAndDisk(res.config);
+    }
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
       text: res.ok
@@ -413,33 +434,24 @@ export async function handleTelegramUpdate(
   }
 
   if (cmd === '/start') {
-    const refCode = arg.startsWith('ref_') ? arg.slice(4) : arg ? arg : undefined;
-    const caption = buildWelcomeText(firstName, lang, webappUrl, refCode);
-    const markup = buildMainKeyboard(lang, webappUrl, refCode, senderIsAdmin);
+    const rawRef = arg.startsWith('ref_') ? arg.slice(4) : arg ? arg : '';
+    const refSafe = rawRef.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+    const uzCb = refSafe ? `cb:startlang:UZ:${refSafe}` : 'cb:startlang:UZ';
+    const ruCb = refSafe ? `cb:startlang:RU:${refSafe}` : 'cb:startlang:RU';
 
-    // Send the real UrDU 99.9% voiced intro MP4 right in chat (just like School 21!)
-    if (webappUrl.startsWith('https://')) {
-      const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4`;
-      try {
-        const vidRes = (await tgCall(token, 'sendVideo', {
-          chat_id: chatId,
-          video: videoUrl,
-          supports_streaming: true,
-          caption,
-          parse_mode: 'HTML',
-          reply_markup: markup,
-        })) as { ok?: boolean };
-        if (vidRes?.ok) return;
-      } catch {
-        // fallback to plain message below
-      }
-    }
-
+    // Step 1: Ultra-clean UZ / RU language selector -> Step 2 sends ONLY the voiced intro video + single open button!
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
-      text: caption,
+      text: `🏛 <b>Release 3.0 · UrDU</b>\n\nTilni tanlang / Выберите язык:`,
       parse_mode: 'HTML',
-      reply_markup: markup,
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: '🇺🇿 O‘zbekcha', callback_data: uzCb },
+            { text: '🇷🇺 Русский', callback_data: ruCb },
+          ],
+        ],
+      },
     });
     return;
   }

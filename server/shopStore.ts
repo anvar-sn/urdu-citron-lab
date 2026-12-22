@@ -163,7 +163,7 @@ export async function hydrateShopFromDb(): Promise<ShopConfigState> {
   }
 }
 
-async function saveToDbAndDisk(cfg: ShopConfigState): Promise<void> {
+export async function saveToDbAndDisk(cfg: ShopConfigState): Promise<void> {
   saveToDisk(cfg);
   const pool = await ensureSchema();
   if (!pool) return;
