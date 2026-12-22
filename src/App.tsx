@@ -1999,92 +1999,96 @@ export function App() {
         </button>
 
         <div className="hub-header-right">
-          <button
-            type="button"
-            className="hub-ctrl-btn top-rank-btn"
-            title={t('UrDU TOP-20 Reyting', 'Рейтинг УрГУ ТОП-20')}
-            onClick={() => {
-              playClick(save.settings.sound);
-              setLeaderboardOpen(true);
-            }}
-          >
-            🏆 #{myRank || 1}
-          </button>
+          <div className="hub-header-stats">
+            <button
+              type="button"
+              className="hub-ctrl-btn top-rank-btn"
+              title={t('UrDU TOP-20 Reyting', 'Рейтинг УрГУ ТОП-20')}
+              onClick={() => {
+                playClick(save.settings.sound);
+                setLeaderboardOpen(true);
+              }}
+            >
+              🏆 #{myRank || 1}
+            </button>
 
-          <button type="button" className="hub-lvl-pill" onClick={() => setTab('hero')}>
-            <span className="lvl-lbl">LVL</span>
-            <span className="lvl-bars">
-              {[1, 2, 3].map(n => (
-                <span key={n} className={`lvl-seg ${heroLevelNum >= n ? 'on' : ''}`} />
-              ))}
-            </span>
-            <strong className="lvl-num">{heroLevelNum.toFixed(1)}</strong>
-          </button>
+            <button type="button" className="hub-lvl-pill" onClick={() => setTab('hero')}>
+              <span className="lvl-lbl">LVL</span>
+              <span className="lvl-bars">
+                {[1, 2, 3].map(n => (
+                  <span key={n} className={`lvl-seg ${heroLevelNum >= n ? 'on' : ''}`} />
+                ))}
+              </span>
+              <strong className="lvl-num">{heroLevelNum.toFixed(1)}</strong>
+            </button>
 
-          <button
-            type="button"
-            className={`hub-bit-pill ${isAdmin ? 'admin-bit-pill' : ''}`}
-            onClick={() => setTab('shop')}
-            title={isAdmin ? t('Admin: Cheksiz Bit (∞) va Do‘kon boshqaruvi', 'Админ: Безлимит Бит (∞) и управление лавкой') : undefined}
-          >
-            <span className="bit-coin">{isAdmin ? '👑' : '🪙'}</span>
-            <strong>{isAdmin ? '∞' : save.bits}</strong>
-            <span className="bit-plus">{isAdmin ? '⚙' : '+'}</span>
-          </button>
+            <button
+              type="button"
+              className={`hub-bit-pill ${isAdmin ? 'admin-bit-pill' : ''}`}
+              onClick={() => setTab('shop')}
+              title={isAdmin ? t('Admin: Cheksiz Bit (∞) va Do‘kon boshqaruvi', 'Админ: Безлимит Бит (∞) и управление лавкой') : undefined}
+            >
+              <span className="bit-coin">{isAdmin ? '👑' : '🪙'}</span>
+              <strong>{isAdmin ? '∞' : save.bits}</strong>
+              <span className="bit-plus">{isAdmin ? '⚙' : '+'}</span>
+            </button>
+          </div>
 
-          <button
-            type="button"
-            className="hub-ctrl-btn lang-code-btn"
-            title={t('Dasturlash tilini almashtirish', 'Сменить язык программирования')}
-            onClick={() => {
-              const order: CodeLang[] = ['python', 'javascript', 'cpp', 'java', 'sql', 'mixed'];
-              const next = order[(order.indexOf(save.codeLang) + 1) % order.length];
-              setSave(prev => ({ ...prev, codeLang: next }));
-              playClick(save.settings.sound);
-              flashToast(`${t('Kod tili:', 'Язык кода:')} ${codeLangLabel(next, lang)}`);
-            }}
-          >
-            {langBadge}
-          </button>
+          <div className="hub-header-tools">
+            <button
+              type="button"
+              className="hub-ctrl-btn lang-code-btn"
+              title={t('Dasturlash tilini almashtirish', 'Сменить язык программирования')}
+              onClick={() => {
+                const order: CodeLang[] = ['python', 'javascript', 'cpp', 'java', 'sql', 'mixed'];
+                const next = order[(order.indexOf(save.codeLang) + 1) % order.length];
+                setSave(prev => ({ ...prev, codeLang: next }));
+                playClick(save.settings.sound);
+                flashToast(`${t('Kod tili:', 'Язык кода:')} ${codeLangLabel(next, lang)}`);
+              }}
+            >
+              {langBadge}
+            </button>
 
-          <button
-            type="button"
-            className="hub-ctrl-btn"
-            title={t('Ovozni yoqish / o‘chirish', 'Вкл / выкл звук')}
-            onClick={() => {
-              setSave(prev => ({
-                ...prev,
-                settings: { ...prev.settings, sound: !prev.settings.sound },
-              }));
-            }}
-          >
-            {save.settings.sound ? '🔊' : '🔇'}
-          </button>
+            <button
+              type="button"
+              className="hub-ctrl-btn"
+              title={t('Ovozni yoqish / o‘chirish', 'Вкл / выкл звук')}
+              onClick={() => {
+                setSave(prev => ({
+                  ...prev,
+                  settings: { ...prev.settings, sound: !prev.settings.sound },
+                }));
+              }}
+            >
+              {save.settings.sound ? '🔊' : '🔇'}
+            </button>
 
-          <button
-            type="button"
-            className="hub-ctrl-btn"
-            onClick={() => {
-              setSave(prev => ({
-                ...prev,
-                settings: { ...prev.settings, lang: prev.settings.lang === 'UZ' ? 'RU' : 'UZ' },
-              }));
-              playClick(save.settings.sound);
-            }}
-          >
-            {lang}
-          </button>
+            <button
+              type="button"
+              className="hub-ctrl-btn"
+              onClick={() => {
+                setSave(prev => ({
+                  ...prev,
+                  settings: { ...prev.settings, lang: prev.settings.lang === 'UZ' ? 'RU' : 'UZ' },
+                }));
+                playClick(save.settings.sound);
+              }}
+            >
+              {lang}
+            </button>
 
-          <button
-            type="button"
-            className="hub-ctrl-btn"
-            onClick={() => {
-              playClick(save.settings.sound);
-              setStoryModalOpen(true);
-            }}
-          >
-            ?
-          </button>
+            <button
+              type="button"
+              className="hub-ctrl-btn"
+              onClick={() => {
+                playClick(save.settings.sound);
+                setStoryModalOpen(true);
+              }}
+            >
+              ?
+            </button>
+          </div>
         </div>
       </header>
 

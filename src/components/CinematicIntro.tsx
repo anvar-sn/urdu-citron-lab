@@ -492,10 +492,6 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
       <div className="cine-ambient-shade" />
 
       {/* Top-Right Close Button on Desktop */}
-      <button type="button" className="cine-close-circle cine-stage-close" onClick={handleExit} aria-label="Close">
-        ×
-      </button>
-
       {/* Crisp Centered 9:16 Vertical Cinema Reel (100% locked inside 100dvh!) */}
       <div className="cine-reel-column">
         {/* Background Key Art per Scene */}
@@ -640,6 +636,15 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
                 }}
               >
                 {activeLang}
+              </button>
+              <button
+                type="button"
+                className="reel-pill-btn cine-inline-close"
+                onClick={handleExit}
+                aria-label="Close"
+                title={t('Yopish', 'Закрыть')}
+              >
+                ×
               </button>
             </div>
           </div>

@@ -6455,6 +6455,8 @@ input {
   color: #42f0a0;
   font-size: 16px;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .release-segs {
@@ -9590,12 +9592,19 @@ input {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: clamp(54px, 7.5dvh, 72px);
+  bottom: clamp(66px, 8.8dvh, 84px);
   z-index: 22;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
+}
+
+.cine-inline-close {
+  border-color: rgba(244, 63, 94, 0.45) !important;
+  color: #fda4af !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
 }
 
 .cine-subtitle-box {
@@ -10285,4 +10294,76 @@ img[src*="villain-"] {
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
+}
+
+/* ============================================================================
+   TELEGRAM MINI APP / MOBILE COMPACT HEADER (ZERO CLIPPING AT 340px-560px!)
+   ============================================================================ */
+
+.hub-header-stats,
+.hub-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .hub-header {
+    height: auto !important;
+    min-height: 0;
+    padding: 8px 12px !important;
+    flex-wrap: wrap;
+    gap: 8px !important;
+    overflow: hidden;
+  }
+
+  .hub-brand-btn {
+    flex-shrink: 0;
+  }
+
+  .urdu-header-logo {
+    height: 30px !important;
+    max-width: 126px;
+    object-fit: contain;
+  }
+
+  .hub-header-right {
+    display: contents !important;
+  }
+
+  .hub-header-tools {
+    order: 2;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .hub-header-tools .hub-ctrl-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+
+  .hub-header-stats {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(148, 174, 204, 0.1);
+  }
+
+  .hub-header-stats .top-rank-btn,
+  .hub-header-stats .hub-lvl-pill,
+  .hub-header-stats .hub-bit-pill {
+    height: 32px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .hub-header-stats .hub-lvl-pill {
+    flex: 1;
+    justify-content: center;
+  }
 }
