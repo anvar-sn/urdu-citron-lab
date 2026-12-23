@@ -185,6 +185,7 @@ export function RobotLab3D({
   const [chatOpen, setChatOpen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [hallsOpen, setHallsOpen] = useState(false);
+  const [mobileHudExpanded, setMobileHudExpanded] = useState(false);
   const [tasksTab, setTasksTab] = useState<'lessons' | 'halls'>('lessons');
   const [robotModel, setRobotModel] = useState<RobotModelKind>('rover');
   const [dismissedToasts, setDismissedToasts] = useState<Record<string, boolean>>({});
@@ -995,18 +996,8 @@ export function RobotLab3D({
   return (
     <div className="game-layout">
       <section className="stage-pane">
-        <Scene
-          level={effectiveLevel}
-          state={simState}
-          robotModel={robotModel}
-          cameraAngle={cameraAngle}
-          quality={settings.quality}
-          motion={settings.motion}
-          errorPulse={errorPulse}
-        />
-
         <div className="hud-top-left lab-hud-col">
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div className="lab-top-nav-row">
             <button
               type="button"
               className="menu-pill-btn"
@@ -1038,9 +1029,10 @@ export function RobotLab3D({
               <span>{currentBiomeMeta.icon}</span>
               <span>{t('Zallar (6)', 'Залы (6)')}</span>
             </button>
+            <span className="lab-mobile-clock">{countdownStr}</span>
           </div>
 
-          <div className="lab-objective-hud">
+          <div className={`lab-objective-hud ${mobileHudExpanded ? 'expanded' : ''}`}>
             <div className="lab-obj-top">
               {heroImage && (
                 <span className="lab-hero-mini">
@@ -1051,6 +1043,14 @@ export function RobotLab3D({
                 {currentBiomeMeta.icon} {t(`DAR ${level.id}`, `УР. ${level.id}`)} • {level.roomCode}
               </span>
               <span className="lab-obj-bits">{bits >= 999999 ? '👑 ∞' : `🪙 ${bits}`}</span>
+              <button
+                type="button"
+                className="lab-hud-toggle-btn"
+                onClick={() => setMobileHudExpanded(v => !v)}
+                aria-label="Toggle Mission Details"
+              >
+                {mobileHudExpanded ? '▲' : '▼'}
+              </button>
             </div>
             <div className="lab-hall-subline" style={{ color: currentBiomeMeta.accentHex }}>
               {currentBiomeMeta.name[lang]}
@@ -1070,7 +1070,7 @@ export function RobotLab3D({
                   }}
                 >
                   <span>{rm.icon}</span>
-                  <span>{rm.id === 'rover' ? 'Rover' : rm.id === 'drone' ? 'Dron' : rm.id === 'sapper' ? 'Sapyor' : t('Kuchuk', 'Пёс')}</span>
+                  <span>{rm.id === 'rover' ? 'Rover' : rm.id === 'drone' ? 'Dron' : rm.id === 'sapper' ? 'Sapyor' : 'Go2'}</span>
                 </button>
               ))}
             </div>
@@ -1093,6 +1093,20 @@ export function RobotLab3D({
               </span>
             </div>
           </div>
+        </div>
+
+        <div className="stage-canvas-wrap">
+          <Scene
+            level={effectiveLevel}
+            state={simState}
+            robotModel={robotModel}
+            cameraAngle={cameraAngle}
+            quality={settings.quality}
+            motion={settings.motion}
+            errorPulse={errorPulse}
+          />
+          <button type="button" className="cam-btn cam-left" onClick={() => { setCameraAngle(a => a - 1); playClick(settings.sound); }}>‹</button>
+          <button type="button" className="cam-btn cam-right" onClick={() => { setCameraAngle(a => a + 1); playClick(settings.sound); }}>›</button>
         </div>
 
         <div className="hud-top-center">
@@ -1119,9 +1133,6 @@ export function RobotLab3D({
         <div className="hud-top-right">
           <div className="hud-clock">{countdownStr}</div>
         </div>
-
-        <button type="button" className="cam-btn cam-left" onClick={() => { setCameraAngle(a => a - 1); playClick(settings.sound); }}>‹</button>
-        <button type="button" className="cam-btn cam-right" onClick={() => { setCameraAngle(a => a + 1); playClick(settings.sound); }}>›</button>
 
         <div className="uuid-box game-uuid">
           <div className="uuid-text">

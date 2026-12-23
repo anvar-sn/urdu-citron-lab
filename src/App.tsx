@@ -438,6 +438,7 @@ export function App() {
           exitFullscreen?: () => void;
           disableVerticalSwipes?: () => void;
           isFullscreen?: boolean;
+          platform?: string;
           safeAreaInset?: { top?: number; bottom?: number };
           contentSafeAreaInset?: { top?: number; bottom?: number };
           onEvent?: (ev: string, cb: () => void) => void;
@@ -468,17 +469,42 @@ export function App() {
     }
 
     const syncSafeArea = () => {
-      const topInset = (tg.safeAreaInset?.top || 0) + (tg.contentSafeAreaInset?.top || 0);
+      const safeTop = tg.safeAreaInset?.top || 0;
+      const contentTop = tg.contentSafeAreaInset?.top || 0;
+      const safeBottom = tg.safeAreaInset?.bottom || 0;
+      const contentBottom = tg.contentSafeAreaInset?.bottom || 0;
       const isFs = Boolean(tg.isFullscreen);
+      const platform = (tg.platform || '').toLowerCase();
+      const isMobileTg =
+        platform === 'android' ||
+        platform === 'ios' ||
+        platform === 'android_x' ||
+        window.innerWidth <= 768;
+
       setIsFullscreen(isFs);
-      // On Desktop Telegram Fullscreen, add top clearance so Telegram's top-right ⋮/× never cover header controls
-      const resolvedTop = topInset > 0 ? topInset : isFs ? 46 : 0;
+
+      // Telegram Mobile Fullscreen has BOTH Phone Status Bar (~44-50px) AND floating [× Close] / [∨ ⋮] (~48-52px) = ~98px!
+      const rawTop = safeTop + contentTop;
+      const resolvedTop = isFs
+        ? isMobileTg
+          ? Math.max(rawTop + 4, safeTop + 54, 100)
+          : Math.max(rawTop, 46)
+        : rawTop;
+
+      const rawBottom = safeBottom + contentBottom;
+      const resolvedBottom = isFs && isMobileTg ? Math.max(rawBottom, 22) : rawBottom;
+
       document.documentElement.style.setProperty('--tg-safe-top', `${resolvedTop}px`);
+      document.documentElement.style.setProperty('--tg-safe-bottom', `${resolvedBottom}px`);
     };
     syncSafeArea();
+    const t1 = window.setTimeout(syncSafeArea, 150);
+    const t2 = window.setTimeout(syncSafeArea, 500);
+    const t3 = window.setTimeout(syncSafeArea, 1100);
     tg.onEvent?.('fullscreenChanged', syncSafeArea);
     tg.onEvent?.('safeAreaChanged', syncSafeArea);
     tg.onEvent?.('contentSafeAreaChanged', syncSafeArea);
+    tg.onEvent?.('viewportChanged', syncSafeArea);
 
     tg.setHeaderColor?.('#0d121d');
     tg.setBackgroundColor?.('#0a0f18');
@@ -518,9 +544,13 @@ export function App() {
     }
 
     return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
       tg.offEvent?.('fullscreenChanged', syncSafeArea);
       tg.offEvent?.('safeAreaChanged', syncSafeArea);
       tg.offEvent?.('contentSafeAreaChanged', syncSafeArea);
+      tg.offEvent?.('viewportChanged', syncSafeArea);
     };
   }, []);
 

@@ -1112,6 +1112,11 @@ export function ItFightersGame({
     ['mixed', t('5 Til', 'Микс')],
   ];
 
+  // Reset scroll to top whenever moving between Lobby -> Select -> Online Duel -> Battle
+  useEffect(() => {
+    document.querySelector('.minigame-shell')?.scrollTo({ top: 0 });
+  }, [stage]);
+
   // Helper: 15 segmented arcade HP blocks (Screenshot #8!)
   const renderSegments = (hp: number, maxHp: number, colorCls: 'purple' | 'mint') => {
     const filled = Math.ceil((hp / Math.max(1, maxHp)) * 15);
@@ -1869,29 +1874,29 @@ export function ItFightersGame({
             <span className="arc-nameplate p2">{mode === '2p' || isOnline ? rightDisplayName : 'BOT'}</span>
           </div>
         </div>
-
-        {/* Compact Tactical MANA Skill Pills on Stage Bottom Center */}
-        {effectiveOutcome === 'none' && (
-          <div className="arc-mana-bar">
-            <button
-              type="button"
-              className={`skill-btn ${super1 ? 'armed' : ''}`}
-              disabled={mana1 < 8 || super1 || paused}
-              onClick={useSuper}
-            >
-              ⚡ 2× {t('Zarba', 'Удар')} <small>({mana1}/8)</small>
-            </button>
-            <button
-              type="button"
-              className="skill-btn cyan"
-              disabled={mana1 < 6 || elim1.length > 0 || paused}
-              onClick={useFifty}
-            >
-              🛡 50/50 <small>(6)</small>
-            </button>
-          </div>
-        )}
       </div>
+
+      {/* Dedicated Tactical MANA Skill Strip BELOW Stage (Never overlaps Fighter Nameplates!) */}
+      {effectiveOutcome === 'none' && (
+        <div className="arc-mana-strip">
+          <button
+            type="button"
+            className={`skill-btn ${super1 ? 'armed' : ''}`}
+            disabled={mana1 < 8 || super1 || paused}
+            onClick={useSuper}
+          >
+            ⚡ 2× {t('Zarba', 'Удар')} <small>({mana1}/8)</small>
+          </button>
+          <button
+            type="button"
+            className="skill-btn cyan"
+            disabled={mana1 < 6 || elim1.length > 0 || paused}
+            onClick={useFifty}
+          >
+            🛡 50/50 <small>(6)</small>
+          </button>
+        </div>
+      )}
 
       {/* BOTTOM BATTLE DECK: OUTCOME / ONLINE PRIVATE DECK / LOCAL 2P DISTINCT DECK / BOT */}
       {effectiveOutcome !== 'none' ? (

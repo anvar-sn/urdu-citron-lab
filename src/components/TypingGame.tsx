@@ -99,6 +99,8 @@ export function TypingGame({
   const [outcome, setOutcome] = useState<'running' | 'win' | 'lose'>('running');
 
   const mobileInputRef = useRef<HTMLInputElement | null>(null);
+  const codeBoxRef = useRef<HTMLDivElement | null>(null);
+  const [inputFocused, setInputFocused] = useState(false);
   const finishedRef = useRef(false);
 
   const totalTargetChars = useMemo(() => {
@@ -141,6 +143,11 @@ export function TypingGame({
     playPickup(localSound);
     window.setTimeout(() => mobileInputRef.current?.focus(), 60);
   }, [activeBoss, localSound]);
+
+  // Reset scroll to top whenever switching Setup <-> Fight
+  useEffect(() => {
+    document.querySelector('.minigame-shell')?.scrollTo({ top: 0 });
+  }, [screen]);
 
   // Enter on Setup starts fight immediately (Screenshot #10: "▶ Jangga yoki Enter")
   useEffect(() => {
@@ -370,7 +377,7 @@ export function TypingGame({
             >
               {localSound ? '🔊' : '🔇'}
             </button>
-            <span className="mini-sub">TYPE FIGHT • UrDU × CITRON LAB</span>
+            <span className="mini-sub">TYPE FIGHT • UrDU · Sun’iy Intellekt</span>
           </div>
           <div className="mini-sub">
             {t(`Rekord: ${bestWpm} WPM • ${unlockedTiers}/3`, `Рекорд: ${bestWpm} WPM • ${unlockedTiers}/3`)}
@@ -623,8 +630,12 @@ export function TypingGame({
 
       {/* MULTI-LINE INTERACTIVE CODE / TEXT EDITOR (SCREENSHOT #11!) */}
       <div
+        ref={codeBoxRef}
         className={`tf-code-editor ${wrongFlash ? 'wrong-flash' : ''}`}
-        onClick={() => mobileInputRef.current?.focus()}
+        onClick={() => {
+          mobileInputRef.current?.focus();
+          window.setTimeout(() => codeBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 140);
+        }}
       >
         {/* Hidden mobile-friendly keyboard capture input */}
         <input
@@ -634,8 +645,12 @@ export function TypingGame({
           value=""
           autoCapitalize="off"
           autoCorrect="off"
+          autoComplete="off"
+          enterKeyHint="next"
           spellCheck={false}
           aria-label="Type code here"
+          onFocus={() => setInputFocused(true)}
+          onBlur={() => setInputFocused(false)}
           onKeyDown={e => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -645,10 +660,17 @@ export function TypingGame({
           onChange={e => {
             const val = e.target.value;
             if (val.length > 0) {
-              processKey(val[val.length - 1]);
+              for (let ci = 0; ci < val.length; ci += 1) {
+                processKey(val[ci]);
+              }
             }
           }}
         />
+        {outcome === 'running' && !inputFocused && (
+          <div className="tf-mobile-tap-bar">
+            ⌨️ {t('Yozish uchun shu yerga bosing', 'Нажмите сюда, чтобы открыть клавиатуру')}
+          </div>
+        )}
 
         {outcome !== 'running' ? (
           <div className="arena-result win">
