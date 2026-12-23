@@ -10528,6 +10528,62 @@ body,
 }
 
 /* ============================================================================
+   COMPACT TABLET LANDSCAPE & SMALL LAPTOP (901px - 1220px) — ZERO 3D LAB OVERLAP
+   ============================================================================ */
+@media (min-width: 901px) and (max-width: 1220px) {
+  .editor-pane {
+    width: 316px;
+  }
+
+  .hud-top-center {
+    display: none;
+  }
+
+  .lab-hud-col {
+    top: 12px;
+    left: 12px;
+    max-width: 246px;
+    gap: 6px;
+  }
+
+  .lab-top-nav-row .menu-pill-btn {
+    padding: 6px 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .lab-objective-hud {
+    padding: 7px 9px;
+    gap: 4px;
+  }
+
+  .lab-obj-mission span {
+    font-size: 10.5px;
+    line-height: 1.28;
+  }
+
+  .hud-top-right {
+    top: 14px;
+    right: 14px;
+  }
+
+  .game-uuid {
+    display: none;
+  }
+
+  .floating-dock {
+    bottom: 12px;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .dock-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* ============================================================================
    3D ROBOT LAB MOBILE LAYOUT (<= 900px) — 100% UNOBSTRUCTED 3D STAGE & DOCK
    ============================================================================ */
 @media (max-width: 900px) {

@@ -1368,10 +1368,10 @@ function buildRobot(kind: RobotModelKind = 'rover'): RobotParts {
   let rightLeg = new THREE.Group();
 
   if (kind === 'drone') {
-    // 🚁 SLEEK FUTURISTIC LIVELY 3D QUADCOPTER DRONE
+    // 🚁 SLEEK FUTURISTIC LIVELY 3D QUADCOPTER DRONE (Strictly bounded <= 0.40 radius — ZERO wall/prop clipping!)
     // Expressive blinking cyber-eyes visor pod + sculpted white/carbon hull + prop guards + aviation LEDs!
     hoverShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.34, 20),
+      new THREE.CircleGeometry(0.28, 20),
       new THREE.MeshBasicMaterial({ color: 0x020617, transparent: true, opacity: 0.42 })
     );
     hoverShadow.rotation.x = -Math.PI / 2;
@@ -1389,35 +1389,35 @@ function buildRobot(kind: RobotModelKind = 'rover'): RobotParts {
     const navRedMat = new THREE.MeshBasicMaterial({ color: 0xff4d6d });
 
     // Sculpted aerodynamic lower chassis + rounded pearl-white upper fuselage dome
-    const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.42), carbonMat);
-    lowerHull.position.set(0, 0.74, 0);
+    const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.3), carbonMat);
+    lowerHull.position.set(0, 0.64, 0);
     lowerHull.castShadow = true;
     body.add(lowerHull);
 
-    const upperShell = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), shellMat);
-    upperShell.scale.set(0.96, 0.62, 1.12);
-    upperShell.position.set(0, 0.83, -0.01);
+    const upperShell = new THREE.Mesh(new THREE.SphereGeometry(0.175, 18, 14), shellMat);
+    upperShell.scale.set(0.96, 0.62, 1.1);
+    upperShell.position.set(0, 0.72, -0.01);
     upperShell.castShadow = true;
     body.add(upperShell);
 
     // Glowing cyan spine battery strip along top canopy
-    const spineLed = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.24), cyanGlowMat);
-    spineLed.position.set(0, 0.97, -0.03);
+    const spineLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.026, 0.18), cyanGlowMat);
+    spineLed.position.set(0, 0.83, -0.02);
     body.add(spineLed);
 
     // Prominent lively front cyber-face pod (angled slightly so expressive blinking eyes shine!)
     const facePod = new THREE.Group();
-    facePod.position.set(0, 0.8, 0.22);
+    facePod.position.set(0, 0.69, 0.16);
     facePod.rotation.x = 0.12;
-    const faceBezel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.08), visorFrameMat);
+    const faceBezel = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.165, 0.065), visorFrameMat);
     facePod.add(faceBezel);
-    const camEye = new THREE.Mesh(new THREE.PlaneGeometry(0.27, 0.175), visorMat);
-    camEye.position.set(0, 0, 0.044);
+    const camEye = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.132), visorMat);
+    camEye.position.set(0, 0, 0.036);
     facePod.add(camEye);
     // Cute side cyber ear-antennas on the drone face pod
-    for (const sx of [-0.175, 0.175]) {
-      const earFin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.05), cyanGlowMat);
-      earFin.position.set(sx, 0.05, -0.01);
+    for (const sx of [-0.132, 0.132]) {
+      const earFin = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.088, 0.04), cyanGlowMat);
+      earFin.position.set(sx, 0.04, -0.008);
       earFin.rotation.z = sx < 0 ? 0.22 : -0.22;
       facePod.add(earFin);
     }
@@ -1425,8 +1425,8 @@ function buildRobot(kind: RobotModelKind = 'rover'): RobotParts {
     headGroup = facePod;
 
     // Bottom camera gimbal lens
-    const gimbal = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), carbonMat);
-    gimbal.position.set(0, 0.65, 0.08);
+    const gimbal = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), carbonMat);
+    gimbal.position.set(0, 0.56, 0.06);
     body.add(gimbal);
 
     // 4 swept carbon-fiber arms + circular prop-guards + aviation LEDs + thruster glow rings!
@@ -1440,29 +1440,29 @@ function buildRobot(kind: RobotModelKind = 'rover'): RobotParts {
     const bladeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.55 });
 
     const motorCoords: Array<[number, number, boolean]> = [
-      [-0.31, 0.3, true],
-      [0.31, 0.3, true],
-      [-0.31, -0.3, false],
-      [0.31, -0.3, false],
+      [-0.2, 0.2, true],
+      [0.2, 0.2, true],
+      [-0.2, -0.2, false],
+      [0.2, -0.2, false],
     ];
     for (const [ax, az, isFront] of motorCoords) {
       const armLen = Math.hypot(ax, az);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.038, armLen), carbonMat);
-      arm.position.set(ax * 0.52, 0.78, az * 0.52);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.03, armLen), carbonMat);
+      arm.position.set(ax * 0.52, 0.67, az * 0.52);
       arm.rotation.y = Math.atan2(ax, az);
       arm.castShadow = true;
       body.add(arm);
 
-      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.09, 12), carbonMat);
-      pod.position.set(ax, 0.8, az);
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.07, 12), carbonMat);
+      pod.position.set(ax, 0.69, az);
       body.add(pod);
 
       // Front emerald / Rear crimson real UAV navigation LED on motor pod
       const navLed = new THREE.Mesh(
-        new THREE.SphereGeometry(0.028, 8, 8),
+        new THREE.SphereGeometry(0.021, 8, 8),
         isFront ? navGreenMat : navRedMat
       );
-      navLed.position.set(ax * 1.14, 0.79, az * 1.14);
+      navLed.position.set(ax * 1.12, 0.68, az * 1.12);
       body.add(navLed);
 
       // Pulsing cyan hover-thruster glow under motor
@@ -1473,85 +1473,85 @@ function buildRobot(kind: RobotModelKind = 'rover'): RobotParts {
         side: THREE.DoubleSide,
       });
       thrusterMats.push(thrMat);
-      const thrRing = new THREE.Mesh(new THREE.RingGeometry(0.045, 0.095, 16), thrMat);
+      const thrRing = new THREE.Mesh(new THREE.RingGeometry(0.032, 0.068, 16), thrMat);
       thrRing.rotation.x = -Math.PI / 2;
-      thrRing.position.set(ax, 0.74, az);
+      thrRing.position.set(ax, 0.64, az);
       body.add(thrRing);
 
-      // Sleek outer white prop-guard ring
-      const guard = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.014, 8, 22), guardMat);
+      // Sleek outer white prop-guard ring (outer radius = 0.114 -> total span well inside 1 tile!)
+      const guard = new THREE.Mesh(new THREE.TorusGeometry(0.102, 0.012, 8, 20), guardMat);
       guard.rotation.x = Math.PI / 2;
-      guard.position.set(ax, 0.85, az);
+      guard.position.set(ax, 0.73, az);
       body.add(guard);
 
       // High-speed spinning twin blades + soft motion-blur ring
       const rotorGroup = new THREE.Group();
-      rotorGroup.position.set(ax, 0.86, az);
-      const bladeA = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.01, 0.032), bladeMat);
-      const bladeB = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.01, 0.29), bladeMat);
-      const blurDisc = new THREE.Mesh(new THREE.CircleGeometry(0.145, 18), rotorDiscMat);
+      rotorGroup.position.set(ax, 0.74, az);
+      const bladeA = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.008, 0.022), bladeMat);
+      const bladeB = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.008, 0.18), bladeMat);
+      const blurDisc = new THREE.Mesh(new THREE.CircleGeometry(0.09, 16), rotorDiscMat);
       blurDisc.rotation.x = -Math.PI / 2;
-      const hubCap = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.025, 10), cyanGlowMat);
+      const hubCap = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 10), cyanGlowMat);
       rotorGroup.add(bladeA, bladeB, blurDisc, hubCap);
       body.add(rotorGroup);
       rotors.push(rotorGroup);
     }
 
     // Sleek articulated landing skids with struts
-    for (const sx of [-0.16, 0.16]) {
-      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.44, 8), carbonMat);
+    for (const sx of [-0.115, 0.115]) {
+      const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.3, 8), carbonMat);
       skid.rotation.x = Math.PI / 2;
-      skid.position.set(sx, 0.58, 0);
+      skid.position.set(sx, 0.5, 0);
       body.add(skid);
-      for (const sz of [-0.11, 0.11]) {
-        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6), carbonMat);
-        strut.position.set(sx * 0.85, 0.66, sz);
-        strut.rotation.z = sx < 0 ? -0.25 : 0.25;
+      for (const sz of [-0.08, 0.08]) {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.13, 6), carbonMat);
+        strut.position.set(sx * 0.85, 0.57, sz);
+        strut.rotation.z = sx < 0 ? -0.22 : 0.22;
         body.add(strut);
       }
     }
     body.add(leftArm, rightArm);
     root.add(leftLeg, rightLeg);
   } else if (kind === 'sapper') {
-    // 🚜 REAL 3D EOD SAPPER ROBOT (Tracked chassis, hazard beacon, heavy EOD defusal claw!)
-    for (const sx of [-0.26, 0.26]) {
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.68), darkJointMat);
-      tread.position.set(sx, 0.13, 0);
+    // 🚜 REAL 3D EOD SAPPER ROBOT (Tracked chassis, hazard beacon, compact EOD defusal claw — ZERO clipping!)
+    for (const sx of [-0.21, 0.21]) {
+      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.19, 0.52), darkJointMat);
+      tread.position.set(sx, 0.11, 0);
       tread.castShadow = true;
       root.add(tread);
     }
 
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.56), shellMat);
-    hull.position.y = 0.34;
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.44), shellMat);
+    hull.position.y = 0.29;
     hull.castShadow = true;
     hull.receiveShadow = true;
     body.add(hull);
 
     // Hazard visor faceplate
-    const visorBezel = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.05), visorFrameMat);
-    visorBezel.position.set(0, 0.36, 0.28);
+    const visorBezel = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.16, 0.04), visorFrameMat);
+    visorBezel.position.set(0, 0.3, 0.22);
     body.add(visorBezel);
-    const visorPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.16), visorMat);
-    visorPlane.position.set(0, 0.36, 0.308);
+    const visorPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.13), visorMat);
+    visorPlane.position.set(0, 0.3, 0.244);
     body.add(visorPlane);
 
     // Rotating amber EOD warning beacon on top
     const beaconGroup = new THREE.Group();
-    beaconGroup.position.set(-0.14, 0.56, -0.1);
-    const beaconDome = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.12, 10), antennaMat);
+    beaconGroup.position.set(-0.11, 0.48, -0.08);
+    const beaconDome = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.1, 10), antennaMat);
     beaconGroup.add(beaconDome);
     body.add(beaconGroup);
     beacon = beaconGroup;
 
-    // Articulated heavy EOD manipulator arms
+    // Articulated compact EOD manipulator arms (max front reach z = +0.35 << 0.46!)
     const makeEodArm = (side: -1 | 1) => {
       const arm = new THREE.Group();
-      arm.position.set(side * 0.25, 0.42, 0.14);
-      const boom = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.08, 0.42), darkJointMat);
-      boom.position.set(0, 0.02, 0.2);
+      arm.position.set(side * 0.19, 0.35, 0.1);
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.065, 0.2), darkJointMat);
+      boom.position.set(0, 0.015, 0.1);
       boom.castShadow = true;
-      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.12), shellMat);
-      jaw.position.set(0, 0.02, 0.44);
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.08), shellMat);
+      jaw.position.set(0, 0.015, 0.21);
       arm.add(boom, jaw);
       return arm;
     };
@@ -1789,39 +1789,47 @@ function buildRobot(kind: RobotModelKind = 'rover'): RobotParts {
     root.add(leftLeg, rightLeg);
   }
 
-  // Carried item models attached cleanly to EVERY robot model (Cyber Dog carries on its sleek back saddle!)
-  const carryY = kind === 'drone' ? 0.56 : kind === 'dog' ? 0.57 : kind === 'sapper' ? 0.44 : 0.52;
-  const carryZ = kind === 'drone' ? 0.0 : kind === 'dog' ? -0.06 : 0.5;
+  // Carried item models attached cleanly to EVERY robot model (strictly within tile bounds!)
+  const carryY = kind === 'drone' ? 0.3 : kind === 'dog' ? 0.55 : kind === 'sapper' ? 0.36 : 0.48;
+  const carryZ = kind === 'drone' ? 0.0 : kind === 'dog' ? -0.05 : kind === 'sapper' ? 0.31 : 0.36;
+  const carryScale = kind === 'drone' ? 0.72 : kind === 'sapper' ? 0.78 : 0.82;
 
-  const carriedCartridge = buildCartridgeModel(1.0);
-  carriedCartridge.position.set(0, carryY + 0.04, carryZ);
+  const carriedCartridge = buildCartridgeModel(carryScale);
+  carriedCartridge.position.set(0, carryY + 0.03, carryZ);
   carriedCartridge.visible = false;
   body.add(carriedCartridge);
 
-  const carriedCat = buildCyberCatModel(0.9);
-  carriedCat.position.set(0, carryY - 0.05, carryZ);
+  const carriedCat = buildCyberCatModel(carryScale * 0.92);
+  carriedCat.position.set(0, carryY - 0.04, carryZ);
   carriedCat.visible = false;
   body.add(carriedCat);
 
-  const carriedBattery = buildBatteryModel(0.86);
-  carriedBattery.position.set(0, carryY - 0.05, carryZ);
+  const carriedBattery = buildBatteryModel(carryScale * 0.9);
+  carriedBattery.position.set(0, carryY - 0.04, carryZ);
   carriedBattery.visible = false;
   body.add(carriedBattery);
 
-  const carriedCoffee = buildCoffeeModel(0.92);
-  carriedCoffee.position.set(0, carryY - 0.03, carryZ);
+  const carriedCoffee = buildCoffeeModel(carryScale * 0.95);
+  carriedCoffee.position.set(0, carryY - 0.02, carryZ);
   carriedCoffee.visible = false;
   body.add(carriedCoffee);
 
-  const carriedCable = buildCableModel(0.92);
+  const carriedCable = buildCableModel(carryScale * 0.95);
   carriedCable.position.set(0, carryY - 0.02, carryZ);
   carriedCable.visible = false;
   body.add(carriedCable);
 
-  const carriedEsp32 = buildEsp32Model(0.98);
+  const carriedEsp32 = buildEsp32Model(carryScale);
   carriedEsp32.position.set(0, carryY, carryZ);
   carriedEsp32.visible = false;
   body.add(carriedEsp32);
+
+  // Uniform floor-anchored scale for Go2 Dog & Rover so EVERY robot/animal has max radius <= 0.40 (ZERO clipping!)
+  if (kind === 'dog') {
+    root.scale.setScalar(0.78);
+  } else if (kind === 'rover') {
+    root.scale.setScalar(0.86);
+  }
 
   return {
     kind,
@@ -2149,53 +2157,29 @@ export function Scene({ level, state, robotModel, cameraAngle, quality, motion, 
         door.position.set(roomD / 2 - 0.56, 0, wallThick / 2 + 0.01);
         wallWest.add(door);
       }
-
-      // Potted plant ONLY when bottom-left corner tile (0, height-1) is clear of robot/terminal/obstacles!
-      if (isEdgeCellClear(0, level.height - 1)) {
-        const plantW = buildPottedPlant();
-        plantW.position.set(-roomD / 2 + 0.22, 0, wallThick / 2 + 0.14);
-        wallWest.add(plantW);
-      }
     }
 
-    // Decorate Wall North (Back-Right: cyan vent, wall monitor, zero-clip biome props, safe exit doorway!)
+    // Decorate Wall North (Back-Right: cyan vent, wall monitor, FLUSH high wall emblems — ZERO floor-intruding props!)
     {
       const ventN = buildVentGrate();
       ventN.position.set(-roomW / 2 + 1.45, 1.38, wallThick / 2 + 0.02);
       wallNorth.add(ventN);
 
-      if (isEdgeCellClear(0, 0)) {
-        const plantN = buildPottedPlant();
-        plantN.position.set(-roomW / 2 + 0.24, 0, wallThick / 2 + 0.14);
-        wallNorth.add(plantN);
-      }
-
-      // Biome-signature 3D wall props ONLY placed when tile (1, 0) is clear (never clips drones/robots/crates!)
-      let holoBeacon: THREE.Group | null = null;
-      if (isEdgeCellClear(1, 0)) {
-        if (biome === 'drone_arena') {
-          const gate = buildDroneGateArch();
-          gate.position.set(-roomW / 2 + 1.1, 0, wallThick / 2 + 0.14);
-          wallNorth.add(gate);
-        } else if (biome === 'iot_hardware') {
-          const scope = buildOscilloscopeBench();
-          scope.position.set(-roomW / 2 + 1.1, 0, wallThick / 2 + 0.14);
-          wallNorth.add(scope);
-        } else if (biome === 'humanoid_ai') {
-          const plantExtra1 = buildPottedPlant();
-          plantExtra1.scale.setScalar(1.15);
-          plantExtra1.position.set(-roomW / 2 + 1.1, 0, wallThick / 2 + 0.14);
-          wallNorth.add(plantExtra1);
-        } else if (biome === 'sapper_zone' || biome === 'urdu_observatory') {
-          holoBeacon = buildHoloBeacon(palette.ledStrip);
-          holoBeacon.position.set(-roomW / 2 + 1.1, 0, wallThick / 2 + 0.14);
-          wallNorth.add(holoBeacon);
-        } else {
-          const cooler = buildWaterCooler();
-          cooler.position.set(-roomW / 2 + 1.05, 0, wallThick / 2 + 0.14);
-          wallNorth.add(cooler);
-        }
-      }
+      // Sleek wall-mounted high biome neon emblem plaque (y=1.24, flush 0.03 off wall -> NEVER clips robots/drones!)
+      const holoBeacon: THREE.Group | null = new THREE.Group();
+      const plaqueBack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.54, 0.54, 0.03),
+        new THREE.MeshStandardMaterial({ color: 0x101827, roughness: 0.4, metalness: 0.5 })
+      );
+      const neonRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.17, 0.02, 8, 24),
+        new THREE.MeshBasicMaterial({ color: palette.ledStrip })
+      );
+      neonRing.position.z = 0.022;
+      neonRing.name = 'holoRing';
+      holoBeacon.add(plaqueBack, neonRing);
+      holoBeacon.position.set(-roomW / 2 + 0.72, 1.24, wallThick / 2 + 0.025);
+      wallNorth.add(holoBeacon);
 
       // Widescreen Glowing Hall Telemetry Wall Monitor (mounted high on wall — never clips!)
       const screenFrame = new THREE.Mesh(
@@ -2655,8 +2639,8 @@ export function Scene({ level, state, robotModel, cameraAngle, quality, motion, 
         robot.rotors.forEach((r, idx) => {
           r.rotation.y = t * (idx % 2 === 0 ? 32 : -32);
         });
-        robot.body.rotation.x = walking ? 0.18 : Math.sin(t * 1.9) * 0.04;
-        robot.body.rotation.z = Math.max(-0.22, Math.min(0.22, -yawVel * 0.35 + Math.sin(t * 1.5) * 0.04));
+        robot.body.rotation.x = walking ? 0.14 : Math.sin(t * 1.9) * 0.03;
+        robot.body.rotation.z = Math.max(-0.16, Math.min(0.16, -yawVel * 0.25 + Math.sin(t * 1.5) * 0.03));
         if (robot.headGroup) {
           robot.headGroup.rotation.y = Math.sin(t * 1.35) * 0.14;
         }
@@ -2863,8 +2847,9 @@ export function Scene({ level, state, robotModel, cameraAngle, quality, motion, 
             core.position.y = 0.64 + Math.sin(t * 2.4) * 0.06;
           }
           if (ring) {
-            ring.rotation.z = t * 1.2;
-            ring.rotation.y = t * 0.7;
+            ring.rotation.z = t * 1.1;
+            const pulse = 1 + Math.sin(t * 2.6) * 0.045;
+            ring.scale.setScalar(pulse);
           }
         }
       }
