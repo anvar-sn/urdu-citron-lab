@@ -661,6 +661,95 @@ const CPP_TEMPLATES: TemplateFn[] = [
       },
     };
   },
+  () => {
+    const a = randInt(3, 8);
+    const b = randInt(2, 6);
+    const ans = a > b ? a * 2 : b * 2;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(a + b),
+      String(Math.min(a, b) * 2),
+      String(ans + 2),
+    ]);
+    return {
+      tier: 1,
+      topic: 'C++ Ternary (?:)',
+      signature: `cpp-tern-${a}-${b}`,
+      prompt: { UZ: 'Ushbu C++ uchlik operatori nima chiqaradi?', RU: 'Что выведет тернарный оператор в C++?' },
+      code: `int a = ${a}, b = ${b};\nint res = (a > b) ? a * 2 : b * 2;\ncout << res;`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `${a} > ${b} ${a > b ? 'rost' : 'yolg‘on'}, shuning uchun natija = ${ans}.`,
+        RU: `Условие ${a} > ${b} ${a > b ? 'истинно' : 'ложно'}, поэтому результат = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const a = randInt(2, 5);
+    const b = randInt(4, 9);
+    const c = randInt(1, 4);
+    const ans = 4;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), ['3', '5', String(a + b + c)]);
+    return {
+      tier: 2,
+      topic: 'std::vector push_back',
+      signature: `cpp-vec-${a}-${b}-${c}`,
+      prompt: { UZ: 'push_back() dan keyin v.size() nechaga teng?', RU: 'Чему равно v.size() после push_back()?' },
+      code: `vector<int> v = {${a}, ${b}, ${c}};\nv.push_back(99);\ncout << v.size();`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `3 ta elementga 1 ta qo‘shildi -> v.size() = ${ans}.`,
+        RU: `К 3 элементам добавили 1 -> v.size() = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const a = randInt(11, 25);
+    const b = randInt(3, 6);
+    const ans = Math.floor(a / b) + (a % b);
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(Math.floor(a / b)),
+      String(a % b),
+      String(ans + 1),
+    ]);
+    return {
+      tier: 2,
+      topic: 'Integer Division & Modulo',
+      signature: `cpp-divmod-${a}-${b}`,
+      prompt: { UZ: 'C++ butun bo‘lish va qoldiq yig‘indisi nima?', RU: 'Чему равна сумма целого деления и остатка?' },
+      code: `int a = ${a}, b = ${b};\ncout << (a / b) + (a % b);`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `${a} / ${b} = ${Math.floor(a / b)}, ${a} % ${b} = ${a % b}, yig‘indi = ${ans}.`,
+        RU: `${a} / ${b} = ${Math.floor(a / b)}, ${a} % ${b} = ${a % b}, сумма = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const words = ['Unitree', 'RobotGo2', 'Citron', 'DroneAI', 'Urganch'];
+    const w = pick(words);
+    const ans = w.length;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(ans - 1),
+      String(ans + 1),
+      String(ans + 2),
+    ]);
+    return {
+      tier: 1,
+      topic: 'std::string::length()',
+      signature: `cpp-slen-${w}`,
+      prompt: { UZ: 's.length() nechaga teng?', RU: 'Чему равно s.length()?' },
+      code: `string s = "${w}";\ncout << s.length();`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `"${w}" satrida ${ans} ta belgi bor.`,
+        RU: `В строке "${w}" ровно ${ans} символов.`,
+      },
+    };
+  },
 ];
 
 // ============================================================================
@@ -760,6 +849,145 @@ const JAVA_TEMPLATES: TemplateFn[] = [
       explain: {
         UZ: `i = 1, 3, 5... <= ${n} bo‘yicha yig‘indi = ${s}.`,
         RU: `Сумма нечётных i от 1 до ${n} равна ${s}.`,
+      },
+    };
+  },
+  () => {
+    const a = randInt(5, 14);
+    const b = randInt(15, 28);
+    const c = randInt(2, 9);
+    const ans = Math.max(a, b) - c;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(Math.min(a, b) - c),
+      String(Math.max(a, b) + c),
+      String(a + b - c),
+    ]);
+    return {
+      tier: 1,
+      topic: 'Math.max()',
+      signature: `java-max-${a}-${b}-${c}`,
+      prompt: { UZ: 'Math.max() ifodasi qaysi sonni chiqaradi?', RU: 'Что выведет выражение с Math.max()?' },
+      code: `int res = Math.max(${a}, ${b}) - ${c};\nSystem.out.println(res);`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `Math.max(${a}, ${b}) = ${Math.max(a, b)}, ayirib ${c} = ${ans}.`,
+        RU: `Math.max(${a}, ${b}) = ${Math.max(a, b)}, минус ${c} = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const a = randInt(4, 12);
+    const b = randInt(3, 9);
+    const ans = a + b;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(a),
+      String(b),
+      String(a * b),
+    ]);
+    return {
+      tier: 2,
+      topic: 'HashMap.getOrDefault()',
+      signature: `java-map-${a}-${b}`,
+      prompt: { UZ: 'HashMap.getOrDefault() qaysi qiymatni qaytaradi?', RU: 'Что вернёт HashMap.getOrDefault()?' },
+      code: `var map = new HashMap<String, Integer>();\nmap.put("go2", ${a});\nint v = map.get("go2") + map.getOrDefault("drone", ${b});\nSystem.out.println(v);`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `"go2" = ${a}, "drone" yo‘qligi uchun default ${b} olinadi: ${a} + ${b} = ${ans}.`,
+        RU: `"go2" = ${a}, ключа "drone" нет -> берётся ${b}: ${a} + ${b} = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const words = ['Urganch', 'Algorithm', 'Robotics', 'NeuralNet'];
+    const w = pick(words);
+    const idx = randInt(1, 4);
+    const ans = w.charAt(idx);
+    const { options, answerIndex } = makeShuffledOptions(ans, [
+      w.charAt(0),
+      w.charAt(idx + 1),
+      w.charAt(w.length - 1),
+    ]);
+    return {
+      tier: 1,
+      topic: 'String.charAt()',
+      signature: `java-char-${w}-${idx}`,
+      prompt: { UZ: `s.charAt(${idx}) qaysi harfni qaytaradi?`, RU: `Какой символ вернёт s.charAt(${idx})?` },
+      code: `String s = "${w}";\nSystem.out.println(s.charAt(${idx}));`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `0-dan boshlanuvchi indeksda ${idx}-o‘rinda '${ans}' turadi.`,
+        RU: `На позиции ${idx} (с нуля) находится символ '${ans}'.`,
+      },
+    };
+  },
+  () => {
+    const a = randInt(10, 22);
+    const b = randInt(3, 5);
+    const ans = Math.floor(a / b);
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(a % b),
+      String(ans + 1),
+      String(a - b),
+    ]);
+    return {
+      tier: 2,
+      topic: 'Java Integer Division',
+      signature: `java-intdiv-${a}-${b}`,
+      prompt: { UZ: 'Java’da ikki int sonni bo‘lish natijasi nima?', RU: 'Что вернёт целочисленное деление int в Java?' },
+      code: `int x = ${a} / ${b};\nSystem.out.println(x);`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `int / int kasr qismini tashlab yuboradi: ${a} / ${b} = ${ans}.`,
+        RU: `int / int отбрасывает дробную часть: ${a} / ${b} = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const arr = [randInt(2, 5), randInt(3, 6), randInt(4, 7)];
+    const ans = arr.reduce((x, y) => x + y, 0);
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(arr.length),
+      String(ans + arr[0]),
+      String(ans - 1),
+    ]);
+    return {
+      tier: 2,
+      topic: 'Enhanced For-Each',
+      signature: `java-each-${arr.join('_')}`,
+      prompt: { UZ: 'For-each sikli natijasi nechaga teng?', RU: 'Чему равна сумма в цикле for-each?' },
+      code: `int[] a = {${arr.join(', ')}};\nint s = 0;\nfor (int x : a) s += x;\nSystem.out.println(s);`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `Massiv elementlari yig‘indisi: ${arr.join(' + ')} = ${ans}.`,
+        RU: `Сумма всех элементов массива: ${arr.join(' + ')} = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const a = randInt(3, 8);
+    const b = randInt(2, 5);
+    const ans = (a % 2 === 0 ? a : b) * 3;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String((a % 2 === 0 ? b : a) * 3),
+      String((a + b) * 3),
+      String(ans + 3),
+    ]);
+    return {
+      tier: 3,
+      topic: 'Ternary & Modulo',
+      signature: `java-tern-${a}-${b}`,
+      prompt: { UZ: 'Ushbu Java kodi qaysi sonni chiqaradi?', RU: 'Какое число выведет этот код на Java?' },
+      code: `int a = ${a}, b = ${b};\nint r = (a % 2 == 0 ? a : b) * 3;\nSystem.out.println(r);`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `${a} ${a % 2 === 0 ? 'juft -> a' : 'toq -> b'} tanlanadi va 3 ga ko‘paytiriladi = ${ans}.`,
+        RU: `${a} ${a % 2 === 0 ? 'чётное -> берём a' : 'нечётное -> берём b'}, умножаем на 3 = ${ans}.`,
       },
     };
   },

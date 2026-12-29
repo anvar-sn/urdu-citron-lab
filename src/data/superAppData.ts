@@ -424,6 +424,20 @@ export const TYPING_MULTILINE_BLOCKS: Record<ConcreteCodeLang, string[][]> = {
       '}',
       'console.log("UrDU 1935:", releaseBuild(99.7));',
     ],
+    [
+      'async function scanDrone(id) {',
+      '  const res = await fetch(`/api/drones/${id}`);',
+      '  const data = await res.json();',
+      '  return data.battery > 20 ? "READY" : "CHARGE";',
+      '}',
+    ],
+    [
+      'const scores = [88, 95, 74, 100, 91];',
+      'const top = scores',
+      '  .filter(s => s >= 90)',
+      '  .sort((a, b) => b - a);',
+      'console.log("Top UrDU:", top);',
+    ],
   ],
   python: [
     [
@@ -439,6 +453,18 @@ export const TYPING_MULTILINE_BLOCKS: Record<ConcreteCodeLang, string[][]> = {
       '    return sum(done) * 2',
       'print("UrDU CITRON LAB:", deploy_campus([3, 5, 7]))',
     ],
+    [
+      'def train_epoch(weights, lr=0.01):',
+      '    updated = [round(w - lr * 2, 3) for w in weights]',
+      '    return updated',
+      'print("AI Model:", train_epoch([0.8, 0.5, 0.3]))',
+    ],
+    [
+      'robots = {"Go2": 98, "Drone": 84, "Sapper": 91}',
+      'ready = [k for k, v in robots.items() if v > 85]',
+      'for r in ready:',
+      '    print(f"Online: {r}")',
+    ],
   ],
   cpp: [
     [
@@ -447,6 +473,33 @@ export const TYPING_MULTILINE_BLOCKS: Record<ConcreteCodeLang, string[][]> = {
       '  totalBits += i * 2;',
       '}',
       'cout << "UrDU Release: " << totalBits << endl;',
+    ],
+    [
+      'int binarySearch(vector<int>& a, int target) {',
+      '  int l = 0, r = a.size() - 1;',
+      '  while (l <= r) {',
+      '    int m = (l + r) / 2;',
+      '    if (a[m] == target) return m;',
+      '    if (a[m] < target) l = m + 1; else r = m - 1;',
+      '  }',
+      '  return -1;',
+      '}',
+    ],
+    [
+      'struct Robot {',
+      '  string name;',
+      '  int battery;',
+      '};',
+      'Robot go2 = {"Unitree Go2", 99};',
+      'cout << go2.name << " -> " << go2.battery << "%";',
+    ],
+    [
+      'vector<int> pts = {12, 25, 18, 40};',
+      'int best = 0;',
+      'for (int p : pts) {',
+      '  if (p > best) best = p;',
+      '}',
+      'cout << "Max score: " << best << endl;',
     ],
   ],
   java: [
@@ -458,6 +511,28 @@ export const TYPING_MULTILINE_BLOCKS: Record<ConcreteCodeLang, string[][]> = {
       '}',
       'System.out.println("UrDU Power: " + power);',
     ],
+    [
+      'Map<String, Integer> lab = new HashMap<>();',
+      'lab.put("Go2", 100);',
+      'lab.put("Drone", 85);',
+      'int total = lab.get("Go2") + lab.get("Drone");',
+      'System.out.println("Battery sum: " + total);',
+    ],
+    [
+      'int[] scores = {75, 92, 88, 99};',
+      'int max = scores[0];',
+      'for (int s : scores) {',
+      '  max = Math.max(max, s);',
+      '}',
+      'System.out.println("Champion: " + max);',
+    ],
+    [
+      'record Student(String name, int bits) {}',
+      'var top = new Student("Anvarbek", 240);',
+      'if (top.bits() >= 200) {',
+      '  System.out.println(top.name() + " -> LVL 3!");',
+      '}',
+    ],
   ],
   sql: [
     [
@@ -465,6 +540,23 @@ export const TYPING_MULTILINE_BLOCKS: Record<ConcreteCodeLang, string[][]> = {
       'WHERE level >= 2 AND campus = "CITRON"',
       'ORDER BY bits DESC',
       'LIMIT 10;',
+    ],
+    [
+      'SELECT faculty, COUNT(*) AS students, AVG(xp) AS avg_xp',
+      'FROM urdu_players',
+      'GROUP BY faculty',
+      'ORDER BY avg_xp DESC;',
+    ],
+    [
+      'SELECT r.name, l.hall_name, r.battery',
+      'FROM robots r',
+      'JOIN lab_halls l ON r.hall_id = l.id',
+      'WHERE r.battery >= 80;',
+    ],
+    [
+      'UPDATE urdu_players',
+      'SET bits = bits + 25, lvl = 3.0',
+      'WHERE completed_rooms >= 10 AND defeated_bosses >= 3;',
     ],
   ],
 };
