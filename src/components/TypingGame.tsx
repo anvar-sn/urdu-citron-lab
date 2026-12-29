@@ -347,9 +347,10 @@ export function TypingGame({
         setTotalErrors(e => e + 1);
         setStreak(0);
         setWrongFlash(true);
-        triggerAttack('right', '-2% HP');
+        triggerAttack('right', activeBoss.isEndless ? '-2% HP' : '-2% / +2% 🩸');
         if (!activeBoss.isEndless) {
           setHeroHpPct(hp => Math.max(1, hp - 2));
+          setBossHpPct(hp => Math.min(100, hp + 2));
         }
         playError(localSound);
         window.setTimeout(() => setWrongFlash(false), 220);
