@@ -370,7 +370,8 @@ export function ItFightersGame({
       }
 
       const p1Trait = getFighterTrait(p1FighterId);
-      const p1Max = baseHp + p1Trait.hpBonus;
+      const lvlHpBonus = selectedSkinTier === 3 ? 350 : selectedSkinTier === 2 ? 150 : 0;
+      const p1Max = baseHp + p1Trait.hpBonus + lvlHpBonus;
       setMaxHpP1(p1Max);
       setMaxHpP2(oppHp);
       setHp1(mode === 'survival' && wave > 1 ? Math.min(p1Max, Math.round(hp1 + p1Max * 0.35)) : p1Max);
@@ -851,8 +852,9 @@ export function ItFightersGame({
         setCombo1(nextCombo);
         setSurvivalStreak(s => s + 1);
         const trait = getFighterTrait(p1FighterId);
-        const lvlMult = heroTier === 3 ? 1.2 : heroTier === 2 ? 1.1 : 1.0;
-        const comboBonus = Math.min(nextCombo - 1, 6) * 0.16 * trait.comboMult;
+        const lvlMult = selectedSkinTier === 3 ? 1.35 : selectedSkinTier === 2 ? 1.15 : 1.0;
+        const lvlComboBoost = selectedSkinTier === 3 ? 1.15 : 1.0;
+        const comboBonus = Math.min(nextCombo - 1, 6) * 0.16 * trait.comboMult * lvlComboBoost;
         const mult = (1 + comboBonus) * trait.atkMult * lvlMult * (super1 ? 2 : 1);
         const dmg = Math.round((150 + heroAtk * 4) * mult);
         const wasCrit = super1 || nextCombo >= 3;
@@ -1660,7 +1662,14 @@ export function ItFightersGame({
 
             <div className="select-fighter-heading">
               <strong>{p1Fighter.name[lang].toUpperCase()}</strong>
-              <span>{getFighterTrait(p1Fighter.id).badge[lang]} · LVL {heroTier}</span>
+              <span>
+                {getFighterTrait(p1Fighter.id).badge[lang]} ·{' '}
+                {selectedSkinTier === 3
+                  ? t('🔥 LVL 3 (+35% Zarba, +350 HP)', '🔥 LVL 3 (+35% Урон, +350 HP)')
+                  : selectedSkinTier === 2
+                    ? t('⚡ LVL 2 (+15% Zarba, +150 HP)', '⚡ LVL 2 (+15% Урон, +150 HP)')
+                    : 'LVL 1'}
+              </span>
             </div>
 
             <div className="select-roster-grid">
