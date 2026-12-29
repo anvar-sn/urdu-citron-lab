@@ -585,18 +585,36 @@ export function RobotLab3D({
         </svg>
 
         <header className="os-topbar">
-          <div className="os-user">
+          <div className="os-user" style={{ gap: 12 }}>
             <button type="button" className="mini-back-btn" onClick={onExitToHub}>
               ← {t('Kampus', 'Кампус')}
             </button>
-            <img src="/assets/urdu-mark.png" alt="Urganch Davlat Universiteti" className="urdu-mark-logo" />
-            <div className="os-user-meta">
-              <div className="os-user-name">
-                {settings.playerName}
-                <span className="os-brand-pill">{t('Urganch Davlat Universiteti × CITRON', 'УрГУ × CITRON')}</span>
+            <div style={{ width: 1, height: 26, background: 'rgba(148, 163, 184, 0.22)', flexShrink: 0 }} />
+            <img
+              src="/assets/urdu-mark.png"
+              alt="Urganch Davlat Universiteti"
+              className="urdu-mark-logo"
+              style={{ width: 32, height: 32, objectFit: 'contain' }}
+            />
+            <div className="os-user-meta" style={{ gap: 2 }}>
+              <div className="os-user-name" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span>{settings.playerName}</span>
+                <span
+                  style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: 6,
+                    background: 'rgba(52, 211, 153, 0.14)',
+                    color: '#6ee7b7',
+                    border: '1px solid rgba(52, 211, 153, 0.3)',
+                  }}
+                >
+                  {t('Amaliyotchi', 'Стажёр')}
+                </span>
               </div>
-              <div className="os-user-role">
-                {t('Amaliyotchi', 'Стажёр')}
+              <div className="os-user-role" style={{ fontSize: '0.73rem', color: '#94a3b8' }}>
+                {t('Urganch Davlat Universiteti · Sun’iy Intellekt Lab', 'Ургенчский государственный университет · ИИ Лаб')}
                 {telegramSynced ? ' • Telegram' : ''}
               </div>
             </div>
