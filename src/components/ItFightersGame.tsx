@@ -1663,7 +1663,11 @@ export function ItFightersGame({
             ) : (
               <>
                 <div className="select-bot-title">{mode === 'survival' ? t('TO‘LQIN #1', 'ВОЛНА #1') : 'BOT / BOSS'}</div>
-                <div className="arcade-seg-pills small">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', color: '#94a3b8' }}>
+                    {t('BOT KUCHI:', 'СИЛА БОТА:')}
+                  </span>
+                  <div className="arcade-seg-pills small">
                   {(
                     [
                       ['easy', t('OSON', 'ЛЕГКО')],
@@ -1683,6 +1687,7 @@ export function ItFightersGame({
                       {lbl}
                     </button>
                   ))}
+                  </div>
                 </div>
               </>
             )}
