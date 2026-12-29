@@ -137,7 +137,7 @@ async function sendStartIntroVideoCard(
   const markup = buildMainKeyboard(lang, webappUrl, refCode);
 
   if (webappUrl.startsWith('https://')) {
-    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd5`;
+    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd6`;
     try {
       const vidRes = (await tgCall(token, 'sendVideo', {
         chat_id: chatId,
