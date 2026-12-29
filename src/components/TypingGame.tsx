@@ -114,6 +114,30 @@ export function TypingGame({
   const totalPresses = totalTypedOk + totalErrors;
   const liveAcc = totalPresses > 0 ? Math.round((totalTypedOk / totalPresses) * 100) : 100;
 
+  // Keep latest battle stats in a ref so the 1-second clock NEVER freezes while typing!
+  const battleRef = useRef({
+    linesCompleted,
+    bossHpPct,
+    heroHpPct,
+    liveWpm,
+    liveAcc,
+    unlockedTiers,
+    totalTargetChars,
+    localSound,
+    onFinishSprint,
+  });
+  battleRef.current = {
+    linesCompleted,
+    bossHpPct,
+    heroHpPct,
+    liveWpm,
+    liveAcc,
+    unlockedTiers,
+    totalTargetChars,
+    localSound,
+    onFinishSprint,
+  };
+
   const triggerAttack = useCallback((who: 'left' | 'right', msg?: string) => {
     setLungeSide(who);
     setShakeSide(who === 'left' ? 'right' : 'left');
@@ -162,30 +186,31 @@ export function TypingGame({
     return () => window.removeEventListener('keydown', onKey);
   }, [screen, startFight]);
 
-  // Live 1-second Clock + Boss CPM Auto-Attack Pressure
+  // Live 1-second Clock + Boss CPM Auto-Attack Pressure (NEVER resets on keystrokes!)
   useEffect(() => {
     if (screen !== 'fight' || outcome !== 'running') return;
     const id = window.setInterval(() => {
+      const snap = battleRef.current;
       setElapsedSec(s => s + 1);
       setTimeLeft(prev => {
         if (prev <= 1) {
           if (!finishedRef.current) {
             finishedRef.current = true;
-            const won = activeBoss.isEndless ? linesCompleted >= 1 : bossHpPct <= heroHpPct;
+            const won = activeBoss.isEndless ? snap.linesCompleted >= 1 : snap.bossHpPct <= snap.heroHpPct;
             setOutcome(won ? 'win' : 'lose');
             if (won) {
-              playVictory(localSound);
+              playVictory(snap.localSound);
               const tierEarned = activeBoss.id === 'deadline' ? 3 : activeBoss.id === 'merge' ? 2 : 1;
-              onFinishSprint(
-                liveWpm,
-                liveAcc,
-                Math.max(1, linesCompleted),
-                Math.max(unlockedTiers, tierEarned),
+              snap.onFinishSprint(
+                snap.liveWpm,
+                snap.liveAcc,
+                Math.max(1, snap.linesCompleted),
+                Math.max(snap.unlockedTiers, tierEarned),
                 activeBoss.id,
                 activeBoss.isEndless ? 0 : activeBoss.bitReward
               );
             } else {
-              playError(localSound);
+              playError(snap.localSound);
             }
           }
           return 0;
@@ -193,43 +218,30 @@ export function TypingGame({
         return prev - 1;
       });
 
-      // Boss attacks Hero at its CPM speed!
+      // Boss attacks Hero continuously at its CPM speed!
       if (!activeBoss.isEndless) {
         const bossCharsPerSec = activeBoss.cpm / 60;
-        const dmgPct = (bossCharsPerSec / totalTargetChars) * 100;
+        const dmgPct = (bossCharsPerSec / snap.totalTargetChars) * 100;
         setHeroHpPct(hp => {
           const next = Math.max(0, hp - dmgPct);
           if (next <= 0 && !finishedRef.current) {
             finishedRef.current = true;
             setOutcome('lose');
-            playError(localSound);
+            playError(snap.localSound);
           }
           return next;
         });
       }
     }, 1000);
     return () => window.clearInterval(id);
-  }, [
-    screen,
-    outcome,
-    activeBoss,
-    linesCompleted,
-    bossHpPct,
-    heroHpPct,
-    localSound,
-    liveWpm,
-    liveAcc,
-    unlockedTiers,
-    totalTargetChars,
-    onFinishSprint,
-  ]);
+  }, [screen, outcome, activeBoss]);
 
-  // Periodic visual boss slash every 5s during fight
+  // Periodic visual boss slash every 3.5s during fight
   useEffect(() => {
     if (screen !== 'fight' || outcome !== 'running') return;
     const id = window.setInterval(() => {
       triggerAttack('right');
-    }, 5200);
+    }, 3500);
     return () => window.clearInterval(id);
   }, [screen, outcome, triggerAttack]);
 
@@ -306,12 +318,26 @@ export function TypingGame({
         }
 
         if (!activeBoss.isEndless) {
-          // Keep Boss at 1% until current line is completed with Enter (never ends mid-word!)
           const rawPct = Math.max(0, 100 - (nextOk / totalTargetChars) * 100);
-          const nextBossPct = rawPct <= 0 ? 1 : rawPct;
-          setBossHpPct(nextBossPct);
-          if (rawPct <= 0) {
-            setStrikeBanner(t('⚡ ENTER — NOKAUT!', '⚡ ENTER — НОКАУТ!'));
+          // Finish cleanly at word boundary (space) or end of line so it never cuts mid-word OR forces long wait!
+          const atWordEnd = expected === ' ' || charIdx + 1 >= curLine.length;
+          if (rawPct <= 0 && atWordEnd && !finishedRef.current) {
+            finishedRef.current = true;
+            setBossHpPct(0);
+            setOutcome('win');
+            playVictory(localSound);
+            const tierEarned = activeBoss.id === 'deadline' ? 3 : activeBoss.id === 'merge' ? 2 : 1;
+            const finalWpm = Math.max(liveWpm, Math.round((nextOk / Math.max(1, elapsedSec)) * 12));
+            onFinishSprint(
+              finalWpm,
+              liveAcc,
+              Math.max(1, linesCompleted + 1),
+              Math.max(unlockedTiers, tierEarned),
+              activeBoss.id,
+              activeBoss.bitReward
+            );
+          } else {
+            setBossHpPct(rawPct <= 0 ? 1 : rawPct);
           }
         } else {
           // Visual wave boss bar loop
@@ -321,6 +347,10 @@ export function TypingGame({
         setTotalErrors(e => e + 1);
         setStreak(0);
         setWrongFlash(true);
+        triggerAttack('right', '-2% HP');
+        if (!activeBoss.isEndless) {
+          setHeroHpPct(hp => Math.max(1, hp - 2));
+        }
         playError(localSound);
         window.setTimeout(() => setWrongFlash(false), 220);
       }
