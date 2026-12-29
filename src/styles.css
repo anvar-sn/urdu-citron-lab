@@ -11402,3 +11402,36 @@ body,
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ============================================================================
+   DESKTOP QA POLISH (Equal-height cards, non-overlapping OS progress, 3D Lab fit)
+   ============================================================================ */
+.game-banner-card {
+  display: flex;
+  flex-direction: column;
+}
+.game-banner-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.game-banner-foot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+@media (min-width: 769px) {
+  .os-progress-card {
+    left: auto !important;
+    right: 24px !important;
+    bottom: 24px !important;
+    width: min(420px, 42vw) !important;
+  }
+}
+
+@media (min-width: 769px) and (max-height: 880px) {
+  .rlab-root,
+  .rlab-shell {
+    overflow-y: auto !important;
+  }
+}

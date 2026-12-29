@@ -481,6 +481,16 @@ export const TYPING_TEXT_PASSAGES: Record<'uz' | 'ru' | 'en', string[][]> = {
       'Xatosiz ketma-ket yozilgan sozlar superzarbani faollashtirib bossni yengadi.',
       'Keling, bugun barcha laboratoriyalarni muvaffaqiyatli yakunlaymiz.',
     ],
+    [
+      'Suniy Intellekt Laboratoriyasida Unitree Go2 va avtonom dronlar sinovda.',
+      'Har bir algoritm va neyron tarmoq tezlik hamda aniqlikni talab qiladi.',
+      'UrDU talabalari bugun yangi avlod robotlarini kod bilan boshqarmoqda.',
+    ],
+    [
+      'Kiberxavfsizlik va toza arxitektura har qanday loyihaning mustahkam poydevoridir.',
+      'Xatolarni tez topish va bartaraf etish haqiqiy muhandisning belgisidir.',
+      'Bugungi sprintda eng yuqori natijani qayd et va reytingda birinchi bol.',
+    ],
   ],
   ru: [
     [
@@ -493,12 +503,22 @@ export const TYPING_TEXT_PASSAGES: Record<'uz' | 'ru' | 'en', string[][]> = {
       'Безошибочная серия запускает суперудар и отправляет босса в нокаут.',
       'Пройди все залы арены и стань чемпионом факультета сегодня.',
     ],
+    [
+      'В Лаборатории искусственного интеллекта УрГУ тестируют роботов Unitree Go2 и дроны.',
+      'Каждый точный алгоритм ускоряет обучение нейросети и приближает релиз.',
+      'Покажи максимальную скорость набора кода и возглавь рейтинг студентов.',
+    ],
   ],
   en: [
     [
       'The UrDU CITRON LAB release build froze at 99.9 percent before midnight.',
       'Every clean line of code strikes the bugs and earns Bits for your hero.',
       'Type with speed and accuracy to trigger a super combo knockout today.',
+    ],
+    [
+      'Autonomous drones and Unitree Go2 robots run on clean Python and C++ code.',
+      'Master algorithms, neural networks, and fast typing to level up your hero.',
+      'Zero syntax errors and steady rhythm will unlock the ultimate release.',
     ],
   ],
 };
@@ -516,6 +536,10 @@ export const TYPING_SNIPPETS: Record<ConcreteCodeLang, string[]> = {
     'scores = sorted(players, reverse=True)',
     'unique = len(set([1, 2, 2, 3, 4]))',
     'def fact(n): return 1 if n < 2 else n * fact(n - 1)',
+    'loss = sum((y - p) ** 2 for y, p in zip(ys, ps))',
+    'robot = {"name": "Unitree Go2", "battery": 98}',
+    'tokens = [w.lower() for w in text.split()]',
+    'acc = round(correct / total * 100, 1)',
   ],
   javascript: [
     'const fixBug = (n) => n * 2 + 1;',
@@ -528,6 +552,10 @@ export const TYPING_SNIPPETS: Record<ConcreteCodeLang, string[]> = {
     'export const sum = (a, b) => a + b;',
     'const total = arr.reduce((a, b) => a + b, 0);',
     'const top = [...scores].sort((a, b) => b - a);',
+    'const unique = [...new Set(items)];',
+    'const sleep = (ms) => new Promise(r => setTimeout(r, ms));',
+    'const avg = nums.reduce((a, b) => a + b, 0) / nums.length;',
+    'const drone = { id: "DRN-1", alt: 12, active: true };',
   ],
   cpp: [
     'for (int i = 0; i < 4; i++) move();',
@@ -538,6 +566,10 @@ export const TYPING_SNIPPETS: Record<ConcreteCodeLang, string[]> = {
     'while (!atGoal()) scanSensor();',
     'int* ptr = &score; *ptr += 10;',
     'return lasersDisabled && delivered;',
+    'sort(scores.begin(), scores.end());',
+    'auto norm = sqrt(dx * dx + dy * dy);',
+    'map<string, int> lab = {{"Go2", 100}};',
+    'constexpr double PI = 3.14159265;',
   ],
   java: [
     'System.out.println("UrDU 1935 CITRON");',
@@ -548,6 +580,10 @@ export const TYPING_SNIPPETS: Record<ConcreteCodeLang, string[]> = {
     'Map<String, Integer> xp = new HashMap<>();',
     'return Math.max(bestWpm, currentWpm);',
     'Set<String> langs = Set.of("Py", "Java");',
+    'int avg = list.stream().mapToInt(i -> i).sum();',
+    'record Robot(String name, int battery) {}',
+    'Optional<String> winner = findTopStudent();',
+    'Arrays.sort(scores);',
   ],
   sql: [
     'SELECT name, bits FROM students ORDER BY bits DESC;',
@@ -558,6 +594,10 @@ export const TYPING_SNIPPETS: Record<ConcreteCodeLang, string[]> = {
     'SELECT SUM(bits) FROM rewards WHERE user_id = 1;',
     'DELETE FROM campus_bugs WHERE fixed = TRUE;',
     'INSERT INTO winners (student, uni) VALUES ("Anvarbek", "UrDU");',
+    'SELECT lab, COUNT(*) FROM robots GROUP BY lab;',
+    'SELECT MIN(latency_ms), MAX(latency_ms) FROM telemetry;',
+    'SELECT name FROM students WHERE score BETWEEN 85 AND 100;',
+    'CREATE INDEX idx_leaderboard_bits ON students(bits DESC);',
   ],
 };
 

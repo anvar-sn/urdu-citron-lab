@@ -629,6 +629,33 @@ export function TypingGame({
       </div>
 
       {/* MULTI-LINE INTERACTIVE CODE / TEXT EDITOR (SCREENSHOT #11!) */}
+      <button
+        type="button"
+        className="tf-mobile-kbd-hint"
+        onClick={() => {
+          mobileInputRef.current?.focus();
+          window.setTimeout(() => codeBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 140);
+        }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          width: '100%',
+          padding: '8px 12px',
+          marginBottom: 8,
+          borderRadius: 10,
+          border: '1px solid rgba(56, 189, 248, 0.35)',
+          background: 'rgba(56, 189, 248, 0.1)',
+          color: '#7dd3fc',
+          fontSize: '0.82rem',
+          fontWeight: 700,
+          cursor: 'pointer',
+        }}
+      >
+        <span>⌨️</span>
+        <span>{t('Yozish uchun shu yerga yoki kod ustiga bosing', 'Нажмите сюда или на код, чтобы открыть клавиатуру')}</span>
+      </button>
       <div
         ref={codeBoxRef}
         className={`tf-code-editor ${wrongFlash ? 'wrong-flash' : ''}`}

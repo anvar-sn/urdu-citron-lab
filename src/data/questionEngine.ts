@@ -862,6 +862,98 @@ const SQL_TEMPLATES: TemplateFn[] = [
       },
     };
   },
+  () => {
+    const a = randInt(10, 20) * 2;
+    const b = randInt(20, 35) * 2;
+    const c = randInt(30, 45) * 2;
+    const avg = Math.round((a + b + c) / 3);
+    const { options, answerIndex } = makeShuffledOptions(String(avg), [
+      String(a + b + c),
+      String(Math.max(a, b, c)),
+      String(avg + 4),
+    ]);
+    return {
+      tier: 2,
+      topic: 'SQL AVG()',
+      signature: `sql-avg-${a}-${b}-${c}`,
+      prompt: { UZ: 'ROUND(AVG(score)) qaysi qiymatni qaytaradi?', RU: 'Какое значение вернёт ROUND(AVG(score))?' },
+      code: `-- scores: [${a}, ${b}, ${c}]\nSELECT ROUND(AVG(score))\nFROM exams;`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `O‘rtacha qiymat: (${a} + ${b} + ${c}) / 3 ≈ ${avg}.`,
+        RU: `Среднее арифметическое: (${a} + ${b} + ${c}) / 3 ≈ ${avg}.`,
+      },
+    };
+  },
+  () => {
+    const vals = [randInt(12, 24), randInt(5, 11), randInt(30, 50), randInt(25, 40)];
+    const minVal = Math.min(...vals);
+    const { options, answerIndex } = makeShuffledOptions(String(minVal), [
+      String(Math.max(...vals)),
+      String(vals[0]),
+      String(minVal + 3),
+    ]);
+    return {
+      tier: 1,
+      topic: 'SQL MIN()',
+      signature: `sql-min-${vals.join('_')}`,
+      prompt: { UZ: 'MIN(latency_ms) qaysi natijani qaytaradi?', RU: 'Что вернёт MIN(latency_ms)?' },
+      code: `-- telemetry(latency_ms): [${vals.join(', ')}]\nSELECT MIN(latency_ms)\nFROM telemetry;`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `Eng kichik qiymat MIN() bilan olinadi: ${minVal}.`,
+        RU: `Минимальное значение выбирается функцией MIN(): ${minVal}.`,
+      },
+    };
+  },
+  () => {
+    const n1 = randInt(2, 4);
+    const n2 = randInt(2, 4);
+    const n3 = randInt(1, 3);
+    const ans = n1 + n2;
+    const { options, answerIndex } = makeShuffledOptions(String(ans), [
+      String(n1 + n2 + n3),
+      String(n1),
+      String(n2 + n3),
+    ]);
+    return {
+      tier: 3,
+      topic: 'SQL IN (...) Filter',
+      signature: `sql-in-${n1}-${n2}-${n3}`,
+      prompt: { UZ: 'WHERE lab IN (\'AI\', \'DRONE\') nechta qator qaytaradi?', RU: 'Сколько строк вернёт WHERE lab IN (\'AI\', \'DRONE\')?' },
+      code: `-- AI: ${n1} ta, DRONE: ${n2} ta, WEB: ${n3} ta\nSELECT COUNT(*) FROM robots\nWHERE lab IN ('AI', 'DRONE');`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `Faqat AI (${n1}) va DRONE (${n2}) qatorlari sanaladi: ${n1} + ${n2} = ${ans}.`,
+        RU: `Считаются только AI (${n1}) и DRONE (${n2}): ${n1} + ${n2} = ${ans}.`,
+      },
+    };
+  },
+  () => {
+    const total = randInt(8, 15);
+    const lim = randInt(3, 5);
+    const { options, answerIndex } = makeShuffledOptions(String(lim), [
+      String(total),
+      String(total - lim),
+      String(lim + 1),
+    ]);
+    return {
+      tier: 1,
+      topic: 'SQL LIMIT',
+      signature: `sql-lim-${total}-${lim}`,
+      prompt: { UZ: 'Jadvalda ' + total + ' ta qator bo‘lsa, so‘rov nechta qator qaytaradi?', RU: 'Сколько строк вернёт запрос из таблицы на ' + total + ' строк?' },
+      code: `SELECT name, bits\nFROM leaderboard\nORDER BY bits DESC\nLIMIT ${lim};`,
+      options,
+      answerIndex,
+      explain: {
+        UZ: `LIMIT ${lim} natijani ko‘pi bilan ${lim} ta qator bilan cheklaydi.`,
+        RU: `LIMIT ${lim} ограничивает выдачу ровно ${lim} строками.`,
+      },
+    };
+  },
 ];
 
 const POOLS: Record<ConcreteCodeLang, TemplateFn[]> = {

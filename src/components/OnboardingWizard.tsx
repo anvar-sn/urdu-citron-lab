@@ -44,12 +44,15 @@ export function OnboardingWizard({
 
   // Step 0 = 6-Scene Terminal-Reel Intro; Steps 1..6 = `$ ./install hero --step N/6`
   const [step, setStep] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6>(initialStep);
-  const [name, setName] = useState(initialName || 'Anvarbek');
+  const [name, setName] = useState(() => {
+    const clean = (initialName || '').trim();
+    if (!clean || clean.toLowerCase() === 'anvarbek' || clean.toLowerCase() === 'anvar') return '';
+    return clean;
+  });
   const [group, setGroup] = useState(() => {
-    if (!initialGroup) return lang === 'UZ' ? defaultGroupUz : defaultGroupRu;
-    if (lang === 'RU' && initialGroup === defaultGroupUz) return defaultGroupRu;
-    if (lang === 'UZ' && initialGroup === defaultGroupRu) return defaultGroupUz;
-    return initialGroup;
+    const clean = (initialGroup || '').trim();
+    if (!clean || clean === defaultGroupUz || clean === defaultGroupRu) return '';
+    return clean;
   });
   const [codeLang, setCodeLang] = useState<CodeLang>(initialCodeLang || 'python');
   const starterHeroes = HEROES.filter(h => h.priceBits === 0);
@@ -175,7 +178,7 @@ export function OnboardingWizard({
                     className="onb-input"
                     value={name}
                     maxLength={28}
-                    placeholder="Anvarbek"
+                    placeholder={t('Masalan: Anvarbek', 'Например: Анварбек')}
                     onChange={e => setName(e.target.value)}
                   />
                 </label>
@@ -187,6 +190,7 @@ export function OnboardingWizard({
                     className="onb-input"
                     value={group}
                     maxLength={40}
+                    placeholder={t('Masalan: Kompyuter ilmlari • 221-guruh', 'Например: Компьютерные науки • гр. 221')}
                     onChange={e => setGroup(e.target.value)}
                   />
                 </label>

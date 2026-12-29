@@ -434,6 +434,7 @@ export function App() {
         WebApp?: {
           ready?: () => void;
           expand?: () => void;
+          isVersionAtLeast?: (v: string) => boolean;
           requestFullscreen?: () => void;
           exitFullscreen?: () => void;
           disableVerticalSwipes?: () => void;
@@ -455,13 +456,15 @@ export function App() {
     tg.ready?.();
     tg.expand?.();
     try {
-      tg.disableVerticalSwipes?.();
+      if (tg.isVersionAtLeast?.('7.7') && typeof tg.disableVerticalSwipes === 'function') {
+        tg.disableVerticalSwipes();
+      }
     } catch {
       // ignore on older Telegram clients
     }
     try {
-      // Auto-enter Fullscreen inside Telegram Desktop & Mobile (just like School 21 Release 3.0!)
-      if (!tg.isFullscreen && typeof tg.requestFullscreen === 'function') {
+      // Auto-enter Fullscreen only on Telegram 8.0+ clients (avoids 6.0 console warning)
+      if (!tg.isFullscreen && tg.isVersionAtLeast?.('8.0') && typeof tg.requestFullscreen === 'function') {
         tg.requestFullscreen();
       }
     } catch {
