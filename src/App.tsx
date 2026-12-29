@@ -2045,6 +2045,7 @@ export function App() {
         playerName={save.settings.playerName}
         hero={hero}
         heroTier={heroTier}
+        ownedHeroIds={save.ownedHeroes}
         heroAtk={totalAtk}
         heroMana={totalMana}
         defeatedIds={save.defeatedBosses}

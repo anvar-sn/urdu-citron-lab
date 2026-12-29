@@ -80,6 +80,7 @@ type Props = {
   playerName: string;
   hero: HeroDef;
   heroTier?: 1 | 2 | 3;
+  ownedHeroIds?: string[];
   heroAtk: number;
   heroMana: number;
   defeatedIds: number[];
@@ -115,6 +116,39 @@ const BOT_PACE_MS: Record<'easy' | 'medium' | 'hard', number> = {
   hard: 4300,
 };
 
+type FighterTrait = {
+  hpBonus: number;
+  atkMult: number;
+  comboMult: number;
+  errorReduce: number; // 0..0.35
+  badge: { UZ: string; RU: string };
+};
+
+const FREE_STARTER_IDS = new Set(['casual', 'girl-casual', 'mage']);
+
+function getDailyTrialHeroId(): string {
+  const paid = HEROES.filter(h => !FREE_STARTER_IDS.has(h.id)).map(h => h.id);
+  if (!paid.length) return 'samurai';
+  const daySeed = Math.floor(Date.now() / 86400000);
+  return paid[daySeed % paid.length];
+}
+
+function getFighterTrait(id: string): FighterTrait {
+  if (id === 'cyber' || id === 'dragonlord' || id === 'boss-4') {
+    return { hpBonus: 250, atkMult: 1.0, comboMult: 1.0, errorReduce: 0.1, badge: { UZ: '🛡️ +250 HP · Himoyachi', RU: '🛡️ +250 HP · Танк' } };
+  }
+  if (id === 'samurai' || id === 'reaper' || id === 'monarch' || id === 'boss-1' || id === 'boss-5') {
+    return { hpBonus: 0, atkMult: 1.18, comboMult: 1.0, errorReduce: 0, badge: { UZ: '⚔️ +18% Zarba · Hujumchi', RU: '⚔️ +18% Урон · Боец' } };
+  }
+  if (id === 'ninja' || id === 'valkyrie' || id === 'loop' || id === 'boss-2' || id === 'boss-3') {
+    return { hpBonus: 0, atkMult: 1.05, comboMult: 1.35, errorReduce: 0, badge: { UZ: '⚡ +35% Kombo · Tezkor', RU: '⚡ +35% Комбо · Скорость' } };
+  }
+  if (id === 'mage' || id === 'girl-mage') {
+    return { hpBonus: 50, atkMult: 1.12, comboMult: 1.0, errorReduce: 0.25, badge: { UZ: '✨ +12% Zarba · -25% Xato', RU: '✨ +12% Урон · -25% Штраф' } };
+  }
+  return { hpBonus: 100, atkMult: 1.08, comboMult: 1.0, errorReduce: 0.1, badge: { UZ: '⚖️ +100 HP · +8% Zarba', RU: '⚖️ +100 HP · +8% Урон' } };
+}
+
 export function ItFightersGame({
   lang,
   codeLang,
@@ -122,6 +156,7 @@ export function ItFightersGame({
   playerName,
   hero,
   heroTier = 1,
+  ownedHeroIds = [],
   heroAtk,
   heroMana,
   defeatedIds,
@@ -334,9 +369,11 @@ export function ItFightersGame({
         setTournamentFinalist(bossRoster[4]); // Final vs Release Bug 99.9%
       }
 
-      setMaxHpP1(baseHp);
+      const p1Trait = getFighterTrait(p1FighterId);
+      const p1Max = baseHp + p1Trait.hpBonus;
+      setMaxHpP1(p1Max);
       setMaxHpP2(oppHp);
-      setHp1(mode === 'survival' && wave > 1 ? Math.min(baseHp, Math.round(hp1 + baseHp * 0.35)) : baseHp);
+      setHp1(mode === 'survival' && wave > 1 ? Math.min(p1Max, Math.round(hp1 + p1Max * 0.35)) : p1Max);
       setHp2(oppHp);
       setCombo1(0);
       setCombo2(0);
@@ -813,7 +850,10 @@ export function ItFightersGame({
         const nextCombo = combo1 + 1;
         setCombo1(nextCombo);
         setSurvivalStreak(s => s + 1);
-        const mult = (1 + Math.min(nextCombo - 1, 6) * 0.16) * (super1 ? 2 : 1);
+        const trait = getFighterTrait(p1FighterId);
+        const lvlMult = heroTier === 3 ? 1.2 : heroTier === 2 ? 1.1 : 1.0;
+        const comboBonus = Math.min(nextCombo - 1, 6) * 0.16 * trait.comboMult;
+        const mult = (1 + comboBonus) * trait.atkMult * lvlMult * (super1 ? 2 : 1);
         const dmg = Math.round((150 + heroAtk * 4) * mult);
         const wasCrit = super1 || nextCombo >= 3;
         setSuper1(false);
@@ -832,7 +872,8 @@ export function ItFightersGame({
       } else {
         setCombo1(0);
         setSuper1(false);
-        const recoil = 95;
+        const trait = getFighterTrait(p1FighterId);
+        const recoil = Math.round(95 * (1 - trait.errorReduce));
         triggerHitVisual('right', `💥 -${recoil} HP`);
         pushLog('right', `${p1Name}: ${t('Xato!', 'Ошибка!')} -${recoil} HP`);
         setHp1(prev => {
@@ -1619,26 +1660,53 @@ export function ItFightersGame({
 
             <div className="select-fighter-heading">
               <strong>{p1Fighter.name[lang].toUpperCase()}</strong>
-              <span>{p1Fighter.weaponTag[lang]}</span>
+              <span>{getFighterTrait(p1Fighter.id).badge[lang]} · LVL {heroTier}</span>
             </div>
 
             <div className="select-roster-grid">
-              {heroRoster.map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={`roster-tile ${p1FighterId === f.id ? 'sel-p1' : ''}`}
-                  onClick={() => {
-                    setP1FighterId(f.id);
-                    playClick(sfxEnabled);
-                  }}
-                >
-                  <div className="roster-thumb-wrap">
-                    <img src={f.image} alt={f.name[lang]} />
-                  </div>
-                  <span>{f.name[lang]}</span>
-                </button>
-              ))}
+              {(() => {
+                const dailyTrialId = getDailyTrialHeroId();
+                const allFreeMode = mode === '2p' || mode === 'blitz';
+                const ownedSet = new Set([...ownedHeroIds, hero.id, ...FREE_STARTER_IDS]);
+                return heroRoster.map(f => {
+                  const isTrial = !allFreeMode && !ownedSet.has(f.id) && f.id === dailyTrialId;
+                  const unlocked = allFreeMode || ownedSet.has(f.id) || isTrial;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className={`roster-tile ${p1FighterId === f.id ? 'sel-p1' : ''}`}
+                      style={!unlocked ? { opacity: 0.52 } : undefined}
+                      title={
+                        !unlocked
+                          ? t('Do‘kondan Bit bilan oching!', 'Откройте в Лавке за Биты!')
+                          : isTrial
+                            ? t('🎁 Bugungi bepul sinov qahramoni!', '🎁 Бесплатный герой дня!')
+                            : getFighterTrait(f.id).badge[lang]
+                      }
+                      onClick={() => {
+                        if (!unlocked) {
+                          playError(sfxEnabled);
+                          return;
+                        }
+                        setP1FighterId(f.id);
+                        playClick(sfxEnabled);
+                      }}
+                    >
+                      <div className="roster-thumb-wrap" style={{ position: 'relative' }}>
+                        <img src={f.image} alt={f.name[lang]} />
+                        {!unlocked && (
+                          <span style={{ position: 'absolute', top: 2, right: 2, fontSize: 11 }}>🔒</span>
+                        )}
+                        {isTrial && (
+                          <span style={{ position: 'absolute', top: 2, right: 2, fontSize: 11 }}>🎁</span>
+                        )}
+                      </div>
+                      <span>{f.name[lang]}</span>
+                    </button>
+                  );
+                });
+              })()}
             </div>
           </div>
 
