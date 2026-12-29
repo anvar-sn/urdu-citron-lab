@@ -57,7 +57,7 @@ export async function configureBotMenu(token: string, webappUrl: string) {
   await tgCall(token, 'setMyCommands', {
     commands: [
       { command: 'start', description: '🚀 Sun’iy Intellekt Laboratoriyasi — Boshlash' },
-      { command: 'top', description: '🏆 UrDU TOP-20 Reyting / Рейтинг' },
+      { command: 'top', description: '🏆 Urganch Davlat Universiteti TOP-20 Reyting / Рейтинг' },
       { command: 'stats', description: '📊 Mening natijalarim / Моя статистика' },
       { command: 'help', description: '📘 3D Lab & 1v1 Duel qo‘llanmasi / Помощь' },
       { command: 'id', description: '🆔 Mening Telegram ID raqamim / Мой ID' },
@@ -67,17 +67,17 @@ export async function configureBotMenu(token: string, webappUrl: string) {
   await tgCall(token, 'setMyDescription', {
     description:
       '🏛 Urganch Davlat Universiteti (1935) · Sun’iy Intellekt Laboratoriyasi — Release 3.0\n\n' +
-      'Talaba dasturchi pasportingiz, 3D Laboratoriya (Unitree Go2, Avtonom Dronlar, Gumanoid va Sapyor-Robot), 1v1 Kod Dueli va UrDU Do‘koni!\n\n' +
+      'Talaba dasturchi pasportingiz, 3D Laboratoriya (Unitree Go2, Avtonom Dronlar, Gumanoid va Sapyor-Robot), 1v1 Kod Dueli va Urganch Davlat Universiteti Do‘koni!\n\n' +
       '«Start» tugmasini bosing — tilni tanlang va ilovani oching.',
   });
   await tgCall(token, 'setMyShortDescription', {
-    short_description: 'UrDU 1935 · Sun’iy Intellekt Laboratoriyasi — Release 3.0',
+    short_description: 'Urganch Davlat Universiteti 1935 · Sun’iy Intellekt Laboratoriyasi — Release 3.0',
   });
   if (webappUrl.startsWith('https://')) {
     await tgCall(token, 'setChatMenuButton', {
       menu_button: {
         type: 'web_app',
-        text: '🎮 UrDU LAB',
+        text: '🎮 Urganch Davlat Universiteti LAB',
         web_app: { url: webappUrl },
       },
     });
@@ -94,8 +94,8 @@ function buildWelcomeText(_firstName: string, lang: BotLang, _webappUrl: string,
     );
   }
   return (
-    `<b>Release 3.0</b> — UrDU · Sun’iy Intellekt Laboratoriyasi.\n\n` +
-    `Yig‘ilish 99,9 % da to‘xtab qoldi: tunda kampusga baglar bostirib kirdi. Zonalarda topshiriqlarni bajar, bitlar yig‘, qahramoningni 3.0 darajaga ko‘tar — va relizni birga ishga tushiramiz. Bitlarni UrDU do‘konida sovg‘alarga almashtir.\n` +
+    `<b>Release 3.0</b> — Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi.\n\n` +
+    `Yig‘ilish 99,9 % da to‘xtab qoldi: tunda kampusga baglar bostirib kirdi. Zonalarda topshiriqlarni bajar, bitlar yig‘, qahramoningni 3.0 darajaga ko‘tar — va relizni birga ishga tushiramiz. Bitlarni Urganch Davlat Universiteti do‘konida sovg‘alarga almashtir.\n` +
     (refBy ? `\n🤝 <b>${refBy}</b> taklifi: kirishda +5 Bit bonus.\n` : '') +
     `\nPastdagi tugmani bos. Ilova qayerdan boshlashni o‘zi ko‘rsatadi.`
   );
@@ -137,7 +137,7 @@ async function sendStartIntroVideoCard(
   const markup = buildMainKeyboard(lang, webappUrl, refCode);
 
   if (webappUrl.startsWith('https://')) {
-    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd6`;
+    const videoUrl = `${webappUrl.replace(/\/$/, '')}/assets/video/intro-${lang === 'RU' ? 'ru' : 'uz'}.mp4?v=hd7`;
     try {
       const vidRes = (await tgCall(token, 'sendVideo', {
         chat_id: chatId,
@@ -211,7 +211,7 @@ async function sendTopBoard(token: string, chatId: number, lang: BotLang, _pool?
       text:
         (lang === 'RU'
           ? `🏆 <b>УрГУ · Лаборатория искусственного интеллекта — Реальный ТОП-${realData.leaderboard.length}</b>\n\n`
-          : `🏆 <b>UrDU · Sun’iy Intellekt Laboratoriyasi — Real TOP-${realData.leaderboard.length} Reyting</b>\n\n`) +
+          : `🏆 <b>Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi — Real TOP-${realData.leaderboard.length} Reyting</b>\n\n`) +
         board,
       parse_mode: 'HTML',
     });
@@ -222,7 +222,7 @@ async function sendTopBoard(token: string, chatId: number, lang: BotLang, _pool?
     text:
       lang === 'RU'
         ? `🏆 <b>УрГУ · Лаборатория искусственного интеллекта — Реальный Рейтинг</b>\n\nПока никто не завершил первое задание. Откройте игру через /start и станьте #1!`
-        : `🏆 <b>UrDU · Sun’iy Intellekt Laboratoriyasi — Real Reyting</b>\n\nHozircha hali hech kim ro‘yxatdan o‘tib o‘yin boshlamagan. /start orqali kirib birinchi #1 o‘rinni egallang!`,
+        : `🏆 <b>Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi — Real Reyting</b>\n\nHozircha hali hech kim ro‘yxatdan o‘tib o‘yin boshlamagan. /start orqali kirib birinchi #1 o‘rinni egallang!`,
     parse_mode: 'HTML',
   });
 }
@@ -442,7 +442,7 @@ export async function handleTelegramUpdate(
     // Step 1: Ultra-clean UZ / RU language selector -> Step 2 sends ONLY the voiced intro video + single open button!
     await tgCall(token, 'sendMessage', {
       chat_id: chatId,
-      text: `🏛 <b>Release 3.0 · UrDU</b>\n\nTilni tanlang / Выберите язык:`,
+      text: `🏛 <b>Release 3.0 · Urganch Davlat Universiteti</b>\n\nTilni tanlang / Выберите язык:`,
       parse_mode: 'HTML',
       reply_markup: {
         inline_keyboard: [
@@ -474,7 +474,7 @@ export async function handleTelegramUpdate(
           text:
             lang === 'RU'
               ? `📊 <b>${st.displayName} — Прогресс УрГУ · Лаборатория искусственного интеллекта</b>\n\n⚡ Всего XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Баланс: <b>${senderIsAdmin ? '∞ Бит (Админ)' : `${st.bits} Бит`}</b>\n🤖 3D-комнат: <b>${st.completedRooms}</b> • ⚔️ Боссы: <b>${st.defeatedBosses}/5</b>`
-              : `📊 <b>${st.displayName} — UrDU · Sun’iy Intellekt Laboratoriyasi</b>\n\n⚡ Jami XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Balans: <b>${senderIsAdmin ? '∞ Bit (Admin)' : `${st.bits} Bit`}</b>\n🤖 3D xonalar: <b>${st.completedRooms} ta</b> • ⚔️ Bosslar: <b>${st.defeatedBosses}/5</b>`,
+              : `📊 <b>${st.displayName} — Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi</b>\n\n⚡ Jami XP: <b>${st.xp} XP</b> (LVL ${st.lvl.toFixed(1)})\n🪙 Balans: <b>${senderIsAdmin ? '∞ Bit (Admin)' : `${st.bits} Bit`}</b>\n🤖 3D xonalar: <b>${st.completedRooms} ta</b> • ⚔️ Bosslar: <b>${st.defeatedBosses}/5</b>`,
           parse_mode: 'HTML',
         });
         return;
@@ -504,7 +504,7 @@ if (isDirectRun) {
     console.error('❌ TELEGRAM_BOT_TOKEN .env faylda ko‘rsatilmagan.');
     process.exit(1);
   }
-  console.log('🤖 UrDU · Sun’iy Intellekt Lab Telegram Bot (UZ/RU polling) ishga tushdi...');
+  console.log('🤖 Urganch Davlat Universiteti · Sun’iy Intellekt Lab Telegram Bot (UZ/RU polling) ishga tushdi...');
   configureBotMenu(token, webappUrl).catch(() => {});
   let offset = 0;
   const poll = async () => {

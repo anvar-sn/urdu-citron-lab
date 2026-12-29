@@ -146,9 +146,9 @@ export const HALL_BIOME_LIST: HallBiomeMeta[] = [
     icon: '🌌',
     prefix: 'OBS',
     accentHex: '#f472b6',
-    banner: 'UrDU 1935 • 3.0',
+    banner: 'Urganch Davlat Universiteti 1935 • 3.0',
     defaultRobot: 'dog',
-    name: { UZ: '6-Qavat • UrDU 1935 Observatoriya', RU: '6 Этаж • Обсерватория УрГУ' },
+    name: { UZ: '6-Qavat • Urganch Davlat Universiteti 1935 Observatoriya', RU: '6 Этаж • Обсерватория УрГУ' },
     tagline: { UZ: 'Barcha robotlar va yakuniy Reliz 3.0 yadrosi', RU: 'Все роботы и финальное Ядро Релиза 3.0' },
   },
 ];
@@ -1729,7 +1729,7 @@ export function getLevelById(id: number): Level {
               ? { UZ: `ESP32 IoT Plata + Rele #${safeId} 🔌`, RU: `ESP32 IoT Плата + Реле #${safeId} 🔌` }
               : archetype === 4
                 ? { UZ: `Server Kabeli va RAID #${safeId} 💾`, RU: `Кабель и Сервер RAID #${safeId} 💾` }
-                : { UZ: `UrDU 3.0 Yadro + Bazaga qaytish #${safeId} 🌌`, RU: `Ядро УрГУ 3.0 + Возврат #${safeId} 🌌` };
+                : { UZ: `Urganch Davlat Universiteti 3.0 Yadro + Bazaga qaytish #${safeId} 🌌`, RU: `Ядро УрГУ 3.0 + Возврат #${safeId} 🌌` };
 
     const objectiveMap =
       archetype === 0

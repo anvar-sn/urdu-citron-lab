@@ -1160,7 +1160,7 @@ export function ItFightersGame({
             ← {t('Topshiriqlar', 'Квесты')}
           </button>
           <div className="minigame-title-wrap">
-            <img src="/assets/urdu-mark.png" alt="UrDU" className="urdu-mark-logo sm" />
+            <img src="/assets/urdu-mark.png" alt="Urganch Davlat Universiteti" className="urdu-mark-logo sm" />
             <span className="arcade-logo-title">IT FIGHTERS</span>
             <span className="mini-sub">
               {t(`Bosslar: ${defeatedIds.length}/5 • 🔥${bestStreak}`, `Боссы: ${defeatedIds.length}/5 • 🔥${bestStreak}`)}

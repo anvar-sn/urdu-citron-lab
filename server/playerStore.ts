@@ -73,9 +73,9 @@ export async function handlePlayerPost(body: Record<string, unknown>): Promise<{
     return { status: 400, body: { ok: false, error: 'playerKey required' } };
   }
 
-  const displayName = String(body.displayName || '').trim().slice(0, 40) || 'UrDU Talaba';
+  const displayName = String(body.displayName || '').trim().slice(0, 40) || 'Urganch Davlat Universiteti Talaba';
   const username = body.username ? String(body.username).trim().replace(/^@/, '').slice(0, 40) : null;
-  const studentGroup = String(body.studentGroup || 'UrDU Talaba').trim().slice(0, 60);
+  const studentGroup = String(body.studentGroup || 'Urganch Davlat Universiteti Talaba').trim().slice(0, 60);
   const heroId = String(body.heroId || 'casual').trim().slice(0, 32);
   const xp = Math.max(0, Math.min(100000, Math.round(Number(body.xp) || 0)));
   const bits = Math.max(0, Math.min(999999, Math.round(Number(body.bits) || 0)));
@@ -219,7 +219,7 @@ export async function getRealLeaderboardData(limit = 20): Promise<{
           id: String(r.player_key),
           tgId: r.tg_id ? Number(r.tg_id) : null,
           name: String(r.display_name),
-          group: String(r.student_group || 'UrDU'),
+          group: String(r.student_group || 'Urganch Davlat Universiteti'),
           heroId: String(r.hero_id || 'casual'),
           xp: Number(r.xp || 0),
           bits: Number(r.bits || 0),
@@ -282,7 +282,7 @@ export async function getPlayerStatsByTgId(tgId: number): Promise<StoredPlayer |
           tgId: r.tg_id ? Number(r.tg_id) : tgId,
           username: r.username ? String(r.username) : null,
           displayName: String(r.display_name),
-          studentGroup: String(r.student_group || 'UrDU'),
+          studentGroup: String(r.student_group || 'Urganch Davlat Universiteti'),
           heroId: String(r.hero_id || 'casual'),
           xp: Number(r.xp || 0),
           bits: Number(r.bits || 0),

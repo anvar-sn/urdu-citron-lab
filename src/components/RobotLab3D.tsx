@@ -589,11 +589,11 @@ export function RobotLab3D({
             <button type="button" className="mini-back-btn" onClick={onExitToHub}>
               ← {t('Kampus', 'Кампус')}
             </button>
-            <img src="/assets/urdu-mark.png" alt="UrDU" className="urdu-mark-logo" />
+            <img src="/assets/urdu-mark.png" alt="Urganch Davlat Universiteti" className="urdu-mark-logo" />
             <div className="os-user-meta">
               <div className="os-user-name">
                 {settings.playerName}
-                <span className="os-brand-pill">{t('UrDU × CITRON', 'УрГУ × CITRON')}</span>
+                <span className="os-brand-pill">{t('Urganch Davlat Universiteti × CITRON', 'УрГУ × CITRON')}</span>
               </div>
               <div className="os-user-role">
                 {t('Amaliyotchi', 'Стажёр')}
@@ -840,7 +840,7 @@ export function RobotLab3D({
                           ))}
                         </div>
 
-                        {/* 6 Real UrDU Hardware & Robotics 3D Halls */}
+                        {/* 6 Real Urganch Davlat Universiteti Hardware & Robotics 3D Halls */}
                         <div className="campus-halls-grid">
                           {HALL_BIOME_LIST.map(bm => {
                             const targetId = findNextRoomForBiome(bm.id);

@@ -44,8 +44,8 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-invasion.jpg',
     cmd: '$ status --urdu',
     outLines: {
-      UZ: ['! ERROR: 5 dark bosses in UrDU', '> Imlo Qotili • Null Malika • Dedlayn'],
-      RU: ['! ERROR: 5 dark bosses in UrDU', '> Жнец • Королева Нуля • Дедлайн'],
+      UZ: ['! ERROR: 5 dark bosses in Urganch Davlat Universiteti', '> Imlo Qotili • Null Malika • Dedlayn'],
+      RU: ['! ERROR: 5 dark bosses in Urganch Davlat Universiteti', '> Жнец • Королева Нуля • Дедлайн'],
     },
     outTone: 'danger',
     subtitle: {
@@ -74,7 +74,7 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-duck-summon.jpg',
     cmd: '$ sudo ./install hero',
     outLines: {
-      UZ: ['duck: authorized ✓', 'target: UrDU talaba qahramoni'],
+      UZ: ['duck: authorized ✓', 'target: Urganch Davlat Universiteti talaba qahramoni'],
       RU: ['duck: authorized ✓', 'target: студент-герой УрГУ'],
     },
     outTone: 'mint',
@@ -104,7 +104,7 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-celebration.jpg',
     cmd: '$ git push urdu-release-3.0',
     outLines: {
-      UZ: ['build: 100,0 % ✓', '> UrDU · Sun’iy Intellekt Laboratoriyasi'],
+      UZ: ['build: 100,0 % ✓', '> Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi'],
       RU: ['build: 100,0 % ✓', '> УрГУ · Лаборатория искусственного интеллекта'],
     },
     outTone: 'mint',
@@ -432,11 +432,11 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
   if (mode === 'gate') {
     return (
       <div className="cine-gate-root">
-        <img src="/assets/intro-urdu-night.jpg" alt="UrDU 1935 Campus" className="cine-gate-bg" />
+        <img src="/assets/intro-urdu-night.jpg" alt="Urganch Davlat Universiteti 1935 Campus" className="cine-gate-bg" />
         <div className="cine-gate-vignette" />
 
         <div className="cine-gate-top">
-          <img src="/assets/urdu-logo-light.png" alt="UrDU 1935" className="cine-gate-logo" />
+          <img src="/assets/urdu-logo-light.png" alt="Urganch Davlat Universiteti 1935" className="cine-gate-logo" />
           <button type="button" className="cine-close-circle" onClick={handleExit} aria-label="Close">
             ×
           </button>
@@ -447,7 +447,7 @@ export function CinematicIntro({ lang, sound, onSelectLang, onToggleLang, onFini
           <div className="cine-gate-pct">99,9 %</div>
           <p className="cine-gate-desc">
             {t(
-              'UrDU · Sun’iy Intellekt Laboratoriyasi 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — ovoz bilan.',
+              'Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — ovoz bilan.',
               'Сборка УрГУ · Лаборатория искусственного интеллекта 3.0 почти готова. Почти. Посмотри, что случилось этой ночью в университете — со звуком.'
             )}
           </p>

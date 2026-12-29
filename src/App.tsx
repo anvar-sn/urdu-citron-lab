@@ -411,7 +411,7 @@ export function App() {
   useEffect(() => {
     document.title =
       lang === 'UZ'
-        ? 'UrDU 1935 × CITRON LAB — Dasturlash Platformasi'
+        ? 'Urganch Davlat Universiteti 1935 × CITRON LAB — Dasturlash Platformasi'
         : 'УрГУ 1935 × CITRON LAB — Платформа программирования';
     document.documentElement.lang = lang === 'UZ' ? 'uz' : 'ru';
   }, [lang]);
@@ -872,7 +872,7 @@ export function App() {
         stock: 25,
         icon: '🎁',
         image: SHOP_PRESET_IMAGES[0].url,
-        tag: { UZ: 'Yangi • UrDU', RU: 'Новинка • УрГУ' },
+        tag: { UZ: 'Yangi • Urganch Davlat Universiteti', RU: 'Новинка • УрГУ' },
         hidden: false,
         isCustom: true,
       },
@@ -893,11 +893,11 @@ export function App() {
       ...d,
       name: { UZ: nameUz, RU: nameRu },
       desc: {
-        UZ: d.desc.UZ.trim() || d.desc.RU.trim() || 'UrDU maxsus mahsuloti',
+        UZ: d.desc.UZ.trim() || d.desc.RU.trim() || 'Urganch Davlat Universiteti maxsus mahsuloti',
         RU: d.desc.RU.trim() || d.desc.UZ.trim() || 'Специальный товар УрГУ',
       },
       tag: {
-        UZ: d.tag.UZ.trim() || 'UrDU Do‘kon',
+        UZ: d.tag.UZ.trim() || 'Urganch Davlat Universiteti Do‘kon',
         RU: d.tag.RU.trim() || d.tag.UZ.trim() || 'Лавка УрГУ',
       },
       price: Math.max(0, Math.round(Number(d.price) || 0)),
@@ -1056,8 +1056,8 @@ export function App() {
             setCloudBoard(
               data.leaderboard.map((row, idx) => {
                 const xpVal = Number(row.xp ?? row.total_xp ?? 0);
-                const nameVal = row.name || row.display_name || 'UrDU Talaba';
-                const grpVal = row.group || 'UrDU • Telegram';
+                const nameVal = row.name || row.display_name || 'Urganch Davlat Universiteti Talaba';
+                const grpVal = row.group || 'Urganch Davlat Universiteti • Telegram';
                 return {
                   id: row.id || `cloud-${idx}-${nameVal}`,
                   name: nameVal,
@@ -1154,7 +1154,7 @@ export function App() {
     const inviteUrl = `${base}?ref=${refTag}`;
     const shareText =
       lang === 'UZ'
-        ? `🏛 UrDU × CITRON LAB! 3D Robot Lab, 1v1 Do‘st bilan kod dueli va Qizil LVL 3 qahramonlar — mening havolam bilan kirib +5 Bit ol: ${inviteUrl}`
+        ? `🏛 Urganch Davlat Universiteti × CITRON LAB! 3D Robot Lab, 1v1 Do‘st bilan kod dueli va Qizil LVL 3 qahramonlar — mening havolam bilan kirib +5 Bit ol: ${inviteUrl}`
         : `🏛 УрГУ × CITRON LAB! 3D Робот-лаб, 1v1 код-дуэль и Красный LVL 3 — заходи по ссылке и получи +5 Бит: ${inviteUrl}`;
 
     if (navigator.clipboard?.writeText) {
@@ -1327,7 +1327,7 @@ export function App() {
       ctx.fill();
     });
 
-    // Official UrDU 1935 Logo + CITRON LAB branding in top bar
+    // Official Urganch Davlat Universiteti 1935 Logo + CITRON LAB branding in top bar
     let brandX = 140;
     if (logoImg) {
       const lh = 44;
@@ -1357,7 +1357,7 @@ export function App() {
     ctx.fillStyle = accent;
     ctx.font = '800 15px monospace';
     ctx.fillText(
-      lang === 'UZ' ? 'TALABA DASTURCHI PASPORTI  //  UrDU 1935' : 'ПАСПОРТ СТУДЕНТА-РАЗРАБОТЧИКА  //  УрГУ 1935',
+      lang === 'UZ' ? 'TALABA DASTURCHI PASPORTI  //  Urganch Davlat Universiteti 1935' : 'ПАСПОРТ СТУДЕНТА-РАЗРАБОТЧИКА  //  УрГУ 1935',
       LX,
       146
     );
@@ -1477,7 +1477,7 @@ export function App() {
         border: 'rgba(250, 204, 21, 0.35)',
       },
       {
-        label: lang === 'UZ' ? 'UrDU REYTING' : 'РЕЙТИНГ УрГУ',
+        label: lang === 'UZ' ? 'Urganch Davlat Universiteti REYTING' : 'РЕЙТИНГ УрГУ',
         val: `TOP #${myRank}`,
         col: '#c084fc',
         border: 'rgba(192, 132, 252, 0.35)',
@@ -1764,14 +1764,14 @@ export function App() {
       lastChestDate: today,
       bits: prev.bits + 3,
       bitLedger: [
-        { time: nowTimeStr(), delta: 3, reason: { UZ: 'Kunlik UrDU sandig‘i (1×/kun)', RU: 'Ежедневный сундук УрГУ (1×/день)' } },
+        { time: nowTimeStr(), delta: 3, reason: { UZ: 'Kunlik Urganch Davlat Universiteti sandig‘i (1×/kun)', RU: 'Ежедневный сундук УрГУ (1×/день)' } },
         ...prev.bitLedger,
       ].slice(0, 30),
       feed: [
         {
           time: nowTimeStr(),
           user: prev.settings.playerName,
-          text: { UZ: 'Kunlik UrDU sandig‘ini ochdi', RU: 'Открыл сундук УрГУ' },
+          text: { UZ: 'Kunlik Urganch Davlat Universiteti sandig‘ini ochdi', RU: 'Открыл сундук УрГУ' },
           bits: 3,
         },
         ...prev.feed,
@@ -2162,7 +2162,7 @@ export function App() {
   }
 
   // ============================================================================
-  // MAIN SUPER APP HUB (UrDU 1935 × CITRON LAB)
+  // MAIN SUPER APP HUB (Urganch Davlat Universiteti 1935 × CITRON LAB)
   // ============================================================================
 
   const visibleCampusQuests = CAMPUS_QUESTS.filter(q => {
@@ -2218,7 +2218,7 @@ export function App() {
             <button
               type="button"
               className="hub-ctrl-btn top-rank-btn"
-              title={t('UrDU TOP-20 Reyting', 'Рейтинг УрГУ ТОП-20')}
+              title={t('Urganch Davlat Universiteti TOP-20 Reyting', 'Рейтинг УрГУ ТОП-20')}
               onClick={() => {
                 playClick(save.settings.sound);
                 setLeaderboardOpen(true);
@@ -2337,8 +2337,8 @@ export function App() {
                   <div className="duck-tip-title"># {t('release 3.0 • kirish', 'release 3.0 • интро')}</div>
                   <p>
                     {t(
-                      'UrDU × CITRON LAB Release 3.0 qanday boshlanganini ko‘rmoqchimisiz? Qahramoningizni LVL 2 va Qizil LVL 3 ga ko‘tarib 100% relizni ishga tushiring!',
-                      'Хотите посмотреть интро UrDU × CITRON LAB Release 3.0? Прокачайте героя до LVL 2 и Красного LVL 3 и запустите релиз на 100%!'
+                      'Urganch Davlat Universiteti × CITRON LAB Release 3.0 qanday boshlanganini ko‘rmoqchimisiz? Qahramoningizni LVL 2 va Qizil LVL 3 ga ko‘tarib 100% relizni ishga tushiring!',
+                      'Хотите посмотреть интро Urganch Davlat Universiteti × CITRON LAB Release 3.0? Прокачайте героя до LVL 2 и Красного LVL 3 и запустите релиз на 100%!'
                     )}
                   </p>
                   <button
@@ -2357,7 +2357,7 @@ export function App() {
               {/* Release 3.0 Segmented 28-Block Campus Progress Bar (Screenshot #2!) */}
               <div className="release-bar-card">
                 <div className="release-bar-top">
-                  <span>{t('UrDU Release 3.0 umumiy yig‘ilishi', 'Общая сборка УрГУ Release 3.0')}</span>
+                  <span>{t('Urganch Davlat Universiteti Release 3.0 umumiy yig‘ilishi', 'Общая сборка УрГУ Release 3.0')}</span>
                   <strong>{releasePct} %</strong>
                 </div>
                 <div className="release-segs">
@@ -2578,7 +2578,7 @@ export function App() {
                 >
                   <span>🏆</span>
                   <div>
-                    <strong>{t('UrDU TOP-20 Reyting', 'ТОП-20 Рейтинг УрГУ')}</strong>
+                    <strong>{t('Urganch Davlat Universiteti TOP-20 Reyting', 'ТОП-20 Рейтинг УрГУ')}</strong>
                     <small>{t(`Sizning o‘rningiz: #${myRank}`, `Ваше место: #${myRank}`)}</small>
                   </div>
                   <span className="mint-txt">→</span>
@@ -2674,7 +2674,7 @@ export function App() {
                 <div className="hero-term-body">
                   <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', lineHeight: 1.55 }}>
                     {t(
-                      'Qahramon kartochkangni stiker yoki beyj sifatida yuklab olishing va UrDU CITRON LAB tadbirida chop ettirishing mumkin.',
+                      'Qahramon kartochkangni stiker yoki beyj sifatida yuklab olishing va Urganch Davlat Universiteti CITRON LAB tadbirida chop ettirishing mumkin.',
                       'Скачай свою карточку героя как цифровой бейдж или распечатай её на стойке УрГУ CITRON LAB.'
                     )}
                   </p>
@@ -2696,7 +2696,7 @@ export function App() {
                   </div>
                   <div className="print-note-box">
                     {t(
-                      'Kartochka UrDU talaba beyji vazifasini bajaradi — haqiqiy isming va guruhing ko‘rinadi.',
+                      'Kartochka Urganch Davlat Universiteti talaba beyji vazifasini bajaradi — haqiqiy isming va guruhing ko‘rinadi.',
                       'Карточка служит бейджем студента УрГУ — на ней отображаются твоё имя, уровень и статы.'
                     )}
                   </div>
@@ -2880,7 +2880,7 @@ export function App() {
 
             {questView === 'map' && (
               <div className="campus-map-box">
-                <div className="campus-map-title">🗺 {t('UrDU × CITRON LAB — Kampus xaritasi', 'УрГУ × CITRON LAB — Карта кампуса')}</div>
+                <div className="campus-map-title">🗺 {t('Urganch Davlat Universiteti × CITRON LAB — Kampus xaritasi', 'УрГУ × CITRON LAB — Карта кампуса')}</div>
                 <div className="campus-map-grid">
                   <button type="button" className="map-room" onClick={() => setActiveApp('robot3d')}>
                     <span className="map-tag">{t('1-QAVAT • S-021–S-∞', '1 ЭТАЖ • S-021–S-∞')}</span>
@@ -3030,7 +3030,7 @@ export function App() {
                   size={238}
                 />
                 <span className="qr-center-logo">
-                  <img src="/assets/urdu-mark.png" alt="UrDU" />
+                  <img src="/assets/urdu-mark.png" alt="Urganch Davlat Universiteti" />
                 </span>
               </div>
 
@@ -3255,7 +3255,7 @@ export function App() {
             )}
 
             <div className="auction-strip">
-              <strong>{t('UrDU Auksion · 17:45 · konferens-zal', 'Аукцион УрГУ · 17:45 · конференц-зал')}</strong>
+              <strong>{t('Urganch Davlat Universiteti Auksion · 17:45 · konferens-zal', 'Аукцион УрГУ · 17:45 · конференц-зал')}</strong>
               <span>{t('lotlar ↓', 'лоты ↓')}</span>
             </div>
 
@@ -3632,7 +3632,7 @@ export function App() {
         );
       })()}
 
-      {/* 🏆 UrDU TOP-20 LEADERBOARD MODAL */}
+      {/* 🏆 Urganch Davlat Universiteti TOP-20 LEADERBOARD MODAL */}
       {leaderboardOpen && (
         <div className="modal-backdrop" onClick={() => setLeaderboardOpen(false)}>
           <div className="heroes-modal lb-modal" onClick={e => e.stopPropagation()}>
@@ -3640,7 +3640,7 @@ export function App() {
               <div className="mac-dots">
                 <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
               </div>
-              <span className="heroes-path">🏆 {t('UrDU × CITRON LAB — TOP-20 Reyting', 'УрГУ × CITRON LAB — ТОП-20 Рейтинг')}</span>
+              <span className="heroes-path">🏆 {t('Urganch Davlat Universiteti × CITRON LAB — TOP-20 Reyting', 'УрГУ × CITRON LAB — ТОП-20 Рейтинг')}</span>
               <button type="button" className="heroes-close" onClick={() => setLeaderboardOpen(false)}>×</button>
             </div>
             <div className="heroes-modal-body">
@@ -4041,7 +4041,7 @@ export function App() {
                           <code>ID: {entry.tgId}</code>
                           {entry.username && <span className="ar-user">@{entry.username}</span>}
                         </div>
-                        <small>{entry.label || (isOwner ? 'Anvarbek (Bosh Admin)' : 'UrDU Admin')}</small>
+                        <small>{entry.label || (isOwner ? 'Anvarbek (Bosh Admin)' : 'Urganch Davlat Universiteti Admin')}</small>
                       </div>
                       {isOwner ? (
                         <span className="ar-super-lock">🔒 {t('Bosh Admin', 'Владелец')}</span>
@@ -4083,7 +4083,7 @@ export function App() {
                     'QR — твой личный паспорт студента с автообновлением каждые 30 секунд и 6-значным кодом.'
                   )
                 : t(
-                    'Do‘kon — Bitlarni UrDU merch, +1 Lab bonus ball, deadline uzaytirish va yangi qahramonlarga almashtirish joyi.',
+                    'Do‘kon — Bitlarni Urganch Davlat Universiteti merch, +1 Lab bonus ball, deadline uzaytirish va yangi qahramonlarga almashtirish joyi.',
                     'Лавка — обменивай Биты на мерч УрГУ, +1 бонус-балл на лабах, продление дедлайна и новых героев.'
                   );
 
@@ -4229,8 +4229,8 @@ export function App() {
                 </div>
 
                 <div className="man-brand-foot">
-                  <img src="/assets/urdu-logo-light.png" alt="UrDU 1935" style={{ height: 32, objectFit: 'contain' }} />
-                  <span>release 3.0 · UrDU × CITRON LAB · v3.0</span>
+                  <img src="/assets/urdu-logo-light.png" alt="Urganch Davlat Universiteti 1935" style={{ height: 32, objectFit: 'contain' }} />
+                  <span>release 3.0 · Urganch Davlat Universiteti × CITRON LAB · v3.0</span>
                 </div>
               </div>
             </div>
@@ -4265,7 +4265,7 @@ export function App() {
           {
             targetTab: 'shop',
             text: {
-              UZ: 'Do‘kon: yig‘ilgan Bitlarga UrDU merch, +1 Lab bonus ball va elita qahramonlarni ol! ☆ bosib maqsad belgilash mumkin.',
+              UZ: 'Do‘kon: yig‘ilgan Bitlarga Urganch Davlat Universiteti merch, +1 Lab bonus ball va elita qahramonlarni ol! ☆ bosib maqsad belgilash mumkin.',
               RU: 'Лавка: обменивай Биты на мерч УрГУ, +1 бонус-балл и элитных героев! Жми ☆, чтобы поставить цель.',
             },
           },

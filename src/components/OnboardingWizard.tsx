@@ -78,7 +78,7 @@ export function OnboardingWizard({
     const chosenStarter = selectedHero.priceBits === 0 ? selectedHero.id : starterHeroes[0].id;
     onComplete({
       playerName: name.trim() || 'Anvarbek',
-      studentGroup: group.trim() || t('UrDU Talabasi', 'Студент УрГУ'),
+      studentGroup: group.trim() || t('Urganch Davlat Universiteti Talabasi', 'Студент УрГУ'),
       codeLang,
       heroId: chosenStarter,
       startTour,
@@ -142,11 +142,11 @@ export function OnboardingWizard({
           </div>
         </div>
 
-        {/* STEP 1/6: 01 / PROFILE — UrDU Logo, Student Name, Group & Main Language */}
+        {/* STEP 1/6: 01 / PROFILE — Urganch Davlat Universiteti Logo, Student Name, Group & Main Language */}
         {step === 1 && (
           <div className="onb-body">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <img src="/assets/urdu-logo-light.png" alt="UrDU 1935" style={{ height: 42, objectFit: 'contain' }} />
+              <img src="/assets/urdu-logo-light.png" alt="Urganch Davlat Universiteti 1935" style={{ height: 42, objectFit: 'contain' }} />
               <button
                 type="button"
                 className="hub-ctrl-btn"
@@ -164,7 +164,7 @@ export function OnboardingWizard({
             <h2>{t('Talaba profilini sozla', 'Настрой профиль студента')}</h2>
             <p className="onb-sub">
               {t(
-                'UrDU × CITRON LAB reytingi, QR pasport va sertifikatda ko‘rinadigan ma’lumotlaringni kirit:',
+                'Urganch Davlat Universiteti × CITRON LAB reytingi, QR pasport va sertifikatda ko‘rinadigan ma’lumotlaringni kirit:',
                 'Укажи данные для рейтинга УрГУ × CITRON LAB, QR-паспорта и сертификатов:'
               )}
             </p>
@@ -410,7 +410,7 @@ export function OnboardingWizard({
             <h2 style={{ alignSelf: 'flex-start' }}>{t('Bitlar merch va imtiyozlarga almashtiriladi', 'Биты меняются на мерч и бонусы')}</h2>
             <p className="onb-sub" style={{ textAlign: 'left' }}>
               {t(
-                '1 bayt = 8 bit. Narxlar — «Do‘kon» bo‘limida. Qahramonlar, UrDU merch va +1 Lab bonus ballarini to‘plagan Bitlaringga olasan!',
+                '1 bayt = 8 bit. Narxlar — «Do‘kon» bo‘limida. Qahramonlar, Urganch Davlat Universiteti merch va +1 Lab bonus ballarini to‘plagan Bitlaringga olasan!',
                 '1 байт = 8 бит. Все цены — в «Лавке». Обменивай Биты на героев, мерч УрГУ и +1 бонус-балл на лабораторных!'
               )}
             </p>
