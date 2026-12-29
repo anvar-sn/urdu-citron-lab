@@ -3400,7 +3400,7 @@ export function App() {
                       playClick(save.settings.sound);
                     }}
                   >
-                    😈 {t('Yovuz Anime (3D)', 'Тёмные Аниме')} ({effectiveHeroes.filter(x => x.faction === 'villain').length})
+                    😈 {t('Yovuz qahramonlar', 'Тёмные герои')} ({effectiveHeroes.filter(x => x.faction === 'villain').length})
                   </button>
                 </div>
 
@@ -3540,7 +3540,7 @@ export function App() {
                       playClick(save.settings.sound);
                     }}
                   >
-                    😈 {t('Yovuz Anime Qahramonlar', 'Тёмные Аниме Боссы')}
+                    😈 {t('Yovuz qahramonlar', 'Тёмные боссы')}
                   </button>
                 </div>
 
@@ -3578,7 +3578,7 @@ export function App() {
                     <span>--class {previewHero.weaponTag[lang].toLowerCase()}</span>
                   </div>
                   <div className="hero-evo-kicker">
-                    # {previewHero.faction === 'villain' ? t('Qorong‘u Anime Evolyutsiya (LVL 1 → LVL 3)', 'Тёмная Аниме Эволюция (LVL 1 → LVL 3)') : t('U qanday o‘sadi (LVL 1 → LVL 3)', 'Как он растёт (LVL 1 → LVL 3)')}
+                    # {previewHero.faction === 'villain' ? t('Qorong‘u Evolyutsiya (LVL 1 → LVL 3)', 'Тёмная Эволюция (LVL 1 → LVL 3)') : t('U qanday o‘sadi (LVL 1 → LVL 3)', 'Как он растёт (LVL 1 → LVL 3)')}
                   </div>
 
                   <div className="hero-evo-stages">

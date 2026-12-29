@@ -137,7 +137,7 @@ export const HEROES: HeroDef[] = [
     id: 'villain_reaper',
     faction: 'villain',
     name: { UZ: 'Syntax Reaper', RU: 'Жнец Синтаксиса' },
-    role: { UZ: 'Yovuz Anime Assasin', RU: 'Тёмный Аниме-Ассасин' },
+    role: { UZ: 'Yovuz Assasin', RU: 'Тёмный Ассасин' },
     weaponTag: { UZ: 'ZUMRAD TIG‘LAR', RU: 'ИЗУМРУДНЫЕ КЛИНКИ' },
     image: '/assets/villain-syntax-reaper.png',
     imageLvl2: '/assets/villain-syntax-reaper-lvl2.png',
@@ -197,7 +197,7 @@ export const HEROES: HeroDef[] = [
     id: 'villain_monarch',
     faction: 'villain',
     name: { UZ: 'Shadow Monarch 99.9%', RU: 'Владыка Теней 99.9%' },
-    role: { UZ: 'Yakuniy Yovuz Anime Hukmdor', RU: 'Верховный Тёмный Монарх' },
+    role: { UZ: 'Yakuniy Yovuz Hukmdor', RU: 'Верховный Тёмный Монарх' },
     weaponTag: { UZ: 'SOYA QILICHI', RU: 'КОГТИ ТЕНЕЙ' },
     image: '/assets/villain-shadow-monarch.png',
     imageLvl2: '/assets/villain-shadow-monarch-lvl2.png',
@@ -206,7 +206,7 @@ export const HEROES: HeroDef[] = [
     baseAtk: 34,
     baseMana: 28,
     priceBits: 145,
-    perk: { UZ: '👑 +18 ATK / +14 MANA • Afsonaviy Yovuz Anime LVL 3!', RU: '👑 +18 ATK / +14 MANA • Легендарный Тёмный LVL 3!' },
+    perk: { UZ: '👑 +18 ATK / +14 MANA • Afsonaviy Yovuz Qahramon LVL 3!', RU: '👑 +18 ATK / +14 MANA • Легендарный Тёмный LVL 3!' },
   },
 ];
 
@@ -380,7 +380,7 @@ export const TYPE_FIGHT_BOSSES: TypeBossDef[] = [
     tierColor: '#f44e5a',
     name: { UZ: 'Shadow Monarch 99.9% (Dedlayn)', RU: 'Владыка Теней 99.9% (Дедлайн)' },
     desc: {
-      UZ: 'Final anime boss. Har doim 23:59 da qorong‘u chaqmoq bilan keladi. Uni faqat benuqson tezlik bilan yengish mumkin!',
+      UZ: 'Final yovuz boss. Har doim 23:59 da qorong‘u chaqmoq bilan keladi. Uni faqat benuqson tezlik bilan yengish mumkin!',
       RU: 'Финальный тёмный монарх. Всегда приходит в 23:59. Победить его можно только идеальной скоростью!',
     },
     cpm: 215,

@@ -89,12 +89,12 @@ const SCENES: IntroSceneSpec[] = [
     bgImage: '/assets/intro-floors.jpg',
     cmd: 'zones -> bits -> LVL 3.0',
     outLines: {
-      UZ: ['bits: +10 • QIZIL LVL 3.0', '> barcha anime bosslarni mag‘lub et!'],
+      UZ: ['bits: +10 • QIZIL LVL 3.0', '> barcha yovuz bosslarni mag‘lub et!'],
       RU: ['bits: +10 • КРАСНЫЙ LVL 3.0', '> победи главных тёмных боссов!'],
     },
     outTone: 'gold',
     subtitle: {
-      UZ: 'Zonalardan o‘t, bit yig‘, 3-darajali qizil elita kuchini uyg‘ot va yovuz anime bosslarni mag‘lub et!',
+      UZ: 'Zonalardan o‘t, bit yig‘, 3-darajali qizil elita kuchini uyg‘ot va yovuz bosslarni mag‘lub et!',
       RU: 'Проходи зоны, собирай биты, открой силу третьего красного уровня и победи главных боссов кампуса!',
     },
   },

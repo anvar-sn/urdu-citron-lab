@@ -252,7 +252,7 @@ export function OnboardingWizard({
             </div>
 
             <div className="install-villain-teaser">
-              <span>😈 {t('5 ta Yovuz Anime Boss & Qahramonlar Do‘konda:', '5 Тёмных Аниме-Боссов и Героев в Лавке:')}</span>
+              <span>😈 {t('5 ta Yovuz Qahramon & Bosslar Do‘konda:', '5 Тёмных Боссов и Героев в Лавке:')}</span>
               <div className="install-villain-avatars">
                 {HEROES.filter(h => h.faction === 'villain').map(v => (
                   <img key={v.id} src={v.image} alt={v.name[lang]} title={v.name[lang]} />
