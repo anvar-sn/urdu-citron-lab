@@ -126,7 +126,7 @@ export function TypingGame({
   const startFight = useCallback(() => {
     finishedRef.current = false;
     setBlockSeed(s => s + 1);
-    setTimeLeft(activeBoss.isEndless ? 30 : 60);
+    setTimeLeft(60);
     setElapsedSec(0);
     setLineIdx(0);
     setCharIdx(0);
@@ -248,11 +248,27 @@ export function TypingGame({
           playPickup(localSound);
 
           if (activeBoss.isEndless) {
-            setTimeLeft(sec => Math.min(60, sec + 6));
+            setTimeLeft(sec => Math.min(90, sec + 8));
             if (nextDone % 4 === 0) {
               onEndlessBit(2, nextDone);
               setStrikeBanner(`🪙 +2 ${t('Bit', 'Бит')}!`);
             }
+          } else if (totalTypedOk >= totalTargetChars && !finishedRef.current) {
+            finishedRef.current = true;
+            setBossHpPct(0);
+            setOutcome('win');
+            playVictory(localSound);
+            const tierEarned = activeBoss.id === 'deadline' ? 3 : activeBoss.id === 'merge' ? 2 : 1;
+            const finalWpm = Math.max(liveWpm, Math.round((totalTypedOk / Math.max(1, elapsedSec)) * 12));
+            onFinishSprint(
+              finalWpm,
+              liveAcc,
+              Math.max(1, nextDone),
+              Math.max(unlockedTiers, tierEarned),
+              activeBoss.id,
+              activeBoss.bitReward
+            );
+            return;
           }
 
           if (lineIdx + 1 < lines.length) {
@@ -290,22 +306,12 @@ export function TypingGame({
         }
 
         if (!activeBoss.isEndless) {
-          const nextBossPct = Math.max(0, 100 - (nextOk / totalTargetChars) * 100);
+          // Keep Boss at 1% until current line is completed with Enter (never ends mid-word!)
+          const rawPct = Math.max(0, 100 - (nextOk / totalTargetChars) * 100);
+          const nextBossPct = rawPct <= 0 ? 1 : rawPct;
           setBossHpPct(nextBossPct);
-          if (nextBossPct <= 0 && !finishedRef.current) {
-            finishedRef.current = true;
-            setOutcome('win');
-            playVictory(localSound);
-            const tierEarned = activeBoss.id === 'deadline' ? 3 : activeBoss.id === 'merge' ? 2 : 1;
-            const finalWpm = Math.max(liveWpm, Math.round((nextOk / Math.max(1, elapsedSec)) * 12));
-            onFinishSprint(
-              finalWpm,
-              liveAcc,
-              Math.max(1, linesCompleted + 1),
-              Math.max(unlockedTiers, tierEarned),
-              activeBoss.id,
-              activeBoss.bitReward
-            );
+          if (rawPct <= 0) {
+            setStrikeBanner(t('⚡ ENTER — NOKAUT!', '⚡ ENTER — НОКАУТ!'));
           }
         } else {
           // Visual wave boss bar loop
