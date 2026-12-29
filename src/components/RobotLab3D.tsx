@@ -749,7 +749,7 @@ export function RobotLab3D({
             <div className="os-window" onClick={e => e.stopPropagation()}>
               <div className="os-window-head">
                 <div className="os-window-title">
-                  {desktopModal === 'tasks' && t('Vazifalar — CITRON LAB 3D (1–10)', 'Задания — CITRON LAB 3D (1–10)')}
+                  {desktopModal === 'tasks' && t('Vazifalar — AI Lab 3D (1–10)', 'Задания — AI Lab 3D (1–10)')}
                   {desktopModal === 'bonus' && t('Bonuslar va yutuqlar', 'Бонусы и достижения')}
                   {desktopModal === 'gallery' && t('Rasmlar — Laboratoriya arxivi', 'Галерея — Архив лаборатории')}
                   {desktopModal === 'guide' && t("Qo'llanma — Algoritmlar va buyruqlar", 'Справка — Алгоритмы и команды')}
@@ -995,7 +995,7 @@ export function RobotLab3D({
                   <div className="finish-summary">
                     <div className="finish-hero">
                       <div className="finish-xp-big">{totalXp}XP</div>
-                      <div className="finish-xp-sub">/ 100XP • CITRON LAB 3D</div>
+                      <div className="finish-xp-sub">/ 100XP • AI Lab 3D</div>
                     </div>
                     <div className="finish-actions">
                       <button type="button" className="btn-ghost" onClick={() => setDesktopModal(null)}>{t('Davom etish', 'Продолжить')}</button>
@@ -1299,7 +1299,7 @@ export function RobotLab3D({
                     <div className="chat-sender">
                       <span>{msg.sender === 'Mushukcha' ? '🐱' : '🧑‍💻'}</span>
                       <span>{msg.sender === 'Mushukcha' ? t('Mushukcha', 'Котик') : t('Kurator', 'Куратор')}</span>
-                      <span className="chat-room-tag">CITRON LAB</span>
+                      <span className="chat-room-tag">Sun’iy Intellekt Laboratoriyasi</span>
                     </div>
                     <p>{msg.text[lang]}</p>
                   </div>

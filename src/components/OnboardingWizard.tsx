@@ -164,8 +164,8 @@ export function OnboardingWizard({
             <h2>{t('Talaba profilini sozla', 'Настрой профиль студента')}</h2>
             <p className="onb-sub">
               {t(
-                'Urganch Davlat Universiteti × CITRON LAB reytingi, QR pasport va sertifikatda ko‘rinadigan ma’lumotlaringni kirit:',
-                'Укажи данные для рейтинга УрГУ × CITRON LAB, QR-паспорта и сертификатов:'
+                'Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi reytingi, QR pasport va sertifikatda ko‘rinadigan ma’lumotlaringni kirit:',
+                'Укажи данные для рейтинга УрГУ · Лаборатория ИИ, QR-паспорта и сертификатов:'
               )}
             </p>
 
@@ -296,7 +296,7 @@ export function OnboardingWizard({
                 <div className="ist-row">
                   <span className="sq-box">[ ]</span>
                   <div>
-                    <strong>CITRON Lab 3D ∞</strong>
+                    <strong>AI Lab 3D ∞</strong>
                     <span>{t('Dron, Sapyor, Robot Kuchuk & ESP32 IoT', 'Дрон, Сапёр, Робот-Пёс и ESP32 IoT')}</span>
                   </div>
                   <div className="ist-badges">

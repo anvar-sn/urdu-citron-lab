@@ -411,8 +411,8 @@ export function App() {
   useEffect(() => {
     document.title =
       lang === 'UZ'
-        ? 'Urganch Davlat Universiteti 1935 × CITRON LAB — Dasturlash Platformasi'
-        : 'УрГУ 1935 × CITRON LAB — Платформа программирования';
+        ? 'Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi — Dasturlash Platformasi'
+        : 'Ургенчский государственный университет · Лаборатория ИИ — Платформа программирования';
     document.documentElement.lang = lang === 'UZ' ? 'uz' : 'ru';
   }, [lang]);
 
@@ -1154,8 +1154,8 @@ export function App() {
     const inviteUrl = `${base}?ref=${refTag}`;
     const shareText =
       lang === 'UZ'
-        ? `🏛 Urganch Davlat Universiteti × CITRON LAB! 3D Robot Lab, 1v1 Do‘st bilan kod dueli va Qizil LVL 3 qahramonlar — mening havolam bilan kirib +5 Bit ol: ${inviteUrl}`
-        : `🏛 УрГУ × CITRON LAB! 3D Робот-лаб, 1v1 код-дуэль и Красный LVL 3 — заходи по ссылке и получи +5 Бит: ${inviteUrl}`;
+        ? `🏛 Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi! 3D Robot Lab, 1v1 Do‘st bilan kod dueli va Qizil LVL 3 qahramonlar — mening havolam bilan kirib +5 Bit ol: ${inviteUrl}`
+        : `🏛 УрГУ · Лаборатория ИИ! 3D Робот-лаб, 1v1 код-дуэль и Красный LVL 3 — заходи по ссылке и получи +5 Бит: ${inviteUrl}`;
 
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(inviteUrl).catch(() => {});
@@ -1327,7 +1327,7 @@ export function App() {
       ctx.fill();
     });
 
-    // Official Urganch Davlat Universiteti 1935 Logo + CITRON LAB branding in top bar
+    // Official Urganch Davlat Universiteti 1935 Logo + Sun’iy Intellekt Laboratoriyasi branding in top bar
     let brandX = 140;
     if (logoImg) {
       const lh = 44;
@@ -1340,7 +1340,7 @@ export function App() {
     ctx.fillText('×', brandX, 70);
     ctx.fillStyle = '#f8fafc';
     ctx.font = '800 19px monospace';
-    ctx.fillText('CITRON LAB', brandX + 24, 70);
+    ctx.fillText('AI LAB', brandX + 24, 70);
 
     // Top-right path tag
     ctx.textAlign = 'right';
@@ -1515,7 +1515,7 @@ export function App() {
     ctx.fillStyle = '#64748b';
     ctx.font = '600 13px monospace';
     ctx.fillText(
-      'URGANCH DAVLAT UNIVERSITETI (1935)  •  CITRON LAB OFFICIAL HERO CARD',
+      'URGANCH DAVLAT UNIVERSITETI (1935)  •  AI LAB OFFICIAL HERO CARD',
       LX,
       628
     );
@@ -2163,7 +2163,7 @@ export function App() {
   }
 
   // ============================================================================
-  // MAIN SUPER APP HUB (Urganch Davlat Universiteti 1935 × CITRON LAB)
+  // MAIN SUPER APP HUB (Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi)
   // ============================================================================
 
   const visibleCampusQuests = CAMPUS_QUESTS.filter(q => {
@@ -2338,8 +2338,8 @@ export function App() {
                   <div className="duck-tip-title"># {t('release 3.0 • kirish', 'release 3.0 • интро')}</div>
                   <p>
                     {t(
-                      'Urganch Davlat Universiteti × CITRON LAB Release 3.0 qanday boshlanganini ko‘rmoqchimisiz? Qahramoningizni LVL 2 va Qizil LVL 3 ga ko‘tarib 100% relizni ishga tushiring!',
-                      'Хотите посмотреть интро Urganch Davlat Universiteti × CITRON LAB Release 3.0? Прокачайте героя до LVL 2 и Красного LVL 3 и запустите релиз на 100%!'
+                      'Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi Release 3.0 qanday boshlanganini ko‘rmoqchimisiz? Qahramoningizni LVL 2 va Qizil LVL 3 ga ko‘tarib 100% relizni ishga tushiring!',
+                      'Хотите посмотреть интро Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi Release 3.0? Прокачайте героя до LVL 2 и Красного LVL 3 и запустите релиз на 100%!'
                     )}
                   </p>
                   <button
@@ -2675,8 +2675,8 @@ export function App() {
                 <div className="hero-term-body">
                   <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', lineHeight: 1.55 }}>
                     {t(
-                      'Qahramon kartochkangni stiker yoki beyj sifatida yuklab olishing va Urganch Davlat Universiteti CITRON LAB tadbirida chop ettirishing mumkin.',
-                      'Скачай свою карточку героя как цифровой бейдж или распечатай её на стойке УрГУ CITRON LAB.'
+                      'Qahramon kartochkangni stiker yoki beyj sifatida yuklab olishing va Urganch Davlat Universiteti Sun’iy Intellekt Laboratoriyasi tadbirida chop ettirishing mumkin.',
+                      'Скачай свою карточку героя как цифровой бейдж или распечатай её на стойке Лаборатории ИИ УрГУ.'
                     )}
                   </p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: 13 }}>
@@ -2722,7 +2722,7 @@ export function App() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                     <span style={{ fontSize: 11.5, color: '#7c92ac' }}>
-                      {t('CITRON LAB bashoratlar terminali • 1-qavat', 'Терминал предсказаний CITRON LAB • 1 этаж')}
+                      {t('Sun’iy Intellekt Laboratoriyasi bashoratlar terminali • 1-qavat', 'Терминал предсказаний Sun’iy Intellekt Laboratoriyasi • 1 этаж')}
                     </span>
                     <button
                       type="button"
@@ -2881,11 +2881,11 @@ export function App() {
 
             {questView === 'map' && (
               <div className="campus-map-box">
-                <div className="campus-map-title">🗺 {t('Urganch Davlat Universiteti × CITRON LAB — Kampus xaritasi', 'УрГУ × CITRON LAB — Карта кампуса')}</div>
+                <div className="campus-map-title">🗺 {t('Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi — Kampus xaritasi', 'УрГУ · Лаборатория ИИ — Карта кампуса')}</div>
                 <div className="campus-map-grid">
                   <button type="button" className="map-room" onClick={() => setActiveApp('robot3d')}>
                     <span className="map-tag">{t('1-QAVAT • S-021–S-∞', '1 ЭТАЖ • S-021–S-∞')}</span>
-                    <strong>🤖 CITRON 3D Robot Lab ∞</strong>
+                    <strong>🤖 AI 3D Robot Lab ∞</strong>
                     <span>{completed3dCount} {t('xona • Mushukcha & Lazerlar', 'комнат • Котик и Лазеры')}</span>
                   </button>
                   <button type="button" className="map-room" onClick={() => setActiveApp('fighters')}>
@@ -2953,10 +2953,10 @@ export function App() {
 
                   <article className="game-banner-card">
                     <div className="game-banner-img-wrap">
-                      <img src="/assets/banner-robot3d.jpg" alt="CITRON Lab 3D" />
+                      <img src="/assets/banner-robot3d.jpg" alt="AI Lab 3D" />
                     </div>
                     <div className="game-banner-body">
-                      <h3>CITRON Lab 3D ∞</h3>
+                      <h3>AI Lab 3D ∞</h3>
                       <div className="game-banner-sub">
                         {t(`xonalar: ${completed3dCount} / 10+ ∞ • Mushukcha & Lazer`, `комнаты: ${completed3dCount} / 10+ ∞ • Котик и Лазер`)}
                       </div>
@@ -3641,7 +3641,7 @@ export function App() {
               <div className="mac-dots">
                 <span className="dot red" /><span className="dot yellow" /><span className="dot green" />
               </div>
-              <span className="heroes-path">🏆 {t('Urganch Davlat Universiteti × CITRON LAB — TOP-20 Reyting', 'УрГУ × CITRON LAB — ТОП-20 Рейтинг')}</span>
+              <span className="heroes-path">🏆 {t('Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi — TOP-20 Reyting', 'УрГУ · Лаборатория ИИ — ТОП-20 Рейтинг')}</span>
               <button type="button" className="heroes-close" onClick={() => setLeaderboardOpen(false)}>×</button>
             </div>
             <div className="heroes-modal-body">
@@ -4075,8 +4075,8 @@ export function App() {
               )
             : tab === 'quests'
               ? t(
-                  'Topshiriqlar — bu yerda 3 ta asosiy cheksiz o‘yin (IT Fighters 1v1, 60s Type Fight, CITRON Lab 3D ∞) hamda kampus chellenjlari joylashgan.',
-                  'Задания — здесь 3 бесконечные игры (IT Fighters 1v1, 60с Type Fight, CITRON Lab 3D ∞) и челленджи кампуса.'
+                  'Topshiriqlar — bu yerda 3 ta asosiy cheksiz o‘yin (IT Fighters 1v1, 60s Type Fight, AI Lab 3D ∞) hamda kampus chellenjlari joylashgan.',
+                  'Задания — здесь 3 бесконечные игры (IT Fighters 1v1, 60с Type Fight, AI Lab 3D ∞) и челленджи кампуса.'
                 )
               : tab === 'qr'
                 ? t(
@@ -4231,7 +4231,7 @@ export function App() {
 
                 <div className="man-brand-foot">
                   <img src="/assets/urdu-logo-light.png" alt="Urganch Davlat Universiteti 1935" style={{ height: 32, objectFit: 'contain' }} />
-                  <span>release 3.0 · Urganch Davlat Universiteti × CITRON LAB · v3.0</span>
+                  <span>release 3.0 · Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi · v3.0</span>
                 </div>
               </div>
             </div>
