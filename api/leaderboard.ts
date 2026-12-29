@@ -12,7 +12,7 @@ type VercelRes = {
 };
 
 export default async function handler(req: VercelReq, res: VercelRes) {
-  res.setHeader?.('Cache-Control', 'no-store');
+  res.setHeader?.('Cache-Control', 'public, s-maxage=5, stale-while-revalidate=15');
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method Not Allowed' });
     return;

@@ -3,6 +3,7 @@ import {
   type CodeLang,
   type GeneratedQuestion,
 } from '../src/data/questionEngine.js';
+import { ensureSchema } from './db.js';
 
 export type DuelRole = 'host' | 'guest';
 
@@ -78,9 +79,28 @@ async function kvGetRoom(code: string): Promise<DuelRoom | null> {
         }
       }
     } catch {
+      // fall through to Postgres / memory
+    }
+  }
+
+  const pool = await ensureSchema();
+  if (pool) {
+    try {
+      const res = await pool.query<{ room_json: DuelRoom }>(
+        `SELECT room_json FROM urdu_duel_rooms
+         WHERE code = $1 AND updated_at > NOW() - INTERVAL '45 minutes'`,
+        [code]
+      );
+      if (res.rows[0]?.room_json) {
+        const parsed = res.rows[0].room_json;
+        memRooms.set(code, parsed);
+        return parsed;
+      }
+    } catch {
       // fall through to memory
     }
   }
+
   const local = memRooms.get(code) || null;
   if (local && Date.now() - local.updatedAt > ROOM_TTL_MS) {
     memRooms.delete(code);
@@ -111,8 +131,24 @@ async function kvSaveRoom(room: DuelRoom): Promise<void> {
         },
         body: JSON.stringify(room),
       });
+      return;
     } catch {
-      // ignore KV network error; memory fallback already saved
+      // fall through to Postgres
+    }
+  }
+
+  const pool = await ensureSchema();
+  if (pool) {
+    try {
+      await pool.query(
+        `INSERT INTO urdu_duel_rooms (code, room_json, updated_at)
+         VALUES ($1, $2::jsonb, NOW())
+         ON CONFLICT (code)
+         DO UPDATE SET room_json = EXCLUDED.room_json, updated_at = NOW()`,
+        [room.code, JSON.stringify(room)]
+      );
+    } catch {
+      // memory fallback already saved
     }
   }
 }

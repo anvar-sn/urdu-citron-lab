@@ -12,13 +12,14 @@ type VercelRes = {
 };
 
 export default async function handler(req: VercelReq, res: VercelRes) {
-  res.setHeader?.('Cache-Control', 'no-store');
-
   if (req.method === 'GET') {
+    res.setHeader?.('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
     const out = await handleShopGet();
     res.status(out.status).json(out.body);
     return;
   }
+
+  res.setHeader?.('Cache-Control', 'no-store');
 
   if (req.method === 'POST') {
     let body: Record<string, unknown> = {};

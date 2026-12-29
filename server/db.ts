@@ -15,9 +15,9 @@ export function getDbPool(): Pool | null {
   if (!sharedPool) {
     sharedPool = new Pool({
       connectionString: CONNECTION_URL,
-      max: 5,
-      idleTimeoutMillis: 15000,
-      connectionTimeoutMillis: 6000,
+      max: 3,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 8000,
       ssl: CONNECTION_URL.includes('localhost') || CONNECTION_URL.includes('127.0.0.1')
         ? undefined
         : { rejectUnauthorized: false },
@@ -72,6 +72,13 @@ export async function ensureSchema(): Promise<Pool | null> {
         CREATE TABLE IF NOT EXISTS urdu_shop_state (
           id INTEGER PRIMARY KEY,
           config_json JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS urdu_duel_rooms (
+          code TEXT PRIMARY KEY,
+          room_json JSONB NOT NULL,
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
       `);
