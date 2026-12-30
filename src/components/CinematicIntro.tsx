@@ -246,19 +246,27 @@ export function CinematicIntro({
   }
 
   return (
-    <div className="reel-root">
+    <div
+      className="reel-root"
+      style={{
+        paddingTop: 'calc(var(--tg-safe-top, 0px) + 12px)',
+        paddingBottom: 'calc(var(--tg-safe-bottom, 0px) + 12px)',
+        boxSizing: 'border-box',
+      }}
+    >
       <div
         className="reel-frame"
         style={{
           display: 'flex',
           flexDirection: 'column',
-          width: 'min(440px, 96vw)',
-          height: 'min(820px, 95vh)',
+          width: 'min(420px, 94vw)',
+          height: '100%',
+          maxHeight: 'min(820px, calc(100vh - var(--tg-safe-top, 0px) - var(--tg-safe-bottom, 0px) - 24px))',
           background: '#05080f',
           overflow: 'hidden',
         }}
       >
-        <div style={{ flex: 1, minHeight: 0, position: 'relative', background: '#05080f' }}>
+        <div style={{ flex: 1, minHeight: 0, position: 'relative', background: '#05080f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <video
             key={videoSrc}
             ref={videoRef}
@@ -271,7 +279,7 @@ export function CinematicIntro({
             style={{
               width: '100%',
               height: '100%',
-              objectFit: 'cover',
+              objectFit: 'contain',
               display: 'block',
               background: '#05080f',
               cursor: 'pointer',
