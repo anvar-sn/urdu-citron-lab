@@ -2546,9 +2546,10 @@ export function App() {
                           {hero.name[lang]}
                         </button>
                         {editingGroup ? (
-                          <div className="name-edit-row" style={{ marginTop: 4 }}>
+                          <div className="hero-name-edit" style={{ marginTop: 4 }}>
                             <input
                               type="text"
+                              className="hero-name-input"
                               value={groupDraft}
                               maxLength={40}
                               placeholder={t('Kompyuter ilmlari • 221', 'Комп. науки • 221')}
@@ -2563,7 +2564,7 @@ export function App() {
                             />
                             <button
                               type="button"
-                              className="btn-mint-sm"
+                              className="hero-name-save"
                               onClick={() => {
                                 if (groupDraft.trim()) {
                                   setSave(prev => ({ ...prev, studentGroup: groupDraft.trim() }));

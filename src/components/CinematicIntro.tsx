@@ -118,7 +118,7 @@ export function CinematicIntro({
         <div
           style={{
             position: 'absolute',
-            top: 16,
+            top: 'calc(var(--tg-safe-top, 0px) + 14px)',
             left: 16,
             right: 16,
             zIndex: 5,
@@ -245,6 +245,34 @@ export function CinematicIntro({
     );
   }
 
+  const sceneStarts = lang === 'RU'
+    ? [0, 12.4, 19.66, 29.58, 37.78, 44.68]
+    : [0, 10.57, 17.69, 28.05, 35.43, 42.86];
+
+  const jumpScene = (dir: -1 | 1) => {
+    const v = videoRef.current;
+    if (!v) return;
+    playClick(sound);
+    const cur = v.currentTime;
+    let idx = 0;
+    for (let i = sceneStarts.length - 1; i >= 0; i--) {
+      if (cur >= sceneStarts[i] - 0.15) {
+        idx = i;
+        break;
+      }
+    }
+    const target = idx + dir;
+    if (target >= sceneStarts.length) {
+      onFinish();
+      return;
+    }
+    v.currentTime = sceneStarts[Math.max(0, target)];
+    if (v.paused) {
+      v.play().catch(() => {});
+      setPaused(false);
+    }
+  };
+
   return (
     <div
       className="reel-root"
@@ -275,15 +303,32 @@ export function CinematicIntro({
             autoPlay
             muted={muted}
             onEnded={onFinish}
-            onClick={togglePlay}
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'contain',
               display: 'block',
               background: '#05080f',
-              cursor: 'pointer',
             }}
+          />
+          {/* Instagram Stories-style invisible tap zones: Left = Prev scene, Center = Pause/Play, Right = Next scene */}
+          <button
+            type="button"
+            aria-label="Previous scene"
+            onClick={() => jumpScene(-1)}
+            style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '30%', background: 'transparent', border: 'none', cursor: 'pointer', zIndex: 4 }}
+          />
+          <button
+            type="button"
+            aria-label="Play or pause"
+            onClick={togglePlay}
+            style={{ position: 'absolute', left: '30%', top: 0, bottom: 0, width: '35%', background: 'transparent', border: 'none', cursor: 'pointer', zIndex: 4 }}
+          />
+          <button
+            type="button"
+            aria-label="Next scene"
+            onClick={() => jumpScene(1)}
+            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '35%', background: 'transparent', border: 'none', cursor: 'pointer', zIndex: 4 }}
           />
         </div>
 
