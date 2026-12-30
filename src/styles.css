@@ -11509,4 +11509,14 @@ body,
     font-size: 11px !important;
     padding: 4px 8px !important;
   }
+
+  /* Onboarding 6 language buttons: compact 2x3 grid on mobile so Next button is immediately visible */
+  .onb-lang-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .onb-lang-btn {
+    padding: 9px 10px !important;
+    font-size: 13px !important;
+  }
 }

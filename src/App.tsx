@@ -94,7 +94,7 @@ type SuperSave = {
   feed: FeedEvent[];
 };
 
-const STORAGE_KEY = 'urdu_citron_super_v3';
+const STORAGE_KEY = 'urdu_citron_super_v4';
 const SHOP_CFG_STORAGE_KEY = 'urdu_citron_shop_cfg_v1';
 
 function getTgUserIdSync(): number {
