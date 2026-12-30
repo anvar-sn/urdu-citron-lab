@@ -77,49 +77,164 @@ export function CinematicIntro({
 
   if (!started) {
     return (
-      <div className="cine-splash-root">
-        <img src="/assets/intro-urdu-night.jpg" alt="" className="cine-splash-bg" aria-hidden="true" />
-        <div className="cine-splash-vignette" aria-hidden="true" />
-        <div className="cine-splash-topbar">
-          <img src="/assets/urdu-logo-mint.png" alt="Urganch Davlat Universiteti" className="cine-splash-logo" />
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 90,
+          background: '#05080f',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px 18px',
+          overflow: 'hidden',
+        }}
+      >
+        <img
+          src="/assets/intro-urdu-night.jpg"
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            opacity: 0.42,
+            pointerEvents: 'none',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(180deg, rgba(5,8,15,0.45) 0%, rgba(5,8,15,0.75) 55%, rgba(5,8,15,0.96) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+
+        <div
+          style={{
+            position: 'absolute',
+            top: 16,
+            left: 16,
+            right: 16,
+            zIndex: 5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <img
+            src="/assets/urdu-logo-mint.png"
+            alt="Urganch Davlat Universiteti"
+            style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+          />
           <button
             type="button"
-            className="cine-close-x"
             onClick={() => {
               playClick(sound);
               onFinish();
             }}
             aria-label="Close"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              border: '1px solid rgba(148,163,184,0.3)',
+              background: 'rgba(10,16,28,0.8)',
+              color: '#e2e8f0',
+              fontSize: 20,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             ×
           </button>
         </div>
 
-        <div className="cine-splash-center">
-          <div className="cine-splash-kicker">&gt; URGANCH DAVLAT UNIVERSITETI · SUN’IY INTELLEKT LABORATORIYASI</div>
-          <div className="cine-splash-pct">99,9 %</div>
-          <p className="cine-splash-desc">
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 5,
+            width: 'min(420px, 100%)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            gap: 14,
+          }}
+        >
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: '#6ee7b7', fontFamily: 'monospace' }}>
+            &gt; URGANCH DAVLAT UNIVERSITETI · SUN’IY INTELLEKT LABORATORIYASI
+          </div>
+          <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, color: '#42f0a0', textShadow: '0 0 28px rgba(66,240,160,0.55)' }}>
+            99,9 %
+          </div>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#cbd5e1', maxWidth: 380 }}>
             {t(
               'Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi 3.0 yig‘ilishi deyarli tayyor. Deyarli. Bu tunda universitetda nima bo‘lganini ko‘r — ovoz bilan.',
               'Сборка Ургенчского государственного университета · Лаборатории ИИ 3.0 почти готова. Почти. Посмотри, что случилось этой ночью — со звуком.'
             )}
           </p>
 
-          <div className="cine-splash-actions">
-            <button type="button" className="cine-btn-primary" onClick={() => startWithLang('UZ')}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', marginTop: 8 }}>
+            <button
+              type="button"
+              onClick={() => startWithLang('UZ')}
+              style={{
+                width: '100%',
+                padding: '14px 18px',
+                borderRadius: 12,
+                border: 'none',
+                background: 'linear-gradient(135deg, #34d399, #10b981)',
+                color: '#051b14',
+                fontSize: 15,
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: '0 8px 24px rgba(16,185,129,0.35)',
+              }}
+            >
               ▶ O‘zbekcha ko‘rish
             </button>
-            <button type="button" className="cine-btn-secondary" onClick={() => startWithLang('RU')}>
+            <button
+              type="button"
+              onClick={() => startWithLang('RU')}
+              style={{
+                width: '100%',
+                padding: '13px 18px',
+                borderRadius: 12,
+                border: '1px solid rgba(148,163,184,0.32)',
+                background: 'rgba(15,23,42,0.82)',
+                color: '#f1f5f9',
+                fontSize: 15,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
               ▶ Смотреть на русском
             </button>
           </div>
 
           <button
             type="button"
-            className="cine-skip-link"
             onClick={() => {
               playClick(sound);
               onFinish();
+            }}
+            style={{
+              marginTop: 4,
+              background: 'none',
+              border: 'none',
+              color: '#94a3b8',
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+              padding: '6px 12px',
             }}
           >
             {t('O‘tkazib yuborish', 'Пропустить')}
