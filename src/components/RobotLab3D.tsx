@@ -1088,7 +1088,7 @@ export function RobotLab3D({
                   }}
                 >
                   <span>{rm.icon}</span>
-                  <span>{rm.id === 'rover' ? 'Rover' : rm.id === 'drone' ? 'Dron' : rm.id === 'sapper' ? 'Sapyor' : 'Go2'}</span>
+                  <span>{rm.id === 'rover' ? t('Rover', 'Ровер') : rm.id === 'drone' ? t('Dron', 'Дрон') : rm.id === 'sapper' ? t('Sapyor', 'Сапёр') : 'Go2'}</span>
                 </button>
               ))}
             </div>
@@ -1299,7 +1299,7 @@ export function RobotLab3D({
                     <div className="chat-sender">
                       <span>{msg.sender === 'Mushukcha' ? '🐱' : '🧑‍💻'}</span>
                       <span>{msg.sender === 'Mushukcha' ? t('Mushukcha', 'Котик') : t('Kurator', 'Куратор')}</span>
-                      <span className="chat-room-tag">Sun’iy Intellekt Laboratoriyasi</span>
+                      <span className="chat-room-tag">{t('Sun’iy Intellekt Laboratoriyasi', 'Лаборатория ИИ')}</span>
                     </div>
                     <p>{msg.text[lang]}</p>
                   </div>
