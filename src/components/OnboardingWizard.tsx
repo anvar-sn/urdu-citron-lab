@@ -190,7 +190,7 @@ export function OnboardingWizard({
                     className="onb-input"
                     value={group}
                     maxLength={40}
-                    placeholder={t('Masalan: Kompyuter ilmlari • 221-guruh', 'Например: Компьютерные науки • гр. 221')}
+                    placeholder={t('Kompyuter ilmlari • 221', 'Комп. науки • 221')}
                     onChange={e => setGroup(e.target.value)}
                   />
                 </label>
