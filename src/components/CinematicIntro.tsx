@@ -252,6 +252,8 @@ export function CinematicIntro({
         style={{
           display: 'flex',
           flexDirection: 'column',
+          width: 'min(440px, 96vw)',
+          height: 'min(820px, 95vh)',
           background: '#05080f',
           overflow: 'hidden',
         }}
@@ -269,7 +271,7 @@ export function CinematicIntro({
             style={{
               width: '100%',
               height: '100%',
-              objectFit: 'contain',
+              objectFit: 'cover',
               display: 'block',
               background: '#05080f',
               cursor: 'pointer',
