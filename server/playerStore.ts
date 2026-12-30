@@ -63,6 +63,31 @@ function persistMemState(state: DiskPlayerState) {
   }
 }
 
+export async function handleAdminResetPlayers(tgIdRaw: unknown): Promise<{ status: number; body: unknown }> {
+  const tgId = Number(tgIdRaw || 0);
+  if (tgId !== 6150570776) {
+    return { status: 403, body: { ok: false, error: 'Only Super Admin (6150570776) can reset leaderboard' } };
+  }
+  memState = { players: {}, feed: [] };
+  persistMemState(memState);
+  const pool = await ensureSchema();
+  if (pool) {
+    try {
+      await pool.query('TRUNCATE TABLE urdu_players, urdu_campus_feed RESTART IDENTITY;');
+      try {
+        await pool.query('TRUNCATE TABLE urdu_duel_rooms;');
+      } catch {
+        // ignore if table not created yet
+      }
+      return { status: 200, body: { ok: true, wiped: true, dbConnected: true } };
+    } catch (err) {
+      console.error('handleAdminResetPlayers DB error:', err);
+      return { status: 500, body: { ok: false, error: 'DB reset failed' } };
+    }
+  }
+  return { status: 200, body: { ok: true, wiped: true, dbConnected: false } };
+}
+
 export async function handlePlayerGet(tgIdRaw: unknown): Promise<{ status: number; body: unknown }> {
   const tgId = Number(tgIdRaw || 0);
   if (!Number.isSafeInteger(tgId) || tgId <= 0) {
