@@ -86,8 +86,8 @@ export function CinematicIntro({
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
-          padding: '24px 18px',
+          justifyContent: 'flex-end',
+          padding: '24px 18px 44px',
           overflow: 'hidden',
         }}
       >
@@ -101,7 +101,7 @@ export function CinematicIntro({
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            opacity: 0.42,
+            opacity: 0.72,
             pointerEvents: 'none',
           }}
         />
@@ -110,7 +110,7 @@ export function CinematicIntro({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(5,8,15,0.45) 0%, rgba(5,8,15,0.75) 55%, rgba(5,8,15,0.96) 100%)',
+            background: 'linear-gradient(180deg, rgba(5,8,15,0.22) 0%, rgba(5,8,15,0.48) 45%, rgba(5,8,15,0.95) 88%, #05080f 100%)',
             pointerEvents: 'none',
           }}
         />
@@ -128,7 +128,7 @@ export function CinematicIntro({
           }}
         >
           <img
-            src="/assets/urdu-logo-mint.png"
+            src="/assets/urdu-logo-light.png"
             alt="Urganch Davlat Universiteti"
             style={{ height: 34, width: 'auto', objectFit: 'contain' }}
           />
@@ -164,9 +164,9 @@ export function CinematicIntro({
             width: 'min(420px, 100%)',
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
-            textAlign: 'center',
-            gap: 14,
+            alignItems: 'flex-start',
+            textAlign: 'left',
+            gap: 12,
           }}
         >
           <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: '#6ee7b7', fontFamily: 'monospace' }}>
@@ -228,6 +228,7 @@ export function CinematicIntro({
             }}
             style={{
               marginTop: 4,
+              alignSelf: 'center',
               background: 'none',
               border: 'none',
               color: '#94a3b8',
