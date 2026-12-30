@@ -2719,9 +2719,9 @@ export function App() {
                   <span>🤝</span>
                   <div>
                     <strong>{t('Do‘stni taklif qilish', 'Пригласить друга')}</strong>
-                    <small>{save.inviteClaimed ? t('Havolani nusxalash', 'Скопировать ссылку') : t('+3 Bit bir martalik bonus', '+3 Бит разовый бонус')}</small>
+                    <small>{t('Har bir yangi do‘st /start bossa +10 Bit', 'За каждого друга по /start +10 Бит')}</small>
                   </div>
-                  <span className="bit-pill-sm">{save.inviteClaimed ? '✓' : '+3 🪙'}</span>
+                  <span className="bit-pill-sm">+10 🪙</span>
                 </button>
                 <button
                   type="button"
