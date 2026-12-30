@@ -1546,7 +1546,7 @@ export function App() {
         border: 'rgba(250, 204, 21, 0.35)',
       },
       {
-        label: lang === 'UZ' ? 'Urganch Davlat Universiteti REYTING' : 'РЕЙТИНГ УрГУ',
+        label: lang === 'UZ' ? 'TOP REYTING' : 'ТОП РЕЙТИНГ',
         val: `TOP #${myRank}`,
         col: '#c084fc',
         border: 'rgba(192, 132, 252, 0.35)',
@@ -1605,34 +1605,102 @@ export function App() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Spotlight oval under hero feet
+    // Spotlight & cyber-frame showcase inside pedestal
     ctx.save();
     rr(RX, RY, RW, RH, 22);
     ctx.clip();
 
-    const pedGlow = ctx.createRadialGradient(RX + RW / 2, RY + 392, 12, RX + RW / 2, RY + 392, 165);
-    pedGlow.addColorStop(0, isRed ? 'rgba(244, 63, 94, 0.42)' : 'rgba(56, 232, 158, 0.36)');
-    pedGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = pedGlow;
-    ctx.beginPath();
-    ctx.ellipse(RX + RW / 2, RY + 396, 155, 34, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Subtle ambient top-center aura
+    const topAura = ctx.createRadialGradient(RX + RW / 2, RY + 210, 20, RX + RW / 2, RY + 210, 210);
+    topAura.addColorStop(0, isRed ? 'rgba(244, 63, 94, 0.28)' : 'rgba(56, 232, 158, 0.22)');
+    topAura.addColorStop(0.6, 'rgba(124, 58, 237, 0.12)');
+    topAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = topAura;
+    ctx.fillRect(RX, RY, RW, RH);
 
-    // Draw actual pixel-art Hero sprite!
+    // Sleek rounded portrait frame so hero image never has raw square edges or overflows
+    const FX = RX + 32;
+    const FY = RY + 70;
+    const FW = RW - 64;
+    const FH = 342;
+
     if (heroImg) {
-      const maxW = 320;
-      const maxH = 330;
-      const scale = Math.min(maxW / heroImg.naturalWidth, maxH / heroImg.naturalHeight);
-      const dw = heroImg.naturalWidth * scale;
-      const dh = heroImg.naturalHeight * scale;
-      const dx = RX + (RW - dw) / 2;
-      const dy = RY + 408 - dh;
-      ctx.shadowColor = isRed ? 'rgba(244, 63, 94, 0.55)' : 'rgba(56, 232, 158, 0.45)';
-      ctx.shadowBlur = 24;
+      ctx.save();
+      rr(FX, FY, FW, FH, 20);
+      ctx.clip();
+
+      // Deep dark studio backdrop inside portrait frame
+      const frameBg = ctx.createLinearGradient(FX, FY, FX, FY + FH);
+      frameBg.addColorStop(0, '#0d1526');
+      frameBg.addColorStop(1, isRed ? '#220b18' : '#091a1d');
+      ctx.fillStyle = frameBg;
+      ctx.fillRect(FX, FY, FW, FH);
+
+      // Cover-fit hero image cleanly inside the rounded frame
+      const imgAspect = heroImg.naturalWidth / Math.max(1, heroImg.naturalHeight);
+      const frameAspect = FW / FH;
+      let dw = FW;
+      let dh = FH;
+      if (imgAspect > frameAspect) {
+        dh = FH;
+        dw = dh * imgAspect;
+      } else {
+        dw = FW;
+        dh = dw / imgAspect;
+      }
+      const dx = FX + (FW - dw) / 2;
+      const dy = FY + (FH - dh) / 2;
       ctx.drawImage(heroImg, dx, dy, dw, dh);
-      ctx.shadowBlur = 0;
+
+      // Soft bottom & edge vignette so sprite blends seamlessly into the frame
+      const botFade = ctx.createLinearGradient(FX, FY + FH - 85, FX, FY + FH);
+      botFade.addColorStop(0, 'rgba(10, 16, 30, 0)');
+      botFade.addColorStop(1, 'rgba(10, 16, 30, 0.72)');
+      ctx.fillStyle = botFade;
+      ctx.fillRect(FX, FY + FH - 85, FW, 85);
+
+      ctx.restore();
+
+      // Glowing neon gradient border around the portrait frame
+      rr(FX, FY, FW, FH, 20);
+      const borderGrad = ctx.createLinearGradient(FX, FY, FX + FW, FY + FH);
+      borderGrad.addColorStop(0, isRed ? '#f43f5e' : '#38e89e');
+      borderGrad.addColorStop(0.5, '#8b5cf6');
+      borderGrad.addColorStop(1, isRed ? '#fb7185' : '#38bdf8');
+      ctx.strokeStyle = borderGrad;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Crisp cyber HUD corner brackets
+      ctx.strokeStyle = isRed ? '#fda4af' : '#6ee7b7';
+      ctx.lineWidth = 3;
+      const br = 16;
+      const pad = 8;
+      // top-left
+      ctx.beginPath();
+      ctx.moveTo(FX - pad, FY + br);
+      ctx.lineTo(FX - pad, FY - pad);
+      ctx.lineTo(FX + br, FY - pad);
+      // top-right
+      ctx.moveTo(FX + FW - br, FY - pad);
+      ctx.lineTo(FX + FW + pad, FY - pad);
+      ctx.lineTo(FX + FW + pad, FY + br);
+      // bottom-left
+      ctx.moveTo(FX - pad, FY + FH - br);
+      ctx.lineTo(FX - pad, FY + FH + pad);
+      ctx.lineTo(FX + br, FY + FH + pad);
+      // bottom-right
+      ctx.moveTo(FX + FW - br, FY + FH + pad);
+      ctx.lineTo(FX + FW + pad, FY + FH + pad);
+      ctx.lineTo(FX + FW + pad, FY + FH - br);
+      ctx.stroke();
     }
     ctx.restore();
+
+    // Top-left active indicator inside pedestal
+    ctx.fillStyle = isRed ? '#fda4af' : '#42f0a0';
+    ctx.font = '700 13px monospace';
+    ctx.fillText('● HERO CARD', RX + 26, RY + 39);
 
     // Top-right tier badge inside pedestal
     const tierBadge = isRed ? '🔥 LVL 3' : `LVL ${Math.floor(heroLevelNum)}`;
