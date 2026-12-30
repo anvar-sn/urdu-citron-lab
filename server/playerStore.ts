@@ -88,6 +88,99 @@ export async function handleAdminResetPlayers(tgIdRaw: unknown): Promise<{ statu
   return { status: 200, body: { ok: true, wiped: true, dbConnected: false } };
 }
 
+export async function recordReferral(
+  inviterId: number,
+  friendId: number
+): Promise<{ awarded: boolean; totalRefs: number; bonusBits: number }> {
+  const bonusBits = 10;
+  if (
+    !Number.isSafeInteger(inviterId) ||
+    !Number.isSafeInteger(friendId) ||
+    inviterId <= 0 ||
+    friendId <= 0 ||
+    inviterId === friendId
+  ) {
+    return { awarded: false, totalRefs: 0, bonusBits };
+  }
+  const pool = await ensureSchema();
+  if (!pool) return { awarded: false, totalRefs: 0, bonusBits };
+  try {
+    const ins = await pool.query<{ friend_id: string }>(
+      `INSERT INTO urdu_referrals (friend_id, inviter_id)
+       VALUES ($1, $2)
+       ON CONFLICT (friend_id) DO NOTHING
+       RETURNING friend_id`,
+      [friendId, inviterId]
+    );
+    if (ins.rows.length === 0) {
+      return { awarded: false, totalRefs: 0, bonusBits };
+    }
+    await pool.query(
+      `UPDATE urdu_players
+       SET bits = bits + $2,
+           save_json = CASE
+             WHEN save_json IS NOT NULL THEN jsonb_set(save_json, '{bits}', to_jsonb(COALESCE((save_json->>'bits')::int, 0) + $2))
+             ELSE NULL
+           END,
+           updated_at = NOW()
+       WHERE player_key = $1`,
+      [`tg:${inviterId}`, bonusBits]
+    );
+    const cntRes = await pool.query<{ cnt: number }>(
+      `SELECT COUNT(*)::int AS cnt FROM urdu_referrals WHERE inviter_id = $1`,
+      [inviterId]
+    );
+    const totalRefs = Number(cntRes.rows[0]?.cnt || 1);
+    return { awarded: true, totalRefs, bonusBits };
+  } catch (err) {
+    console.error('recordReferral DB error:', err);
+    return { awarded: false, totalRefs: 0, bonusBits };
+  }
+}
+
+export async function handleSendHeroCard(
+  tgIdRaw: unknown,
+  imageBase64Raw: unknown,
+  captionRaw: unknown
+): Promise<{ status: number; body: unknown }> {
+  const tgId = Number(tgIdRaw || 0);
+  if (!Number.isSafeInteger(tgId) || tgId <= 0) {
+    return { status: 400, body: { ok: false, error: 'valid tgId required' } };
+  }
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  if (!token) {
+    return { status: 500, body: { ok: false, error: 'TELEGRAM_BOT_TOKEN not configured' } };
+  }
+  const raw = String(imageBase64Raw || '');
+  const base64Part = raw.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+  if (!base64Part || base64Part.length > 8_000_000) {
+    return { status: 400, body: { ok: false, error: 'Invalid or too large image' } };
+  }
+  try {
+    const buf = Buffer.from(base64Part, 'base64');
+    const form = new FormData();
+    form.append('chat_id', String(tgId));
+    form.append('photo', new Blob([buf], { type: 'image/png' }), 'urdu-hero-card.png');
+    const caption = String(captionRaw || '').trim().slice(0, 900);
+    if (caption) {
+      form.append('caption', caption);
+      form.append('parse_mode', 'HTML');
+    }
+    const resp = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+      method: 'POST',
+      body: form,
+    });
+    const data = (await resp.json()) as { ok?: boolean; description?: string };
+    if (!data.ok) {
+      return { status: 502, body: { ok: false, error: data.description || 'Telegram sendPhoto failed' } };
+    }
+    return { status: 200, body: { ok: true, sent: true } };
+  } catch (err) {
+    console.error('handleSendHeroCard error:', err);
+    return { status: 500, body: { ok: false, error: 'Failed to send photo via bot' } };
+  }
+}
+
 export async function handlePlayerGet(tgIdRaw: unknown): Promise<{ status: number; body: unknown }> {
   const tgId = Number(tgIdRaw || 0);
   if (!Number.isSafeInteger(tgId) || tgId <= 0) {
@@ -112,14 +205,25 @@ export async function handlePlayerGet(tgIdRaw: unknown): Promise<{ status: numbe
         [playerKey]
       );
       const row = res.rows[0];
+      let referralCount = 0;
+      try {
+        const refRes = await pool.query<{ cnt: number }>(
+          `SELECT COUNT(*)::int AS cnt FROM urdu_referrals WHERE inviter_id = $1`,
+          [tgId]
+        );
+        referralCount = Number(refRes.rows[0]?.cnt || 0);
+      } catch {
+        // ignore if table not ready
+      }
       if (!row) {
-        return { status: 200, body: { ok: true, found: false, dbConnected: true } };
+        return { status: 200, body: { ok: true, found: false, referralCount, dbConnected: true } };
       }
       return {
         status: 200,
         body: {
           ok: true,
           found: true,
+          referralCount,
           dbConnected: true,
           saveData: row.save_json || null,
           summary: {

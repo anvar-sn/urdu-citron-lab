@@ -9,7 +9,7 @@ import {
   saveToDbAndDisk,
   SUPER_ADMIN_TG_ID,
 } from './shopStore.js';
-import { getPlayerStatsByTgId, getRealLeaderboardData } from './playerStore.js';
+import { getPlayerStatsByTgId, getRealLeaderboardData, recordReferral } from './playerStore.js';
 
 export type TelegramUpdate = {
   update_id: number;
@@ -438,6 +438,23 @@ export async function handleTelegramUpdate(
     const refSafe = rawRef.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
     const uzCb = refSafe ? `cb:startlang:UZ:${refSafe}` : 'cb:startlang:UZ';
     const ruCb = refSafe ? `cb:startlang:RU:${refSafe}` : 'cb:startlang:RU';
+
+    // Real anti-cheat referral: award +10 Bit to inviter ONLY when a brand-new friend presses /start ref_<inviterId>
+    const inviterId = /^\d+$/.test(refSafe) ? Number(refSafe) : 0;
+    if (inviterId > 0 && userId > 0 && inviterId !== userId) {
+      const refRes = await recordReferral(inviterId, userId);
+      if (refRes.awarded) {
+        const friendLabel = msg.from?.first_name || msg.from?.username || 'Yangi do‘st';
+        await tgCall(token, 'sendMessage', {
+          chat_id: inviterId,
+          text:
+            `🎉 <b>${refRes.totalRefs}-do‘stingiz</b> (${friendLabel}) taklifingiz orqali botga kirdi!\n` +
+            `💰 Sizga <b>+${refRes.bonusBits} Bit</b> avtomatik qo‘shildi!\n` +
+            `🤝 Jami taklif qilingan do‘stlar: <b>${refRes.totalRefs} ta</b>`,
+          parse_mode: 'HTML',
+        }).catch(() => {});
+      }
+    }
 
     // Step 1: Ultra-clean UZ / RU language selector -> Step 2 sends ONLY the voiced intro video + single open button!
     await tgCall(token, 'sendMessage', {

@@ -1,4 +1,9 @@
-import { handleAdminResetPlayers, handlePlayerGet, handlePlayerPost } from '../server/playerStore.js';
+import {
+  handleAdminResetPlayers,
+  handlePlayerGet,
+  handlePlayerPost,
+  handleSendHeroCard,
+} from '../server/playerStore.js';
 
 type VercelReq = {
   method?: string;
@@ -40,6 +45,12 @@ export default async function handler(req: VercelReq, res: VercelRes) {
 
   if (body.action === 'admin_reset_all') {
     const out = await handleAdminResetPlayers(body.tgId);
+    res.status(out.status).json(out.body);
+    return;
+  }
+
+  if (body.action === 'send_card') {
+    const out = await handleSendHeroCard(body.tgId, body.imageBase64, body.caption);
     res.status(out.status).json(out.body);
     return;
   }

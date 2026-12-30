@@ -1232,13 +1232,13 @@ export function App() {
   const myRank = Math.max(1, rankedLeaderboard.findIndex(e => e.isMe) + 1);
 
   const shareInviteLink = () => {
-    const base = window.location.origin + window.location.pathname;
-    const refTag = encodeURIComponent(save.settings.playerName.replace(/\s+/g, '_'));
-    const inviteUrl = `${base}?ref=${refTag}`;
+    const inviteUrl = numericTgId
+      ? `https://t.me/ursu_game_bot?start=ref_${numericTgId}`
+      : `https://t.me/ursu_game_bot`;
     const shareText =
       lang === 'UZ'
-        ? `🏛 Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi! 3D Robot Lab, 1v1 Do‘st bilan kod dueli va Qizil LVL 3 qahramonlar — mening havolam bilan kirib +5 Bit ol: ${inviteUrl}`
-        : `🏛 УрГУ · Лаборатория ИИ! 3D Робот-лаб, 1v1 код-дуэль и Красный LVL 3 — заходи по ссылке и получи +5 Бит: ${inviteUrl}`;
+        ? `🏛 Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi! 3D Robot Lab, 1v1 Do‘st bilan kod dueli va Qizil LVL 3 qahramonlar — mening havolam orqali /start bosib o‘yinga qo‘shil!`
+        : `🏛 УрГУ · Лаборатория ИИ! 3D Робот-лаб, 1v1 код-дуэль и Красный LVL 3 — нажми /start по моей ссылке и присоединяйся к игре!`;
 
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(inviteUrl).catch(() => {});
@@ -1248,27 +1248,13 @@ export function App() {
       tgApp.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(shareText)}`);
     }
 
-    if (!save.inviteClaimed) {
-      playVictory(save.settings.sound);
-      setSave(prev => ({
-        ...prev,
-        inviteClaimed: true,
-        bits: prev.bits + 3,
-        bitLedger: [
-          {
-            time: nowTimeStr(),
-            delta: 3,
-            reason: { UZ: 'Taklif havolasini ulashish (1×)', RU: 'Приглашение друзей (1×)' },
-          },
-          ...prev.bitLedger,
-        ].slice(0, 30),
-      }));
-      pushFeed('Do‘stlarini taklif qildi (+3 Bit!)', 'Пригласил друзей (+3 Бит!)', 3);
-      flashToast(t('🤝 Taklif havolasi nusxalandi! +3 Bit qo‘shildi!', '🤝 Ссылка скопирована! +3 Бит начислено!'));
-    } else {
-      playPickup(save.settings.sound);
-      flashToast(t('🔗 Taklif havolasi nusxalandi! Do‘stingizga yuboring.', '🔗 Ссылка скопирована! Отправьте другу.'));
-    }
+    playPickup(save.settings.sound);
+    flashToast(
+      t(
+        '🔗 Havola nusxalandi! Har bir yangi do‘stingiz /start bossa — +10 Bit avtomatik qo‘shiladi!',
+        '🔗 Ссылка скопирована! За каждого нового друга по /start — +10 Бит автоматически!'
+      )
+    );
   };
 
   useEffect(() => {
@@ -1682,9 +1668,49 @@ export function App() {
     );
     ctx.textAlign = 'left';
 
+    const dataUrl = c.toDataURL('image/png');
+    if (numericTgId > 0) {
+      flashToast(t('📤 Kartochka Telegram bot orqali yuborilmoqda...', '📤 Отправляем карточку через Telegram-бота...'));
+      const caption =
+        lang === 'UZ'
+          ? `🪪 <b>${rawName}</b> · ${save.studentGroup}\n⚡ LVL ${heroLevelNum} • 💰 ${save.bits} Bit • 🏆 #${myRank}\n🏛 Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi`
+          : `🪪 <b>${rawName}</b> · ${save.studentGroup}\n⚡ LVL ${heroLevelNum} • 💰 ${save.bits} Бит • 🏆 #${myRank}\n🏛 УрГУ · Лаборатория ИИ`;
+      fetch('/api/player', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_card',
+          tgId: numericTgId,
+          imageBase64: dataUrl,
+          caption,
+        }),
+      })
+        .then(r => r.json())
+        .then((res: { ok?: boolean }) => {
+          if (res?.ok) {
+            playVictory(save.settings.sound);
+            flashToast(t('✅ Kartochka Telegram bot chatingizga yuborildi!', '✅ Карточка отправлена в ваш чат с ботом!'));
+          } else {
+            const a = document.createElement('a');
+            a.download = `urdu-hero-${rawName.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.png`;
+            a.href = dataUrl;
+            a.click();
+            playVictory(save.settings.sound);
+            flashToast(t('🪪 Qahramon kartochkasi yuklab olindi!', '🪪 Карточка героя скачана!'));
+          }
+        })
+        .catch(() => {
+          const a = document.createElement('a');
+          a.download = `urdu-hero-${rawName.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.png`;
+          a.href = dataUrl;
+          a.click();
+        });
+      return;
+    }
+
     const a = document.createElement('a');
-    a.download = `urdu-citron-${rawName.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.png`;
-    a.href = c.toDataURL('image/png');
+    a.download = `urdu-hero-${rawName.toLowerCase().replace(/[^a-z0-9._-]+/g, '-')}.png`;
+    a.href = dataUrl;
     a.click();
     playVictory(save.settings.sound);
     flashToast(t('🪪 Qahramon kartochkasi yuklab olindi!', '🪪 Карточка героя скачана!'));

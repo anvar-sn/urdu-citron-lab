@@ -86,6 +86,17 @@ export async function ensureSchema(): Promise<Pool | null> {
         ALTER TABLE urdu_players
         ADD COLUMN IF NOT EXISTS save_json JSONB;
       `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS urdu_referrals (
+          friend_id BIGINT PRIMARY KEY,
+          inviter_id BIGINT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS idx_urdu_referrals_inviter
+        ON urdu_referrals (inviter_id);
+      `);
     })().catch(err => {
       schemaInitPromise = null;
       console.error('DB schema init error:', err);
