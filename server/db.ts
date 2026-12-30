@@ -82,6 +82,10 @@ export async function ensureSchema(): Promise<Pool | null> {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
       `);
+      await pool.query(`
+        ALTER TABLE urdu_players
+        ADD COLUMN IF NOT EXISTS save_json JSONB;
+      `);
     })().catch(err => {
       schemaInitPromise = null;
       console.error('DB schema init error:', err);

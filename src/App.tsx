@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { levels } from './game';
 import { RobotLab3D, type LevelRecord, type RobotSettings } from './components/RobotLab3D';
 import { ItFightersGame } from './components/ItFightersGame';
@@ -96,6 +96,24 @@ type SuperSave = {
 
 const STORAGE_KEY = 'urdu_citron_super_v3';
 const SHOP_CFG_STORAGE_KEY = 'urdu_citron_shop_cfg_v1';
+
+function getTgUserIdSync(): number {
+  try {
+    const tgUser = (
+      window as unknown as {
+        Telegram?: { WebApp?: { initDataUnsafe?: { user?: { id?: number } } } };
+      }
+    ).Telegram?.WebApp?.initDataUnsafe?.user;
+    return Number(tgUser?.id || 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function getScopedStorageKey(): string {
+  const tgId = getTgUserIdSync();
+  return tgId > 0 ? `${STORAGE_KEY}_tg_${tgId}` : `${STORAGE_KEY}_web`;
+}
 const SESSION_DURATION_MS = 3 * 60 * 60 * 1000;
 
 type ShopItemOverride = {
@@ -224,7 +242,7 @@ function loadSuperSave(): SuperSave {
     feed: INITIAL_CAMPUS_FEED,
   };
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(getScopedStorageKey());
     if (!raw) return fallback;
     const p = JSON.parse(raw) as Partial<SuperSave>;
     const existingRecords = p.records || {};
@@ -324,6 +342,8 @@ export function App() {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
+  const [editingGroup, setEditingGroup] = useState(false);
+  const [groupDraft, setGroupDraft] = useState('');
   const [qrShopItemId, setQrShopItemId] = useState<string | null>(null);
   const [onboardStartStep, setOnboardStartStep] = useState<0 | 1>(0);
   const [tourStep, setTourStep] = useState<number | null>(null);
@@ -422,7 +442,7 @@ export function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+      localStorage.setItem(getScopedStorageKey(), JSON.stringify(save));
     } catch {
       // ignore
     }
@@ -1083,7 +1103,69 @@ export function App() {
     refreshLiveLeaderboard();
   }, [leaderboardOpen]);
 
-  // Sync real player profile to /api/player whenever onboarded stats change
+  // Hydrate full cloud save by Telegram ID so Phone & PC ALWAYS stay in sync!
+  const cloudHydratedRef = useRef<number>(0);
+  useEffect(() => {
+    if (!numericTgId || cloudHydratedRef.current === numericTgId) return;
+    cloudHydratedRef.current = numericTgId;
+    fetch(`/api/player?tgId=${numericTgId}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then((res: { found?: boolean; dbConnected?: boolean; saveData?: Partial<SuperSave> | null } | null) => {
+        if (typeof res?.dbConnected === 'boolean') setDbConnected(res.dbConnected);
+        if (!res?.found || !res.saveData || typeof res.saveData !== 'object') return;
+        const cloud = res.saveData;
+        setSave(prev => {
+          const mergedOwned = Array.from(
+            new Set([
+              ...(Array.isArray(prev.ownedHeroes) ? prev.ownedHeroes : []),
+              ...(Array.isArray(cloud.ownedHeroes) ? cloud.ownedHeroes : []),
+              'casual',
+              'casual_girl',
+              'witch',
+            ])
+          );
+          const mergedBosses = Array.from(
+            new Set([
+              ...(Array.isArray(prev.defeatedBosses) ? prev.defeatedBosses : []),
+              ...(Array.isArray(cloud.defeatedBosses) ? cloud.defeatedBosses : []),
+            ])
+          );
+          const mergedQuests = Array.from(
+            new Set([
+              ...(Array.isArray(prev.claimedQuests) ? prev.claimedQuests : []),
+              ...(Array.isArray(cloud.claimedQuests) ? cloud.claimedQuests : []),
+            ])
+          );
+          const mergedRecords = { ...(cloud.records || {}), ...(prev.records || {}) };
+          const cloudRecCount = Object.values(cloud.records || {}).filter(r => r?.completed).length;
+          const prevRecCount = Object.values(prev.records || {}).filter(r => r?.completed).length;
+          const preferCloud = !prev.onboarded || cloudRecCount > prevRecCount || (cloud.bits || 0) > prev.bits;
+          return {
+            ...prev,
+            ...(preferCloud ? cloud : {}),
+            onboarded: Boolean(prev.onboarded || cloud.onboarded),
+            introSeen: Boolean(prev.introSeen || cloud.introSeen),
+            ownedHeroes: mergedOwned,
+            defeatedBosses: mergedBosses,
+            claimedQuests: mergedQuests,
+            records: mergedRecords,
+            bits: Math.max(prev.bits, Number(cloud.bits || 0)),
+            bonusAtk: Math.max(prev.bonusAtk, Number(cloud.bonusAtk || 0)),
+            bonusMana: Math.max(prev.bonusMana, Number(cloud.bonusMana || 0)),
+            bestWpm: Math.max(prev.bestWpm, Number(cloud.bestWpm || 0)),
+            typingTiers: Math.max(prev.typingTiers, Number(cloud.typingTiers || 0)),
+            studentGroup: (preferCloud && cloud.studentGroup) ? cloud.studentGroup : prev.studentGroup,
+            settings: {
+              ...prev.settings,
+              ...(preferCloud && cloud.settings ? cloud.settings : {}),
+            },
+          };
+        });
+      })
+      .catch(() => {});
+  }, [numericTgId]);
+
+  // Sync real player profile & full cloud save to /api/player whenever onboarded stats change
   useEffect(() => {
     if (!save.onboarded) return;
     const timer = window.setTimeout(() => {
@@ -1103,6 +1185,7 @@ export function App() {
           completedRooms: completed3dCount,
           defeatedBosses: save.defeatedBosses.length,
           bestWpm: save.bestWpm,
+          saveData: save,
         }),
       })
         .then(r => (r.ok ? r.json() : null))
@@ -2462,7 +2545,51 @@ export function App() {
                         >
                           {hero.name[lang]}
                         </button>
-                        <span className="hero-grp-txt">{displayGroup}</span>
+                        {editingGroup ? (
+                          <div className="name-edit-row" style={{ marginTop: 4 }}>
+                            <input
+                              type="text"
+                              value={groupDraft}
+                              maxLength={40}
+                              placeholder={t('Kompyuter ilmlari • 221', 'Комп. науки • 221')}
+                              onChange={e => setGroupDraft(e.target.value)}
+                              onKeyDown={e => {
+                                if (e.key === 'Enter' && groupDraft.trim()) {
+                                  setSave(prev => ({ ...prev, studentGroup: groupDraft.trim() }));
+                                  setEditingGroup(false);
+                                }
+                              }}
+                              autoFocus
+                            />
+                            <button
+                              type="button"
+                              className="btn-mint-sm"
+                              onClick={() => {
+                                if (groupDraft.trim()) {
+                                  setSave(prev => ({ ...prev, studentGroup: groupDraft.trim() }));
+                                }
+                                setEditingGroup(false);
+                              }}
+                            >
+                              OK
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <span className="hero-grp-txt">{displayGroup}</span>
+                            <button
+                              type="button"
+                              className="edit-name-link"
+                              onClick={() => {
+                                setGroupDraft(save.studentGroup || '');
+                                setEditingGroup(true);
+                                playClick(save.settings.sound);
+                              }}
+                            >
+                              ✎ {t('fakultet', 'факультет')}
+                            </button>
+                          </>
+                        )}
                       </div>
 
                       <div className="hero-big-lvl">

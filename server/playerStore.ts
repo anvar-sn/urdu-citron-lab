@@ -63,6 +63,57 @@ function persistMemState(state: DiskPlayerState) {
   }
 }
 
+export async function handlePlayerGet(tgIdRaw: unknown): Promise<{ status: number; body: unknown }> {
+  const tgId = Number(tgIdRaw || 0);
+  if (!Number.isSafeInteger(tgId) || tgId <= 0) {
+    return { status: 400, body: { ok: false, error: 'valid tgId required' } };
+  }
+  const playerKey = `tg:${tgId}`;
+  const pool = await ensureSchema();
+  if (pool) {
+    try {
+      const res = await pool.query<{
+        display_name: string;
+        student_group: string;
+        hero_id: string;
+        xp: number;
+        bits: number;
+        lvl: number;
+        save_json: Record<string, unknown> | null;
+      }>(
+        `SELECT display_name, student_group, hero_id, xp, bits, lvl, save_json
+         FROM urdu_players
+         WHERE player_key = $1`,
+        [playerKey]
+      );
+      const row = res.rows[0];
+      if (!row) {
+        return { status: 200, body: { ok: true, found: false, dbConnected: true } };
+      }
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          found: true,
+          dbConnected: true,
+          saveData: row.save_json || null,
+          summary: {
+            displayName: row.display_name,
+            studentGroup: row.student_group,
+            heroId: row.hero_id,
+            xp: row.xp,
+            bits: row.bits,
+            lvl: row.lvl,
+          },
+        },
+      };
+    } catch (err) {
+      console.error('handlePlayerGet DB error:', err);
+    }
+  }
+  return { status: 200, body: { ok: true, found: false, dbConnected: isDbConfigured() } };
+}
+
 export async function handlePlayerPost(body: Record<string, unknown>): Promise<{ status: number; body: unknown }> {
   const rawTgId = Number(body.tgId || 0);
   const tgId = Number.isSafeInteger(rawTgId) && rawTgId > 0 ? rawTgId : null;
@@ -87,14 +138,18 @@ export async function handlePlayerPost(body: Record<string, unknown>): Promise<{
   const feedEvent = body.event as
     | { time?: string; textUz?: string; textRu?: string; bits?: number }
     | undefined;
+  const saveDataJson =
+    body.saveData && typeof body.saveData === 'object'
+      ? JSON.stringify(body.saveData)
+      : null;
 
   const pool = await ensureSchema();
   if (pool) {
     try {
       await pool.query(
         `INSERT INTO urdu_players
-          (player_key, tg_id, username, display_name, student_group, hero_id, xp, bits, lvl, completed_rooms, defeated_bosses, best_wpm, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
+          (player_key, tg_id, username, display_name, student_group, hero_id, xp, bits, lvl, completed_rooms, defeated_bosses, best_wpm, save_json, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::jsonb, NOW())
          ON CONFLICT (player_key)
          DO UPDATE SET
            tg_id = COALESCE(EXCLUDED.tg_id, urdu_players.tg_id),
@@ -108,8 +163,9 @@ export async function handlePlayerPost(body: Record<string, unknown>): Promise<{
            completed_rooms = GREATEST(urdu_players.completed_rooms, EXCLUDED.completed_rooms),
            defeated_bosses = GREATEST(urdu_players.defeated_bosses, EXCLUDED.defeated_bosses),
            best_wpm = GREATEST(urdu_players.best_wpm, EXCLUDED.best_wpm),
+           save_json = COALESCE(EXCLUDED.save_json, urdu_players.save_json),
            updated_at = NOW()`,
-        [playerKey, tgId, username, displayName, studentGroup, heroId, xp, bits, lvl, completedRooms, defeatedBosses, bestWpm]
+        [playerKey, tgId, username, displayName, studentGroup, heroId, xp, bits, lvl, completedRooms, defeatedBosses, bestWpm, saveDataJson]
       );
 
       if (feedEvent?.textUz) {

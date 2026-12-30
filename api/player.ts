@@ -1,7 +1,8 @@
-import { handlePlayerPost } from '../server/playerStore.js';
+import { handlePlayerGet, handlePlayerPost } from '../server/playerStore.js';
 
 type VercelReq = {
   method?: string;
+  query?: Record<string, string | string[] | undefined>;
   body?: Record<string, unknown> | string;
 };
 
@@ -13,6 +14,14 @@ type VercelRes = {
 
 export default async function handler(req: VercelReq, res: VercelRes) {
   res.setHeader?.('Cache-Control', 'no-store');
+
+  if (req.method === 'GET') {
+    const rawTgId = Array.isArray(req.query?.tgId) ? req.query?.tgId[0] : req.query?.tgId;
+    const out = await handlePlayerGet(rawTgId);
+    res.status(out.status).json(out.body);
+    return;
+  }
+
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method Not Allowed' });
     return;
