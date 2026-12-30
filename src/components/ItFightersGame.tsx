@@ -124,7 +124,7 @@ type FighterTrait = {
   badge: { UZ: string; RU: string };
 };
 
-const FREE_STARTER_IDS = new Set(['casual', 'girl-casual', 'mage']);
+const FREE_STARTER_IDS = new Set(['casual', 'casual_girl', 'witch']);
 
 function getDailyTrialHeroId(): string {
   const paid = HEROES.filter(h => !FREE_STARTER_IDS.has(h.id)).map(h => h.id);

@@ -11435,3 +11435,43 @@ body,
     overflow-y: auto !important;
   }
 }
+
+/* Mobile Heroes Evolution Modal: ZERO right-edge clipping on 360px-420px phones */
+@media (max-width: 600px) {
+  .hero-evo-panel {
+    overflow: hidden;
+    padding: 14px 12px !important;
+  }
+  .hero-evo-head {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+  .hero-evo-head strong {
+    font-size: 1.08rem !important;
+    line-height: 1.25;
+  }
+  .hero-evo-stages {
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr auto 1fr !important;
+    align-items: center !important;
+    gap: 4px !important;
+    width: 100%;
+    overflow: hidden;
+  }
+  .evo-stage {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .evo-stage .evo-sprite {
+    width: 72px !important;
+    height: 72px !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+    transform: none !important;
+  }
+  .evo-arrow {
+    font-size: 14px !important;
+    padding: 0 !important;
+  }
+}
