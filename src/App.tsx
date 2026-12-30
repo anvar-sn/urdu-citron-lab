@@ -2422,7 +2422,7 @@ export function App() {
                   <p>
                     {t(
                       'Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi Release 3.0 qanday boshlanganini ko‘rmoqchimisiz? Qahramoningizni LVL 2 va Qizil LVL 3 ga ko‘tarib 100% relizni ishga tushiring!',
-                      'Хотите посмотреть интро Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi Release 3.0? Прокачайте героя до LVL 2 и Красного LVL 3 и запустите релиз на 100%!'
+                      'Хотите посмотреть интро Ургенчского государственного университета · Лаборатории ИИ Release 3.0? Прокачайте героя до LVL 2 и Красного LVL 3 и запустите релиз на 100%!'
                     )}
                   </p>
                   <button
@@ -4358,7 +4358,7 @@ export function App() {
 
                 <div className="man-brand-foot">
                   <img src="/assets/urdu-logo-light.png" alt="Urganch Davlat Universiteti 1935" style={{ height: 32, objectFit: 'contain' }} />
-                  <span>release 3.0 · Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi · v3.0</span>
+                  <span>{t('release 3.0 · Urganch Davlat Universiteti · Sun’iy Intellekt Laboratoriyasi · v3.0', 'release 3.0 · Ургенчский госуниверситет · Лаборатория ИИ · v3.0')}</span>
                 </div>
               </div>
             </div>

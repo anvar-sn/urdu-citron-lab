@@ -414,7 +414,7 @@ export function TypingGame({
             >
               {localSound ? '🔊' : '🔇'}
             </button>
-            <span className="mini-sub">TYPE FIGHT • Urganch Davlat Universiteti · Sun’iy Intellekt</span>
+            <span className="mini-sub">{t('TYPE FIGHT • Urganch Davlat Universiteti · Sun’iy Intellekt', 'TYPE FIGHT • Ургенчский госуниверситет · Лаборатория ИИ')}</span>
           </div>
           <div className="mini-sub">
             {t(`Rekord: ${bestWpm} WPM • ${unlockedTiers}/3`, `Рекорд: ${bestWpm} WPM • ${unlockedTiers}/3`)}

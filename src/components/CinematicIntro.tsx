@@ -170,7 +170,7 @@ export function CinematicIntro({
           }}
         >
           <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: '#6ee7b7', fontFamily: 'monospace' }}>
-            &gt; URGANCH DAVLAT UNIVERSITETI · SUN’IY INTELLEKT LABORATORIYASI
+            &gt; {t('URGANCH DAVLAT UNIVERSITETI · SUN’IY INTELLEKT LABORATORIYASI', 'УРГЕНЧСКИЙ ГОСУНИВЕРСИТЕТ · ЛАБОРАТОРИЯ ИИ')}
           </div>
           <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1, color: '#42f0a0', textShadow: '0 0 28px rgba(66,240,160,0.55)' }}>
             99,9 %
